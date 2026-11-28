@@ -81,7 +81,7 @@ the bottom.
 | `libc.sys.io` | `<sys/io.h>` the ports of the machine | 2 |
 | `libc.errno` | `<errno.h>` | 6 |
 | `libc.pwd` | `<pwd.h>` | 18 |
-| `libc.termios` | `<termios.h>` how a terminal line is set | 60 |
+| `libc.termios` | `<termios.h>` how a terminal line is set | 59 |
 | `libc.tcp` | `<netinet/tcp.h>` the options a connection keeps | 4 |
 | `libc.sys.un` | `<sys/un.h>` an address that is a path | 4 |
 | `libc.sys.ipc` | `<sys/ipc.h>` keys for System V objects | 9 |
@@ -432,7 +432,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 76 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 78 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

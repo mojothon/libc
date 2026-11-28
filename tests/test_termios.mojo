@@ -30,7 +30,6 @@ from libc.termios import (
     TCSANOW,
     gtty,
     stty,
-    Sgttyb,
     TCIFLUSH,
     TCIOFF,
     TCIOFLUSH,
@@ -534,17 +533,19 @@ def test_the_old_sayings_of_the_line() raises:
     old sayings keep saying; `tcgetattr` and
     `tcsetattr` are what to say now.
     """
-    var room = unsafe_alloc[Sgttyb](1)
-    room.unsafe_offset(0)[] = Sgttyb()
-    set_errno(0)
-    assert_equal(Int(gtty(0, room)), -1, "the old saying is refused")
-    var why = get_errno()
-    assert_true(why > 0, "and errno says why")
-    set_errno(0)
-    assert_equal(Int(stty(0, room)), -1, "the saying back is refused too")
-    why = get_errno()
-    assert_true(why > 0, "and errno says so here as well")
-    room.unsafe_free()
+    comptime if not CompilationTarget.is_macos():
+        var as_bytes = unsafe_alloc[UInt8](8)
+        set_errno(0)
+        assert_equal(Int(gtty(0, as_bytes)), -1, "the old saying is refused")
+        var why = get_errno()
+        assert_true(why > 0, "and errno says why")
+        set_errno(0)
+        assert_equal(
+            Int(stty(0, as_bytes)), -1, "the saying back is refused too"
+        )
+        why = get_errno()
+        assert_true(why > 0, "and errno says so here as well")
+        as_bytes.unsafe_free()
 
 
 def main() raises:

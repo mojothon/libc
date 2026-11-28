@@ -115,6 +115,8 @@ ASKED_ON_ONE_PLATFORM = {
     "ulimit": "what the asking says a name it says may keep, as a count, said of one kind only; the older word, and Darwin has no call that says it",
     "vhangup": "the terminal, hung up: the saying that only the tree's own keeping may say; Linux's word, and Darwin has no call that says it",
     "getrlimit64": "the room between, said in the wide word that says it in the same room here; GNU's word, and Darwin has no call that says it",
+    "gtty": "how a terminal line is set, said the way the old sayings say it; the word the old sayings keep saying, which this machine keeps but never answers",
+    "stty": "how a terminal line is set, said back the way the old sayings say it; the word the old sayings keep saying, which this machine keeps but never answers",
     "setrlimit64": "the room between, said back in the wide word; GNU's word, and Darwin has no call that says it",
     "nftw64": "the tree, walked with where it stood, said in the wide room's word; GNU's word, and Darwin has no call that says it",
     "nftw": "the tree, walked, with the walk said where it stood and how deep; the newer word, and Darwin has no call that says it",

@@ -282,21 +282,7 @@ struct Termios:
         self._set_byte(TERMIOS_CC_OFFSET + at, to)
 
 
-# The word the old sayings say a terminal
-# line with: the room the two old
-# sayings of the line trade in. C
-# leaves the struct unnamed where the
-# words are said, so the room is said
-# here, as a word, and the asking of
-# it reads it out by the byte.
-struct Sgttyb(TrivialRegisterPassable):
-    var raw: UInt64
-
-    def __init__(out self):
-        self.raw = 0
-
-
-def gtty(fd: Int32, params: c_ptr[Sgttyb]) -> Int32:
+def gtty(fd: Int32, params: c_ptr[UInt8]) -> Int32:
     """Libc POSIX-archaic `gtty` function.
 
         int gtty(int fd, struct sgttyb *params)
@@ -325,12 +311,12 @@ def gtty(fd: Int32, params: c_ptr[Sgttyb]) -> Int32:
         failure with `errno` set.
     """
     comptime if not CompilationTarget.is_macos():
-        return external_call["gtty", Int32, Int32, c_ptr[Sgttyb]](fd, params)
+        return external_call["gtty", Int32, Int32, c_ptr[UInt8]](fd, params)
     else:
         return -1
 
 
-def stty(fd: Int32, params: c_ptr[Sgttyb]) -> Int32:
+def stty(fd: Int32, params: c_ptr[UInt8]) -> Int32:
     """Libc POSIX-archaic `stty` function.
 
         int stty(int fd, const struct sgttyb *params)
@@ -358,7 +344,7 @@ def stty(fd: Int32, params: c_ptr[Sgttyb]) -> Int32:
         failure with `errno` set.
     """
     comptime if not CompilationTarget.is_macos():
-        return external_call["stty", Int32, Int32, c_ptr[Sgttyb]](fd, params)
+        return external_call["stty", Int32, Int32, c_ptr[UInt8]](fd, params)
     else:
         return -1
 
