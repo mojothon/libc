@@ -538,6 +538,12 @@ All notable changes to this project are documented here. The format follows
   said are down on the disk, and the saying of where the file is said to stand waits,
   where `fsync` says both. The word is POSIX's own, and both platforms say it.
 
+- **`libc.termios` gains `gtty` and `stty`.**
+  How a terminal line is set, said the way the old sayings say it: the room the two old
+  sayings of the line trade in, read out of the line the asking names and said back to
+  it. The words are Linux's own to say now; `tcgetattr` and `tcsetattr` are what to
+  say.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
