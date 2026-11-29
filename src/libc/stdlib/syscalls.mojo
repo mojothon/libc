@@ -431,6 +431,29 @@ def secure_getenv(name: c_ptr[c_char]) -> c_ptr[c_char]:
     return external_call["secure_getenv", c_ptr[c_char], c_ptr[c_char]](name)
 
 
+def clearenv() -> c_int:
+    """C library <stdlib.h> function `clearenv`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/clearenv.3.html
+
+    Prototype:
+        int clearenv(void)
+
+    Description:
+        The saying that takes every name the
+        asking inherited away: the table the
+        sayings read their names out of is
+        emptied, and nothing in it is said
+        again. What the saying says next goes
+        back in by `setenv`.
+
+    Returns:
+        0 on success, -1 on failure.
+    """
+    return external_call["clearenv", c_int]()
+
+
 def setenv(
     name: c_ptr[c_char], value: c_ptr[c_char], overwrite: c_int
 ) -> c_int:
