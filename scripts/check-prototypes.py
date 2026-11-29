@@ -69,7 +69,7 @@ HEADERS = [
     "regex.h", "sched.h", "search.h", "semaphore.h", "setjmp.h", "signal.h",
     "spawn.h", "stdarg.h", "stdbool.h", "stddef.h", "stdint.h", "stdio.h",
     "malloc.h",
-    "stdlib.h", "string.h", "strings.h", "sys/epoll.h", "sys/eventfd.h", "sys/timerfd.h",
+    "stdlib.h", "string.h", "swap.h", "strings.h", "sys/epoll.h", "sys/eventfd.h", "sys/timerfd.h",
     "sys/file.h", "sys/fsuid.h", "sys/inotify.h", "sys/io.h", "sys/ioctl.h", "sys/ipc.h",
     "sys/mman.h", "sys/mount.h",
     "sys/msg.h", "sys/prctl.h", "sys/resource.h", "sys/select.h",
@@ -133,6 +133,11 @@ NOT_DECLARED_HERE = {
     # `mempcpy` is declared as a macro over `__mempcpy` here, but the symbol
     # is exported and links.
     "mempcpy",
+    # `swapon` and `swapoff` are the machine's own word: glibc's <sys/swap.h>
+    # does not ship on this machine, but the symbols are exported and link,
+    # and the word each says is the kernel's own.
+    "swapon",
+    "swapoff",
 }
 
 # A binding may say the result is something other than what C says, but only

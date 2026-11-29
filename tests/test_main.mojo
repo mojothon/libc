@@ -73,6 +73,7 @@ from test_pty import main as run_pty
 from test_pwd import main as run_pwd
 from test_regex import main as run_regex
 from test_resource import main as run_resource
+from test_swap import main as run_swap
 from test_search import main as run_search
 from test_sem import main as run_sem
 from test_stdio import main as run_stdio
@@ -170,6 +171,7 @@ def main() raises:
     run_regex()
     run_resource()
     run_search()
+    run_swap()
     run_sem()
     run_stdio()
     run_spawn()
