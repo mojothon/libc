@@ -544,6 +544,12 @@ All notable changes to this project are documented here. The format follows
   it. The words are Linux's own to say now; `tcgetattr` and `tcsetattr` are what to
   say.
 
+- **`libc.sys.swap` is a new package, and it gains `swapon` and `swapoff`.**
+  The places the machine swaps to: what the asking names joins the places the kernel
+  keeps pages it does not hold in memory, and stops being one again when the word is
+  said the other way. The words are Linux's own, and Darwin has no call that says
+  either.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
