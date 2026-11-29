@@ -16,6 +16,7 @@
 # are not addresses at all; but a call whose argument *is* a callback can
 # be handed one.
 # ----------------------------------
+from std.sys import CompilationTarget
 from std.ffi import external_call
 from std.memory import unsafe_stack_allocation
 
@@ -451,7 +452,10 @@ def clearenv() -> c_int:
     Returns:
         0 on success, -1 on failure.
     """
-    return external_call["clearenv", c_int]()
+    comptime if not CompilationTarget.is_macos():
+        return external_call["clearenv", c_int]()
+    else:
+        return -1
 
 
 def setenv(
