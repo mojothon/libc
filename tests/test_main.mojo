@@ -71,6 +71,7 @@ from test_network import main as run_network
 from test_poll import main as run_poll
 from test_pty import main as run_pty
 from test_pwd import main as run_pwd
+from test_acct import main as run_acct
 from test_regex import main as run_regex
 from test_resource import main as run_resource
 from test_swap import main as run_swap
@@ -168,6 +169,7 @@ def main() raises:
     run_poll()
     run_pty()
     run_pwd()
+    run_acct()
     run_regex()
     run_resource()
     run_search()

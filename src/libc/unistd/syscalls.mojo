@@ -1229,6 +1229,33 @@ def read(fd: Int32, buf: c_ptr[UInt8], count: UInt32) -> Int:
     )
 
 
+def acct(path: c_ptr[UInt8]) -> Int32:
+    """Libc POSIX `acct` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man2/acct.2.html
+
+    Description:
+        The word that says the machine keeps an
+        account of itself: what every saying on
+        the machine ran is laid in the file the
+        asking names, and a null name says the
+        account stops being kept. A word the
+        kernel only says for the keeper of the
+        machine -- an asking from anyone else is
+        refused, and `errno` says so.
+
+    Args:
+        path: The path the account is kept in,
+            or a null pointer to stop the account
+            being kept.
+
+    Returns:
+        0 on success, -1 on error.
+    """
+    return external_call["acct", Int32, c_ptr[UInt8]](path)
+
+
 def readlink(path: c_ptr[UInt8], buf: c_ptr[UInt8], size: UInt64) -> Int:
     """Libc POSIX `readlink` function.
 

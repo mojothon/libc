@@ -10,7 +10,7 @@ the bottom.
 | `libc.stdlib` | `<stdlib.h>` | 97 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
-| `libc.unistd` | `<unistd.h>` | 235 |
+| `libc.unistd` | `<unistd.h>` | 236 |
 | `libc.file` | `<stdio.h>` file operations | 39 |
 | `libc.ctype` | `<ctype.h>` | 30 |
 | `libc.sys.socket` | `<sys/socket.h>` | 53 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1185 bindings are asked something, and the 3 that are not have a reason.
+1186 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -419,6 +419,10 @@ other platform's C library has no such call.
   asking names joins the places the kernel keeps pages it does not hold in
   memory, and stops being one again when the word is said the other way.
   The words are Linux's own, and Darwin has no call that says either.
+- `acct` is the account the machine keeps of itself: what every saying on
+  the machine ran is laid in the file the asking names, and a null name says
+  the account stops being kept. The word the kernel only says for the keeper
+  of the machine.
 - `gtty` and `stty` are how a terminal line is set, said the way the old
   sayings say it: the room the two old sayings of the line trade in, read
   out of the line the asking names and said back to it. This machine's
