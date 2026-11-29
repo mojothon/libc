@@ -550,6 +550,11 @@ All notable changes to this project are documented here. The format follows
   said the other way. The words are Linux's own, and Darwin has no call that says
   either.
 
+- **`libc.unistd` gains `acct`.**
+  The account the machine keeps of itself: what every saying on the machine ran is
+  laid in the file the asking names, and a null name says the account stops being
+  kept. The word the kernel only says for the keeper of the machine.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
