@@ -555,6 +555,12 @@ All notable changes to this project are documented here. The format follows
   laid in the file the asking names, and a null name says the account stops being
   kept. The word the kernel only says for the keeper of the machine.
 
+- **`libc.stdlib` gains `clearenv`.**
+  The table the sayings read their names from: what the asking inherited, every name
+  of it taken away, so nothing is said again -- and what the saying says next goes
+  back in by `setenv`. The word is the saying's own keeping; Darwin's library has no
+  call that says it.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
