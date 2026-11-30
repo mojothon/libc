@@ -129,6 +129,7 @@ ASKED_ON_ONE_PLATFORM = {
     "eaccess": "what the asking may do, asked again of what it may do rather than what the one behind it may; the word the saying keeps, which Darwin's library has no call to say",
     "explicit_bzero": "the word bzero says, said again where the saying will not be taken back; the word the saying keeps, which Darwin's library has no call to say",
     "posix_fallocate": "the room of a file kept; POSIX both say it, but the asking here asks it only where the guard says, since what the file's room reads as is the machine's own word",
+    "fallocate": "the room of a file kept with a word of how, the word the kernel's own, which Darwin's library has no call to say",
     "setfsgid": "the group the file-keeping is said as, said with nothing to only ask what it is; GNU's own word, and Darwin has no call that says it",
     "prlimit": "Linux's resource limits by process id; Darwin has setrlimit and no form of it that takes a pid",
     "sched_getaffinity": "the CPU mask is Linux's scheduler's idea; Darwin has no affinity mask to ask for",

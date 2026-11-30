@@ -56,7 +56,7 @@ the bottom.
 | `libc.libgen` | `<libgen.h>` cutting a path in two | 2 |
 | `libc.logging` | `<syslog.h>` | 6 |
 | `libc.pty` | `<pty.h>` a terminal a program can hold | 4 |
-| `libc.fcntl` | `<fcntl.h>` | 65 |
+| `libc.fcntl` | `<fcntl.h>` | 66 |
 | `libc.getopt` | `<getopt.h>` taking a command line apart | 12 |
 | `libc.dlfcn` | `<dlfcn.h>` | 9 |
 | `libc.wchar` | `<wchar.h>` | 99 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1192 bindings are asked something, and the 3 that are not have a reason.
+1193 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -439,6 +439,9 @@ other platform's C library has no such call.
 - `posix_fallocate` is the room of a file kept: the bytes between the offset and
   the length are made the file's own. Unlike most of the sayings, this one does
   not say why by `errno` -- the number it returns is the saying itself.
+- `fallocate` is the word `posix_fallocate` says, said again with a word of how:
+  the mode says whether the file reads as the room it keeps. The word is the
+  kernel's own; Darwin's library has no call that says it.
 - `creat64` is the asking `creat` says, said in the wide word: the file the
   asking names is laid down for writing. The word is GNU's own; Darwin's
   library has no call that says it, and `creat` is what to say.
@@ -460,7 +463,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 86 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 87 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

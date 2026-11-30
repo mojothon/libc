@@ -126,6 +126,53 @@ def creat64(path: c_ptr[UInt8], mode: UInt32) -> Int32:
         return -1
 
 
+def fallocate(fd: Int32, mode: Int32, offset: Int, len: Int) -> Int32:
+    """Libc GNU `fallocate` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man2/fallocate.2.html
+
+    Prototype:
+        int fallocate(int fd, int mode, off_t offset, off_t len)
+
+    Description:
+        The word `posix_fallocate` says, said
+        again with a word of how: what is
+        between the offset and the length is
+        made the file's own, and the mode says
+        whether the file reads as the room it
+        keeps -- zero says the file grows to
+        hold it, and one
+        says the room is kept without the file
+        reading as a byte longer. The word is
+        the kernel's own, and Darwin's library
+        has no call that says it. Unlike most
+        of the sayings, this one does not say
+        why by `errno` -- the number it returns
+        is the saying itself.
+
+    Args:
+        fd: The descriptor the room is kept
+            for.
+        mode: 0 to let the file read as the
+            room, or 1 to keep the room without
+            growing the file.
+        offset: Where the kept room begins.
+        len: How many bytes the room is kept
+            for.
+
+    Returns:
+        0 on success, or the number of what
+        went wrong, said in place of `errno`.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fallocate", Int32, Int32, Int32, Int, Int](
+            fd, mode, offset, len
+        )
+    else:
+        return -1
+
+
 def posix_fallocate(fd: Int32, offset: Int, len: Int) -> Int32:
     """Libc POSIX `posix_fallocate` function.
 
