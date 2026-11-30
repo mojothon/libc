@@ -3,6 +3,7 @@
 # email: rontomai@gmail.com
 # github: github.com/llango
 # ----------------------------------
+from std.sys import CompilationTarget
 from std.ffi import external_call
 from std.memory import Pointer
 from libc.constant import c_char, c_int, c_long, c_longlong, c_ptr, c_size_t
@@ -1088,6 +1089,30 @@ def bcopy(src: c_ptr[UInt8], dest: c_ptr[UInt8], n: c_size_t):
     external_call["bcopy", NoneType, c_ptr[UInt8], c_ptr[UInt8], c_size_t](
         src, dest, n
     )
+
+
+def explicit_bzero(s: c_ptr[UInt8], n: Int):
+    """Libc GNU `explicit_bzero` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/explicit_bzero.3.html
+
+    Description:
+        The word `bzero` says, said again where
+        the saying will not be taken back: the
+        room is said to nothing, and the saying
+        stands even when nothing reads the room
+        again. A word the saying keeps that
+        Darwin's library has no call to say.
+
+    Args:
+        s: The room said to nothing.
+        n: How many bytes of it.
+    """
+    comptime if not CompilationTarget.is_macos():
+        external_call["explicit_bzero", NoneType, c_ptr[UInt8], Int](s, n)
+    else:
+        pass
 
 
 def bzero(s: c_ptr[UInt8], n: c_size_t):
