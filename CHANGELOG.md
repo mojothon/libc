@@ -574,6 +574,11 @@ All notable changes to this project are documented here. The format follows
   that says nothing answers nothing, and `errno` says why. The word is the
   saying's own keeping; Darwin's library has no call that says it.
 
+- **`libc.fcntl` gains `creat64`.**
+  The asking `creat` says, said in the wide word: the file the asking names is laid
+  down for writing. The word is GNU's own; Darwin's library has no call that says
+  it, and `creat` is what to say.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
