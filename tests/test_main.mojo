@@ -74,6 +74,7 @@ from test_pwd import main as run_pwd
 from test_acct import main as run_acct
 from test_clearenv import main as run_clearenv
 from test_cuserid import main as run_cuserid
+from test_creat64 import main as run_creat64
 from test_eaccess import main as run_eaccess
 from test_regex import main as run_regex
 from test_resource import main as run_resource
@@ -174,6 +175,7 @@ def main() raises:
     run_pwd()
     run_acct()
     run_cuserid()
+    run_creat64()
     run_eaccess()
     run_regex()
     run_resource()

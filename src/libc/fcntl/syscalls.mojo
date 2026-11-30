@@ -95,6 +95,37 @@ comptime O_TMPFILE: Int32 = Int32(4210688) if (
 ) else 4259840
 
 
+def creat64(path: c_ptr[UInt8], mode: UInt32) -> Int32:
+    """Libc GNU `creat64` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/creat.3p.html
+
+    Description:
+        The asking `creat` says, said in the
+        wide word: the file the asking names is
+        laid down for writing, and the wide
+        word is what the offset is counted in.
+        On this machine the wide word says it
+        in the same room, and the word is the
+        saying's own keeping -- Darwin's
+        library has no call that says it, and
+        `creat` is what to say.
+
+    Args:
+        path: A path to a file.
+        mode: A mode to open the file with.
+
+    Returns:
+        A File Descriptor. Otherwise -1 and
+        `errno` is set.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["creat64", Int32, c_ptr[UInt8], UInt32](path, mode)
+    else:
+        return -1
+
+
 def creat(path: c_ptr[UInt8], mode: UInt32) -> Int32:
     """Libc POSIX `creat` function.
 

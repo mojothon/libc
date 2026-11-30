@@ -115,6 +115,7 @@ ASKED_ON_ONE_PLATFORM = {
     "ulimit": "what the asking says a name it says may keep, as a count, said of one kind only; the older word, and Darwin has no call that says it",
     "vhangup": "the terminal, hung up: the saying that only the tree's own keeping may say; Linux's word, and Darwin has no call that says it",
     "getrlimit64": "the room between, said in the wide word that says it in the same room here; GNU's word, and Darwin has no call that says it",
+    "creat64": "the file the asking names, laid down for writing, said in the wide word; GNU's word, and Darwin has no call that says it",
     "swapon": "the place the machine swaps to, made: the word the kernel only says for the keeper of the machine",
     "swapoff": "the place the machine swaps to, taken away: the word the kernel only says for the keeper of the machine",
     "gtty": "how a terminal line is set, said the way the old sayings say it; the word the old sayings keep saying, which this machine keeps but never answers",
