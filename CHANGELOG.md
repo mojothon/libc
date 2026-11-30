@@ -561,6 +561,12 @@ All notable changes to this project are documented here. The format follows
   back in by `setenv`. The word is the saying's own keeping; Darwin's library has no
   call that says it.
 
+- **`libc.unistd` gains `cuserid`.**
+  Who is at the line, said the way the old sayings say it: the name of the one the
+  asking runs as, said into the room the asking brings. The word is the saying's
+  keeping; Darwin's library has no call that says it, and `getlogin` is what to
+  say.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
