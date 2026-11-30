@@ -4,6 +4,7 @@
 # github: github.com/llango
 # ----------------------------------
 from std.ffi import external_call
+from libc.utils import null_ptr
 from std.sys import CompilationTarget
 from std.memory import Pointer
 from libc.constant import (
@@ -1227,6 +1228,39 @@ def read(fd: Int32, buf: c_ptr[UInt8], count: UInt32) -> Int:
     return external_call["read", Int, Int, c_ptr[UInt8], Int](
         Int(fd), buf, Int(count)
     )
+
+
+def cuserid(buf: c_ptr[UInt8]) -> c_ptr[UInt8]:
+    """Libc POSIX `cuserid` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/getlogin.3.html
+
+    Description:
+        The word that says who is at the line:
+        the name of the one the asking runs as,
+        said into the room the asking brings,
+        or said from the word's own room when no
+        room is brought. A word the saying keeps
+        that Darwin's library has no call to
+        say, and one the old sayings have laid
+        down -- `getlogin` is what to say.
+
+    Args:
+        buf: The room the name is said into,
+            of `L_cuserid` bytes, or a null
+            pointer to have the word say it from
+            its own room.
+
+    Returns:
+        The room the name was said into, or
+        the null pointer when no name could be
+        said.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["cuserid", c_ptr[UInt8], c_ptr[UInt8]](buf)
+    else:
+        return null_ptr[UInt8]()
 
 
 def acct(path: c_ptr[UInt8]) -> Int32:
