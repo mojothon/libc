@@ -166,6 +166,15 @@ SAME_ANSWER = {
         "the same room, and on this platform the wide word says it in the same two "
         "fields, so the counts read out the same by either saying"
     ),
+    "eaccess->access": (
+        "what the asking runs as is what called for it on this machine, so the "
+        "permission bits read out the same by either saying -- and a name that "
+        "says nothing answers nothing, and errno says why, by either"
+    ),
+    "access->eaccess": (
+        "the same permission bits, read against what the asking runs as, which "
+        "is what called for it here -- either saying answers what either says"
+    ),
     "setrlimit64->getrlimit": (
         "the wide word says the same room the ordinary reading says, and the room "
         "said back where it was stands as it stood, which is the answer the reading "

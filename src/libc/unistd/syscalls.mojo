@@ -1230,6 +1230,40 @@ def read(fd: Int32, buf: c_ptr[UInt8], count: UInt32) -> Int:
     )
 
 
+def eaccess(path: c_ptr[UInt8], mode: Int32) -> Int32:
+    """Libc POSIX `eaccess` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/euidaccess.3.html
+
+    Prototype:
+        int eaccess(const char *path, int mode)
+
+    Description:
+        The asking `access` says, asked again of
+        what the asking may do rather than what
+        the one behind it may: the permission
+        bits are read the same way, but against
+        what the asking runs as rather than what
+        called for it. On this machine the two
+        askings read the same, and a name that
+        says nothing answers nothing, with
+        `errno` saying why.
+
+    Args:
+        path: The path asked about.
+        mode: 4 to ask whether the name may be read,
+            2 to ask whether it may be written, 1 to
+            ask whether it may be run, or the ones
+            among them the asking wants.
+
+    Returns:
+        0 when the asking may, -1 when it may
+        not.
+    """
+    return external_call["eaccess", Int32, c_ptr[UInt8], Int32](path, mode)
+
+
 def cuserid(buf: c_ptr[UInt8]) -> c_ptr[UInt8]:
     """Libc POSIX `cuserid` function.
 

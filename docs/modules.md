@@ -10,7 +10,7 @@ the bottom.
 | `libc.stdlib` | `<stdlib.h>` | 98 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
-| `libc.unistd` | `<unistd.h>` | 237 |
+| `libc.unistd` | `<unistd.h>` | 238 |
 | `libc.file` | `<stdio.h>` file operations | 39 |
 | `libc.ctype` | `<ctype.h>` | 30 |
 | `libc.sys.socket` | `<sys/socket.h>` | 53 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1188 bindings are asked something, and the 3 that are not have a reason.
+1189 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -430,6 +430,9 @@ other platform's C library has no such call.
   name of the one the asking runs as, said into the room the asking brings.
   The word is the saying's keeping; Darwin's library has no call that says
   it, and `getlogin` is what to say.
+- `eaccess` is what the asking may do, asked again of what it may do rather
+  than what the one behind it may: the permission bits are read the same way,
+  but against what the asking runs as.
 - `gtty` and `stty` are how a terminal line is set, said the way the old
   sayings say it: the room the two old sayings of the line trade in, read
   out of the line the asking names and said back to it. This machine's
