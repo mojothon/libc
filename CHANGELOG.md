@@ -585,6 +585,11 @@ All notable changes to this project are documented here. The format follows
   again. The word is the saying's own keeping; Darwin's library has no call that
   says it, and `bzero` is what to say.
 
+- **`libc.fcntl` gains `posix_fallocate`.**
+  The room of a file kept: the bytes between the offset and the length are made
+  the file's own. Unlike most of the sayings, this one does not say why by
+  `errno` -- the number it returns is the saying itself.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
