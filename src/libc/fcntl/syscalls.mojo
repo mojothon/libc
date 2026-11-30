@@ -126,6 +126,42 @@ def creat64(path: c_ptr[UInt8], mode: UInt32) -> Int32:
         return -1
 
 
+def posix_fallocate(fd: Int32, offset: Int, len: Int) -> Int32:
+    """Libc POSIX `posix_fallocate` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/posix_fallocate.3.html
+
+    Prototype:
+        int posix_fallocate(int fd, off_t offset, off_t len)
+
+    Description:
+        The word that says the room of a file is
+        kept: the bytes between the offset and
+        the length are made the file's own, and
+        a reading that goes past what was
+        written is answered with nothing, which
+        is what a kept room reads as. Unlike
+        most of the sayings, this one does not
+        say why by `errno` -- the number it
+        returns is the saying itself.
+
+    Args:
+        fd: The descriptor the room is kept
+            for.
+        offset: Where the kept room begins.
+        len: How many bytes the room is kept
+            for.
+
+    Returns:
+        0 on success, or the number of what
+        went wrong, said in place of `errno`.
+    """
+    return external_call["posix_fallocate", Int32, Int32, Int, Int](
+        fd, offset, len
+    )
+
+
 def creat(path: c_ptr[UInt8], mode: UInt32) -> Int32:
     """Libc POSIX `creat` function.
 

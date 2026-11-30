@@ -77,6 +77,7 @@ from test_cuserid import main as run_cuserid
 from test_creat64 import main as run_creat64
 from test_eaccess import main as run_eaccess
 from test_explicit_bzero import main as run_explicit_bzero
+from test_posix_fallocate import main as run_posix_fallocate
 from test_regex import main as run_regex
 from test_resource import main as run_resource
 from test_swap import main as run_swap
@@ -179,6 +180,7 @@ def main() raises:
     run_creat64()
     run_eaccess()
     run_explicit_bzero()
+    run_posix_fallocate()
     run_regex()
     run_resource()
     run_search()
