@@ -579,6 +579,12 @@ All notable changes to this project are documented here. The format follows
   down for writing. The word is GNU's own; Darwin's library has no call that says
   it, and `creat` is what to say.
 
+- **`libc.string` gains `explicit_bzero`.**
+  The word `bzero` says, said again where the saying will not be taken back: the
+  room is said to nothing, and the saying stands even when nothing reads the room
+  again. The word is the saying's own keeping; Darwin's library has no call that
+  says it, and `bzero` is what to say.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
