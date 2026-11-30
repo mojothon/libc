@@ -1261,7 +1261,10 @@ def eaccess(path: c_ptr[UInt8], mode: Int32) -> Int32:
         0 when the asking may, -1 when it may
         not.
     """
-    return external_call["eaccess", Int32, c_ptr[UInt8], Int32](path, mode)
+    comptime if not CompilationTarget.is_macos():
+        return external_call["eaccess", Int32, c_ptr[UInt8], Int32](path, mode)
+    else:
+        return -1
 
 
 def cuserid(buf: c_ptr[UInt8]) -> c_ptr[UInt8]:

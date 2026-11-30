@@ -125,6 +125,7 @@ ASKED_ON_ONE_PLATFORM = {
     "sethostid": "what the asking says it is, as a number, said again; Linux's own word, and Darwin has no call that says it",
     "clearenv": "the table the sayings read their names from, emptied of every name the asking inherited; the word the saying keeps, which Darwin's library has no call to say",
     "cuserid": "who is at the line, said the way the old sayings say it; the word the saying keeps, which Darwin's library has no call to say, and one the old sayings have laid down",
+    "eaccess": "what the asking may do, asked again of what it may do rather than what the one behind it may; the word the saying keeps, which Darwin's library has no call to say",
     "setfsgid": "the group the file-keeping is said as, said with nothing to only ask what it is; GNU's own word, and Darwin has no call that says it",
     "prlimit": "Linux's resource limits by process id; Darwin has setrlimit and no form of it that takes a pid",
     "sched_getaffinity": "the CPU mask is Linux's scheduler's idea; Darwin has no affinity mask to ask for",
