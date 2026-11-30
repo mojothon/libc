@@ -567,6 +567,13 @@ All notable changes to this project are documented here. The format follows
   keeping; Darwin's library has no call that says it, and `getlogin` is what to
   say.
 
+- **`libc.unistd` gains `eaccess`.**
+  What the asking may do, asked again of what it may do rather than what the one
+  behind it may: the permission bits are read the same way, but against what the
+  asking runs as. A name the asking laid down itself is one it may read; a name
+  that says nothing answers nothing, and `errno` says why. The word is the
+  saying's own keeping; Darwin's library has no call that says it.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
