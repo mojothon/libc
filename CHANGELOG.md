@@ -621,6 +621,11 @@ All notable changes to this project are documented here. The format follows
   kernel gave it at the beginning, not what the database says of the user. The
   saying is the kernel's own keeping; Darwin's library has no call that says it.
 
+- **`libc.string` gains `rawmemchr`.**
+  The word `memchr` says, said without the word of how far: the byte is trusted
+  to be there, and the looking goes until it is found. The word is GNU's own;
+  Darwin's library has no call that says it.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
