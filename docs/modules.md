@@ -30,7 +30,7 @@ the bottom.
 | `libc.sys.timer` | `<time.h>` the timers Darwin does not have | 12 |
 | `libc.pthread` | `<pthread.h>` | 123 |
 | `libc.threads` | `<threads.h>` Linux only, the C11 threads | 40 |
-| `libc.string` | `<string.h>` | 51 |
+| `libc.string` | `<string.h>` | 52 |
 | `libc.stdio` | `<stdio.h>` output, buffering, pipes | 47 |
 | `libc.complex` | `<complex.h>` | 46 |
 | `libc.sched` | `<sched.h>` | 17 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1196 bindings are asked something, and the 3 that are not have a reason.
+1197 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -453,6 +453,9 @@ other platform's C library has no such call.
 - `memfrob` is a room of bytes said to its other: every byte is answered with
   what forty-two says the other of it is, and the word said again answers what
   it was. The word is GNU's own; Darwin's library has no call that says it.
+- `strfry` is a saying said in the order chance gives it: the same letters in
+  the same count, whatever order they are said in. The word is GNU's own;
+  Darwin's library has no call that says it.
 - `creat64` is the asking `creat` says, said in the wide word: the file the
   asking names is laid down for writing. The word is GNU's own; Darwin's
   library has no call that says it, and `creat` is what to say.
@@ -474,7 +477,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 90 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 91 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

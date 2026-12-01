@@ -133,6 +133,7 @@ ASKED_ON_ONE_PLATFORM = {
     "memalign": "the room where it begins, said of where the room begins; the word the saying keeps, which Darwin's library has no call to say",
     "mallopt": "the word said to the keeper of rooms, the word the keeper's own, which Darwin's library has no call to say",
     "memfrob": "a room of bytes said to its other, the word GNU's own, which Darwin's library has no call to say",
+    "strfry": "a saying said in the order chance gives it, the same letters whatever order they are said in; the word GNU's own, which Darwin's library has no call to say",
     "setfsgid": "the group the file-keeping is said as, said with nothing to only ask what it is; GNU's own word, and Darwin has no call that says it",
     "prlimit": "Linux's resource limits by process id; Darwin has setrlimit and no form of it that takes a pid",
     "sched_getaffinity": "the CPU mask is Linux's scheduler's idea; Darwin has no affinity mask to ask for",

@@ -1091,6 +1091,39 @@ def bcopy(src: c_ptr[UInt8], dest: c_ptr[UInt8], n: c_size_t):
     )
 
 
+def strfry(word: c_ptr[UInt8]) -> c_ptr[UInt8]:
+    """Libc GNU `strfry` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/strfry.3.html
+
+    Prototype:
+        char *strfry(char *string)
+
+    Description:
+        The word that says a saying is said in
+        the order chance gives it: the same
+        letters in the same count, said in an
+        order no asking chose. What the word
+        shuffles stays what it was made of --
+        only the saying of it changes. The
+        word is GNU's own, and Darwin's
+        library has no call that says it.
+
+    Args:
+        word: The saying to be said in an
+            order chance gives, shuffled where
+            it lies.
+
+    Returns:
+        The word itself, shuffled in place.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["strfry", c_ptr[UInt8], c_ptr[UInt8]](word)
+    else:
+        return word
+
+
 def memfrob(s: c_ptr[UInt8], n: Int) -> c_ptr[UInt8]:
     """Libc GNU `memfrob` function.
 
