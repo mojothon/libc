@@ -235,7 +235,8 @@ other platform's C library has no such call.
   no such call to ask.
 - `group_member` says whether a group id is among the ones the process was let in by --
   the ones the kernel gave it at the beginning, not what the database says of the user;
-  the saying is what a checking of permissions asks before the kernel does.
+  the saying is what a checking of permissions asks before the kernel does. The saying
+  is the kernel's own keeping; Darwin's library has no call that says it.
 - `setresuid` and `setresgid` say the three numbers again -- each to what the caller says,
   the word for leave what is there being the biggest number there is, and a number the
   process is not being refused with `EPERM`; Darwin's libSystem has no such call
@@ -480,7 +481,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 91 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 92 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

@@ -3,6 +3,7 @@
 # email: rontomai@gmail.com
 # github: github.com/llango
 # ----------------------------------
+from std.sys import CompilationTarget
 from std.ffi import external_call
 
 from libc.constant import c_ptr, c_size_t
@@ -196,7 +197,10 @@ def group_member(gid: UInt32) -> Int32:
         process was let in by, and 0 when it
         is not.
     """
-    return external_call["group_member", Int32, UInt32](gid)
+    comptime if not CompilationTarget.is_macos():
+        return external_call["group_member", Int32, UInt32](gid)
+    else:
+        return 0
 
 
 def getgrgid(gid: UInt32) -> c_ptr[group]:
