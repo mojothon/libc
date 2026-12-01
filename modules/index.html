@@ -993,7 +993,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.grp</code></td>
 <td><code>&lt;grp.h&gt;</code> the group database</td>
-<td>12</td>
+<td>13</td>
 </tr>
 <tr>
 <td><code>libc.iconv</code></td>
@@ -1272,7 +1272,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1197 bindings are asked something, and the 3 that are not have a reason.
+<p>1198 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1329,6 +1329,9 @@ other platform's C library has no such call.</p>
   one the process was born with, the one its permissions are read by, and the one it was
   and could be again -- and the third is the kernel's own keeping; Darwin's libSystem has
   no such call to ask.</li>
+<li><code>group_member</code> says whether a group id is among the ones the process was let in by --
+  the ones the kernel gave it at the beginning, not what the database says of the user;
+  the saying is what a checking of permissions asks before the kernel does.</li>
 <li><code>setresuid</code> and <code>setresgid</code> say the three numbers again -- each to what the caller says,
   the word for leave what is there being the biggest number there is, and a number the
   process is not being refused with <code>EPERM</code>; Darwin's libSystem has no such call
