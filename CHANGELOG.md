@@ -626,6 +626,11 @@ All notable changes to this project are documented here. The format follows
   to be there, and the looking goes until it is found. The word is GNU's own;
   Darwin's library has no call that says it.
 
+- **`libc.stdlib` gains `fmtmsg`.**
+  A saying of trouble, said the way the saying says trouble: who it comes from,
+  how bad it is, what it says, what it is called, and what to do about it. The
+  word is the saying's own; Darwin's library has no call that says it.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
