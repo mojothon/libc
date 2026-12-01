@@ -616,6 +616,11 @@ All notable changes to this project are documented here. The format follows
   count, whatever order they are said in. The word is GNU's own; Darwin's
   library has no call that says it.
 
+- **`libc.grp` gains `group_member`.**
+  Whether a group id is among the ones the process was let in by -- the ones the
+  kernel gave it at the beginning, not what the database says of the user. The
+  saying is the kernel's own keeping; Darwin's library has no call that says it.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
