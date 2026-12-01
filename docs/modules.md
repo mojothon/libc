@@ -7,7 +7,7 @@ the bottom.
 | Module | C header | Symbols |
 | --- | --- | --- |
 | `libc.math` | `<math.h>` | 124 |
-| `libc.stdlib` | `<stdlib.h>` | 98 |
+| `libc.stdlib` | `<stdlib.h>` | 99 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
 | `libc.unistd` | `<unistd.h>` | 238 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1193 bindings are asked something, and the 3 that are not have a reason.
+1194 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -442,6 +442,9 @@ other platform's C library has no such call.
 - `fallocate` is the word `posix_fallocate` says, said again with a word of how:
   the mode says whether the file reads as the room it keeps. The word is the
   kernel's own; Darwin's library has no call that says it.
+- `memalign` is the word `malloc` says, said again of where the room begins: it
+  begins at an address the alignment divides, and what the word gives is given
+  back by `free`, as `malloc`'s is.
 - `creat64` is the asking `creat` says, said in the wide word: the file the
   asking names is laid down for writing. The word is GNU's own; Darwin's
   library has no call that says it, and `creat` is what to say.

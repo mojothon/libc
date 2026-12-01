@@ -135,6 +135,37 @@ struct lldiv_t(TrivialRegisterPassable):
 # -------------------------------------------------------
 #  memory allocation
 # -------------------------------------------------------
+def memalign(alignment: c_size_t, size: c_size_t) -> c_ptr[c_void]:
+    """Libc POSIX `memalign` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/posix_memalign.3.html
+
+    Description:
+        The word `malloc` says, said again of
+        where the room begins: the room is the
+        asking's to keep, and it begins at an
+        address the alignment divides, so what
+        the machine reads in words of that
+        many bytes reads without stepping.
+        What the word gives is given back by
+        `free`, as `malloc`'s is.
+
+    Args:
+        alignment: The word the beginning's
+            address must divide by. A power of
+            two is what works.
+        size: How many bytes the room holds.
+
+    Returns:
+        The room, or the null pointer when it
+        could not be given.
+    """
+    return external_call["memalign", c_ptr[c_void], c_size_t, c_size_t](
+        alignment, size
+    )
+
+
 def malloc(size: c_size_t) -> c_ptr[c_void]:
     """C library <stdlib.h> function `malloc`.
 
