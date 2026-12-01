@@ -85,6 +85,7 @@ from test_memfrob import main as run_memfrob
 from test_strfry import main as run_strfry
 from test_group_member import main as run_group_member
 from test_rawmemchr import main as run_rawmemchr
+from test_fmtmsg import main as run_fmtmsg
 from test_regex import main as run_regex
 from test_resource import main as run_resource
 from test_swap import main as run_swap
@@ -195,6 +196,7 @@ def main() raises:
     run_strfry()
     run_group_member()
     run_rawmemchr()
+    run_fmtmsg()
     run_regex()
     run_resource()
     run_search()

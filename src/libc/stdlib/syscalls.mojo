@@ -1899,6 +1899,64 @@ def rpmatch(response: c_ptr[c_char]) -> c_int:
     return external_call["rpmatch", c_int, c_ptr[c_char]](response)
 
 
+def fmtmsg(
+    classification: Int64,
+    label: c_ptr[UInt8],
+    severity: Int32,
+    text: c_ptr[UInt8],
+    tag: c_ptr[UInt8],
+    action: c_ptr[UInt8],
+) -> Int32:
+    """Libc XSI `fmtmsg` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/fmtmsg.3.html
+
+    Description:
+        A saying of trouble, said the way the
+        saying says trouble: who it comes
+        from, how bad it is, what it says,
+        what it is called, and what to do
+        about it -- each part said where the
+        asking says the saying goes. The
+        saying is had on the asking's own
+        answer: said whole, refused, or said
+        to nowhere. The word is the saying's
+        own, and Darwin's library has no
+        call that says it.
+
+    Args:
+        classification: Where the saying
+            goes, and from what part of the
+            asking.
+        label: Who the saying comes from, two
+            words of it.
+        severity: How bad it is.
+        text: What the saying says.
+        tag: What the saying is called.
+        action: What to do about it, said
+            after the text.
+
+    Returns:
+        0 when the saying is said whole, and
+        -1 when it is refused or said to
+        nowhere.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fmtmsg",
+            Int32,
+            Int64,
+            c_ptr[UInt8],
+            Int32,
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+        ](classification, label, severity, text, tag, action)
+    else:
+        return -1
+
+
 def mallopt(param: Int32, val: Int32) -> Int32:
     """Libc GNU `mallopt` function.
 
