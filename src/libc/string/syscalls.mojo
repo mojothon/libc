@@ -1091,6 +1091,40 @@ def bcopy(src: c_ptr[UInt8], dest: c_ptr[UInt8], n: c_size_t):
     )
 
 
+def memfrob(s: c_ptr[UInt8], n: Int) -> c_ptr[UInt8]:
+    """Libc GNU `memfrob` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/memfrob.3.html
+
+    Prototype:
+        void *memfrob(void *s, size_t n)
+
+    Description:
+        The word that says a room of bytes is
+        said to its other: every byte is
+        answered with what forty-two says the
+        other of it is, and the word said
+        again answers what it was. What is
+        frobbed twice is what was laid down,
+        and nothing is kept but the saying.
+        The word is GNU's own, and Darwin's
+        library has no call that says it.
+
+    Args:
+        s: The room said to its other.
+        n: How many bytes of it.
+
+    Returns:
+        The room itself, the saying laid in
+        place.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["memfrob", c_ptr[UInt8], c_ptr[UInt8], Int](s, n)
+    else:
+        return s
+
+
 def explicit_bzero(s: c_ptr[UInt8], n: Int):
     """Libc GNU `explicit_bzero` function.
 
