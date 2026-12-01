@@ -606,6 +606,11 @@ All notable changes to this project are documented here. The format follows
   said as the number the keeper knows it by, and what it is to say from now on.
   The word is the keeper's own; Darwin's library has no call that says it.
 
+- **`libc.string` gains `memfrob`.**
+  A room of bytes said to its other: every byte is answered with what forty-two
+  says the other of it is, and the word said again answers what it was. The
+  word is GNU's own; Darwin's library has no call that says it.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
