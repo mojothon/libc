@@ -611,6 +611,11 @@ All notable changes to this project are documented here. The format follows
   says the other of it is, and the word said again answers what it was. The
   word is GNU's own; Darwin's library has no call that says it.
 
+- **`libc.string` gains `strfry`.**
+  A saying said in the order chance gives it: the same letters in the same
+  count, whatever order they are said in. The word is GNU's own; Darwin's
+  library has no call that says it.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
