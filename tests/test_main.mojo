@@ -80,6 +80,7 @@ from test_explicit_bzero import main as run_explicit_bzero
 from test_posix_fallocate import main as run_posix_fallocate
 from test_fallocate import main as run_fallocate
 from test_memalign import main as run_memalign
+from test_mallopt import main as run_mallopt
 from test_regex import main as run_regex
 from test_resource import main as run_resource
 from test_swap import main as run_swap
@@ -185,6 +186,7 @@ def main() raises:
     run_posix_fallocate()
     run_fallocate()
     run_memalign()
+    run_mallopt()
     run_regex()
     run_resource()
     run_search()

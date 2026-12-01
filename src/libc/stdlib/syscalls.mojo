@@ -1899,6 +1899,41 @@ def rpmatch(response: c_ptr[c_char]) -> c_int:
     return external_call["rpmatch", c_int, c_ptr[c_char]](response)
 
 
+def mallopt(param: Int32, val: Int32) -> Int32:
+    """Libc GNU `mallopt` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/mallopt.3.html
+
+    Description:
+        The word that says how the keeping of
+        rooms goes, said to the keeper: a word
+        of what to change, said as a number
+        the keeper knows -- negative three is
+        the word for the size past which a
+        room is asked of the machine rather
+        than the heap -- and a word of what
+        the change is to be. The word is the
+        keeper's own, and Darwin's library
+        has no call that says it.
+
+    Args:
+        param: Which word of the keeping is
+            being changed, said as the number
+            the keeper knows it by.
+        val: What the word of the keeping is
+            to say from now on.
+
+    Returns:
+        1 when the word is one the keeper
+        takes, and 0 when it is not.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["mallopt", Int32, Int32, Int32](param, val)
+    else:
+        return 0
+
+
 def valloc(size: c_size_t) -> c_ptr[c_void]:
     """C library <stdlib.h> function `valloc`.
 

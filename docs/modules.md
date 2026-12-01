@@ -7,7 +7,7 @@ the bottom.
 | Module | C header | Symbols |
 | --- | --- | --- |
 | `libc.math` | `<math.h>` | 124 |
-| `libc.stdlib` | `<stdlib.h>` | 99 |
+| `libc.stdlib` | `<stdlib.h>` | 100 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
 | `libc.unistd` | `<unistd.h>` | 238 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1194 bindings are asked something, and the 3 that are not have a reason.
+1195 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -446,6 +446,10 @@ other platform's C library has no such call.
   begins at an address the alignment divides, and what the word gives is given
   back by `free`, as `malloc`'s is. The word is the saying's keeping; Darwin's
   library has no call that says it.
+- `mallopt` is the word said to the keeper of rooms: which word of the keeping
+  to change, said as the number the keeper knows it by, and what it is to say
+  from now on. The word is the keeper's own; Darwin's library has no call that
+  says it.
 - `creat64` is the asking `creat` says, said in the wide word: the file the
   asking names is laid down for writing. The word is GNU's own; Darwin's
   library has no call that says it, and `creat` is what to say.
@@ -467,7 +471,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 88 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 89 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
