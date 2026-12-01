@@ -3,6 +3,7 @@
 # email: rontomai@gmail.com
 # github: github.com/llango
 # ----------------------------------
+from libc.utils import null_ptr
 from std.sys import CompilationTarget
 from std.ffi import external_call
 from std.memory import Pointer
@@ -357,6 +358,47 @@ def memcmp(s1: c_ptr[NoneType], s2: c_ptr[NoneType], n: c_size_t) -> c_int:
 
 
 @inline(.nodebug)
+def rawmemchr(s: c_ptr[UInt8], c: c_int) -> c_ptr[UInt8]:
+    """Libc GNU `rawmemchr` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/rawmemchr.3.html
+
+    Prototype:
+        void *rawmemchr(const void *s, int c)
+
+    Description:
+        The word `memchr` says, said without
+        the word of how far: the saying
+        looks for the byte from where the
+        room begins and does not stop to
+        ask where the room ends -- the byte
+        is trusted to be there, and the
+        looking goes until it is found.
+        What the asking saves is the word
+        of the length, and the saying is
+        the quicker for it. The word is
+        GNU's own, and Darwin's library
+        has no call that says it.
+
+    Args:
+        s: The room looked through, from
+            its beginning.
+        c: The byte looked for, narrowed to
+            an `unsigned char`.
+
+    Returns:
+        Where the byte first is, past
+        wherever the room may end.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["rawmemchr", c_ptr[UInt8], c_ptr[UInt8], c_int](
+            s, c
+        )
+    else:
+        return null_ptr[UInt8]()
+
+
 def memchr(s: c_ptr[NoneType], c: c_int, n: c_size_t) -> c_ptr[NoneType]:
     """Libc C89 `memchr` function.
 
