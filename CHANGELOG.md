@@ -595,6 +595,12 @@ All notable changes to this project are documented here. The format follows
   whether the file reads as the room it keeps. The word is the kernel's own;
   Darwin's library has no call that says it.
 
+- **`libc.stdlib` gains `memalign`.**
+  The word `malloc` says, said again of where the room begins: it begins at an
+  address the alignment divides, and what the word gives is given back by
+  `free`, as `malloc`'s is. The word is the saying's own keeping; Darwin's
+  library has no call that says it.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
