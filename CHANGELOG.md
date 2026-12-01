@@ -590,6 +590,11 @@ All notable changes to this project are documented here. The format follows
   the file's own. Unlike most of the sayings, this one does not say why by
   `errno` -- the number it returns is the saying itself.
 
+- **`libc.fcntl` gains `fallocate`.**
+  The word `posix_fallocate` says, said again with a word of how: the mode says
+  whether the file reads as the room it keeps. The word is the kernel's own;
+  Darwin's library has no call that says it.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
