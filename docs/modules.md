@@ -48,7 +48,7 @@ the bottom.
 | `libc.netif` | `<net/if.h>` interface names and numbers | 9 |
 | `libc.regex` | `<regex.h>` POSIX regular expressions | 29 |
 | `libc.glob` | `<glob.h>` pathname matching | 23 |
-| `libc.grp` | `<grp.h>` the group database | 12 |
+| `libc.grp` | `<grp.h>` the group database | 13 |
 | `libc.iconv` | `<iconv.h>` character encoding conversion | 4 |
 | `libc.ifaddrs` | `<ifaddrs.h>` network interfaces | 16 |
 | `libc.langinfo` | `<langinfo.h>` strings the locale decides | 64 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1197 bindings are asked something, and the 3 that are not have a reason.
+1198 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -233,6 +233,9 @@ other platform's C library has no such call.
   one the process was born with, the one its permissions are read by, and the one it was
   and could be again -- and the third is the kernel's own keeping; Darwin's libSystem has
   no such call to ask.
+- `group_member` says whether a group id is among the ones the process was let in by --
+  the ones the kernel gave it at the beginning, not what the database says of the user;
+  the saying is what a checking of permissions asks before the kernel does.
 - `setresuid` and `setresgid` say the three numbers again -- each to what the caller says,
   the word for leave what is there being the biggest number there is, and a number the
   process is not being refused with `EPERM`; Darwin's libSystem has no such call

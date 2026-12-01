@@ -83,6 +83,7 @@ from test_memalign import main as run_memalign
 from test_mallopt import main as run_mallopt
 from test_memfrob import main as run_memfrob
 from test_strfry import main as run_strfry
+from test_group_member import main as run_group_member
 from test_regex import main as run_regex
 from test_resource import main as run_resource
 from test_swap import main as run_swap
@@ -191,6 +192,7 @@ def main() raises:
     run_mallopt()
     run_memfrob()
     run_strfry()
+    run_group_member()
     run_regex()
     run_resource()
     run_search()

@@ -172,6 +172,33 @@ def getgrnam(name: c_ptr[UInt8]) -> c_ptr[group]:
     return external_call["getgrnam", c_ptr[group], c_ptr[UInt8]](name)
 
 
+def group_member(gid: UInt32) -> Int32:
+    """C library <grp.h> function `group_member`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/group_member.3.html
+
+    Description:
+        Whether the asking counts among the
+        ones the group lets in: the saying
+        looks through the group ids the
+        process was let in by, the ones the
+        kernel gave it at the beginning, and
+        answers whether the one asked after
+        is among them.
+
+    Args:
+        gid: The group id asked after, four
+            bytes of it.
+
+    Returns:
+        1 when the id is among the ones the
+        process was let in by, and 0 when it
+        is not.
+    """
+    return external_call["group_member", Int32, UInt32](gid)
+
+
 def getgrgid(gid: UInt32) -> c_ptr[group]:
     """C library <grp.h> function `getgrgid`.
 
