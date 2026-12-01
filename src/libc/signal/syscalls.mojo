@@ -338,6 +338,104 @@ def sigemptyset(set: c_ptr[UInt8]) -> Int32:
     return external_call["sigemptyset", Int32, c_ptr[UInt8]](set)
 
 
+def sigorset(
+    dest: c_ptr[UInt8], left: c_ptr[UInt8], right: c_ptr[UInt8]
+) -> Int32:
+    """Libc GNU `sigorset` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/sigsetops.3.html
+
+    Description:
+        The word that says what two rooms of
+        signals say together: a signal is in
+        the room it makes when it is in one
+        or the other, or in both -- the two
+        rooms said as one. The word is
+        GNU's own, and Darwin's library has
+        no call that says it.
+
+    Args:
+        dest: Where the room made of the two
+            is written to.
+        left: One of the two rooms.
+        right: The other of the two.
+
+    Returns:
+        0 when the room is made, and -1 when
+        it is not.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "sigorset", Int32, c_ptr[UInt8], c_ptr[UInt8], c_ptr[UInt8]
+        ](dest, left, right)
+    else:
+        return -1
+
+
+def sigandset(
+    dest: c_ptr[UInt8], left: c_ptr[UInt8], right: c_ptr[UInt8]
+) -> Int32:
+    """Libc GNU `sigandset` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/sigsetops.3.html
+
+    Description:
+        The word that says what two rooms of
+        signals say together: a signal is in
+        the room it makes when it is in both
+        rooms, and only then -- what the two
+        say with one voice. The word is
+        GNU's own, and Darwin's library has
+        no call that says it.
+
+    Args:
+        dest: Where the room made of what the
+            two say together is written to.
+        left: One of the two rooms.
+        right: The other of the two.
+
+    Returns:
+        0 when the room is made, and -1 when
+        it is not.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "sigandset", Int32, c_ptr[UInt8], c_ptr[UInt8], c_ptr[UInt8]
+        ](dest, left, right)
+    else:
+        return -1
+
+
+def sigisemptyset(set: c_ptr[UInt8]) -> Int32:
+    """Libc GNU `sigisemptyset` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/sigsetops.3.html
+
+    Description:
+        Whether the room of signals says
+        nothing at all: the asking answers
+        whether there is no signal in it, a
+        room said empty being one where no
+        signal is counted. The word is
+        GNU's own, and Darwin's library has
+        no call that says it.
+
+    Args:
+        set: The room asked after.
+
+    Returns:
+        1 when no signal is in the room, and
+        0 when one is.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["sigisemptyset", Int32, c_ptr[UInt8]](set)
+    else:
+        return -1
+
+
 def sigfillset(set: c_ptr[UInt8]) -> Int32:
     """C library <signal.h> function `sigfillset`.
 
