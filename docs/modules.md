@@ -444,7 +444,8 @@ other platform's C library has no such call.
   kernel's own; Darwin's library has no call that says it.
 - `memalign` is the word `malloc` says, said again of where the room begins: it
   begins at an address the alignment divides, and what the word gives is given
-  back by `free`, as `malloc`'s is.
+  back by `free`, as `malloc`'s is. The word is the saying's keeping; Darwin's
+  library has no call that says it.
 - `creat64` is the asking `creat` says, said in the wide word: the file the
   asking names is laid down for writing. The word is GNU's own; Darwin's
   library has no call that says it, and `creat` is what to say.
@@ -466,7 +467,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 87 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 88 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

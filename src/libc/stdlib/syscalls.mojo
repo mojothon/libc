@@ -16,6 +16,7 @@
 # are not addresses at all; but a call whose argument *is* a callback can
 # be handed one.
 # ----------------------------------
+from libc.utils import null_ptr
 from std.sys import CompilationTarget
 from std.ffi import external_call
 from std.memory import unsafe_stack_allocation
@@ -161,9 +162,12 @@ def memalign(alignment: c_size_t, size: c_size_t) -> c_ptr[c_void]:
         The room, or the null pointer when it
         could not be given.
     """
-    return external_call["memalign", c_ptr[c_void], c_size_t, c_size_t](
-        alignment, size
-    )
+    comptime if not CompilationTarget.is_macos():
+        return external_call["memalign", c_ptr[c_void], c_size_t, c_size_t](
+            alignment, size
+        )
+    else:
+        return null_ptr[c_void]()
 
 
 def malloc(size: c_size_t) -> c_ptr[c_void]:
