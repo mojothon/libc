@@ -601,6 +601,11 @@ All notable changes to this project are documented here. The format follows
   `free`, as `malloc`'s is. The word is the saying's own keeping; Darwin's
   library has no call that says it.
 
+- **`libc.stdlib` gains `mallopt`.**
+  The word said to the keeper of rooms: which word of the keeping to change,
+  said as the number the keeper knows it by, and what it is to say from now on.
+  The word is the keeper's own; Darwin's library has no call that says it.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
