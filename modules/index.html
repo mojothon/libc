@@ -788,7 +788,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.stdlib</code></td>
 <td><code>&lt;stdlib.h&gt;</code></td>
-<td>98</td>
+<td>99</td>
 </tr>
 <tr>
 <td><code>libc.float</code></td>
@@ -1272,7 +1272,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1193 bindings are asked something, and the 3 that are not have a reason.
+<p>1194 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1538,6 +1538,9 @@ other platform's C library has no such call.</p>
 <li><code>fallocate</code> is the word <code>posix_fallocate</code> says, said again with a word of how:
   the mode says whether the file reads as the room it keeps. The word is the
   kernel's own; Darwin's library has no call that says it.</li>
+<li><code>memalign</code> is the word <code>malloc</code> says, said again of where the room begins: it
+  begins at an address the alignment divides, and what the word gives is given
+  back by <code>free</code>, as <code>malloc</code>'s is.</li>
 <li><code>creat64</code> is the asking <code>creat</code> says, said in the wide word: the file the
   asking names is laid down for writing. The word is GNU's own; Darwin's
   library has no call that says it, and <code>creat</code> is what to say.</li>
