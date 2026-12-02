@@ -636,6 +636,12 @@ All notable changes to this project are documented here. The format follows
   what is in both -- and whether a room says nothing at all. The words are
   GNU's own; Darwin's library has no calls that say them.
 
+- **`libc.string` gains `strchrnul`.**
+  The word `strchr` says, said so that it never comes back with nothing: where
+  the byte is not there, the word that ends the saying is what is answered. The
+  word is GNU's own; Darwin's library has no call that says it, so where it is
+  not, the saying walks to the word that ends it and answers with that.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
