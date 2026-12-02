@@ -681,6 +681,50 @@ def strxfrm_l(
 
 
 @inline(.nodebug)
+def strchrnul(s: c_ptr[UInt8], c: c_int) -> c_ptr[UInt8]:
+    """Libc GNU `strchrnul` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/strchr.3.html
+
+    Prototype:
+        char *strchrnul(const char *s, int c)
+
+    Description:
+        The word `strchr` says, said so that it
+        never comes back with nothing: where
+        the byte is looked for is found, the
+        saying answers where it is, and where
+        it is not, the saying answers with the
+        word that ends the saying -- the
+        asking need not ask again whether an
+        answer is an answer. The word is
+        GNU's own, and Darwin's library
+        has no call that says it.
+
+    Args:
+        s: The saying looked through, from
+            its beginning.
+        c: The byte looked for, narrowed to
+            an `unsigned char`.
+
+    Returns:
+        Where the byte first is, or where
+        the word that ends the saying is
+        when the byte is not there.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["strchrnul", c_ptr[UInt8], c_ptr[UInt8], c_int](
+            s, c
+        )
+    else:
+        # Say where the word that ends the saying is: walk to the null.
+        var end = s
+        while end[] != UInt8(0):
+            end = end.unsafe_offset(1)
+        return end
+
+
 def strchr(s: c_ptr[UInt8], c: c_int) -> c_ptr[UInt8]:
     """Libc C89 `strchr` function.
 

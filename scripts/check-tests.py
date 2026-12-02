@@ -140,6 +140,7 @@ ASKED_ON_ONE_PLATFORM = {
     "sigorset": "what two rooms of signals say together, said as one; the word GNU's own, which Darwin's library has no call to say",
     "sigandset": "what two rooms of signals say with one voice; the word GNU's own, which Darwin's library has no call to say",
     "sigisemptyset": "whether a room of signals says nothing at all; the word GNU's own, which Darwin's library has no call to say",
+    "strchrnul": "the word strchr says, said so that it never comes back with nothing; the word GNU's own, which Darwin's library has no call to say",
     "setfsgid": "the group the file-keeping is said as, said with nothing to only ask what it is; GNU's own word, and Darwin has no call that says it",
     "prlimit": "Linux's resource limits by process id; Darwin has setrlimit and no form of it that takes a pid",
     "sched_getaffinity": "the CPU mask is Linux's scheduler's idea; Darwin has no affinity mask to ask for",
