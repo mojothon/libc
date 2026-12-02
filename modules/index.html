@@ -783,7 +783,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.math</code></td>
 <td><code>&lt;math.h&gt;</code></td>
-<td>124</td>
+<td>126</td>
 </tr>
 <tr>
 <td><code>libc.stdlib</code></td>
@@ -1272,7 +1272,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1204 bindings are asked something, and the 3 that are not have a reason.
+<p>1206 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1571,6 +1571,9 @@ other platform's C library has no such call.</p>
   nothing: where the byte is not there, the word that ends the saying is what
   is answered, and the asking need not ask again. The word is GNU's own;
   Darwin's library has no call that says it.</li>
+<li><code>finite</code> and <code>finitef</code> answer whether a number can be counted -- not the one
+  without end, and not the one that is no number at all. The words come before
+  the wider one that the standard says, and are had on both.</li>
 <li><code>creat64</code> is the asking <code>creat</code> says, said in the wide word: the file the
   asking names is laid down for writing. The word is GNU's own; Darwin's
   library has no call that says it, and <code>creat</code> is what to say.</li>
