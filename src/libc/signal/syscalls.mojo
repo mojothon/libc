@@ -735,6 +735,39 @@ def psignal(sig: Int32, text: c_ptr[UInt8]) -> None:
     external_call["psignal", NoneType, Int32, c_ptr[UInt8]](sig, text)
 
 
+def psiginfo(info: c_ptr[siginfo_t], text: c_ptr[UInt8]) -> None:
+    """Libc POSIX `psiginfo` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/psiginfo.3.html
+
+    Description:
+        Writes to standard error what a
+        signal *said* happened, under a
+        line of the caller's own -- not
+        what the signal's number means,
+        which `psignal` writes, but
+        what the information the signal
+        carried says: who sent it, and
+        why. What it writes is each
+        platform's own to say, so it is
+        a thing to show a person and
+        not a thing to test against.
+
+    Args:
+        info: The information the
+            signal carried, filled in by
+            the library.
+        text: What to write in front of
+            it, which is what the caller
+            was doing when the signal
+            came.
+    """
+    external_call["psiginfo", NoneType, c_ptr[siginfo_t], c_ptr[UInt8]](
+        info, text
+    )
+
+
 def sighold(sig: Int32) -> Int32:
     """Libc BSD `sighold` function.
 

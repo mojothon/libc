@@ -34,7 +34,7 @@ the bottom.
 | `libc.stdio` | `<stdio.h>` output, buffering, pipes | 47 |
 | `libc.complex` | `<complex.h>` | 46 |
 | `libc.sched` | `<sched.h>` | 17 |
-| `libc.signal` | `<signal.h>` an action, and a handler as its number | 73 |
+| `libc.signal` | `<signal.h>` an action, and a handler as its number | 74 |
 | `libc.spawn` | `<spawn.h>` start a process without fork | 25 |
 | `libc.locale` | `<locale.h>` | 23 |
 | `libc.sys.epoll` | `<sys/epoll.h>` | 9 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1208 bindings are asked something, and the 3 that are not have a reason.
+1209 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -485,6 +485,9 @@ other platform's C library has no such call.
 - `fpurge` empties a room without saying what was held in it: what was buffered
   and not yet said is dropped. The word is had on both, said by GNU with two
   underscores and by Darwin under its own name.
+- `psiginfo` writes what a signal *said* happened, under a line of the caller's
+  own: not what the signal's number means, which `psignal` writes, but what the
+  information the signal carried says.
 - `creat64` is the asking `creat` says, said in the wide word: the file the
   asking names is laid down for writing. The word is GNU's own; Darwin's
   library has no call that says it, and `creat` is what to say.
