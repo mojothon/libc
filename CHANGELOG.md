@@ -653,6 +653,12 @@ All notable changes to this project are documented here. The format follows
   what was held in them before the doors shut. The word is GNU's own; Darwin's
   library has no call that says it.
 
+- **`libc.file` gains `fpurge`.**
+  The word that empties a room without saying what was held in it: what was
+  buffered and not yet said is dropped. The word is had on both, said by GNU
+  with two underscores and by Darwin under its own name, so the binding says
+  the word under whichever name the library kept it.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
