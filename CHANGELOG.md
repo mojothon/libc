@@ -631,6 +631,11 @@ All notable changes to this project are documented here. The format follows
   how bad it is, what it says, what it is called, and what to do about it. The
   word is the saying's own; Darwin's library has no call that says it.
 
+- **`libc.signal` gains `sigorset`, `sigandset` and `sigisemptyset`.**
+  What two rooms of signals say together -- one of what is in either, one of
+  what is in both -- and whether a room says nothing at all. The words are
+  GNU's own; Darwin's library has no calls that say them.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
