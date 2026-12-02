@@ -68,6 +68,62 @@ def fabs(x: Float64) -> Float64:
     return external_call["fabs", Float64, Float64](x)
 
 
+def finite(x: Float64) -> Int32:
+    """Libc BSD `finite` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/finite.3.html
+
+    Description:
+        Whether the number says a number:
+        the asking answers whether what is
+        held is one that can be counted --
+        not the one without end, and not
+        the one that is no number at all.
+        The word comes before the wider
+        one that the standard says, and
+        answers only for the two ends of
+        the question.
+
+    Args:
+        x: The number asked after.
+
+    Returns:
+        A non-zero answer when the number
+        can be counted, and 0 when it is
+        the one without end or no number
+        at all.
+    """
+    return external_call["finite", Int32, Float64](x)
+
+
+def finitef(x: Float32) -> Int32:
+    """Libc BSD `finitef` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/finite.3.html
+
+    Description:
+        The word `finite` says, said of the
+        narrower kind of number: the asking
+        answers whether what is held can be
+        counted -- not the one without end,
+        and not the one that is no number
+        at all.
+
+    Args:
+        x: The number asked after, said in
+            the narrower kind.
+
+    Returns:
+        A non-zero answer when the number
+        can be counted, and 0 when it is
+        the one without end or no number
+        at all.
+    """
+    return external_call["finitef", Int32, Float32](x)
+
+
 def fabsf(x: Float32) -> Float32:
     """C library <math.h> function `fabsf`.
 

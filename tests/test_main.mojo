@@ -88,6 +88,7 @@ from test_rawmemchr import main as run_rawmemchr
 from test_fmtmsg import main as run_fmtmsg
 from test_sigops import main as run_sigops
 from test_strchrnul import main as run_strchrnul
+from test_finite import main as run_finite
 from test_regex import main as run_regex
 from test_resource import main as run_resource
 from test_swap import main as run_swap
@@ -201,6 +202,7 @@ def main() raises:
     run_fmtmsg()
     run_sigops()
     run_strchrnul()
+    run_finite()
     run_regex()
     run_resource()
     run_search()

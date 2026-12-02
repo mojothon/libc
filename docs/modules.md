@@ -6,7 +6,7 @@ the bottom.
 
 | Module | C header | Symbols |
 | --- | --- | --- |
-| `libc.math` | `<math.h>` | 124 |
+| `libc.math` | `<math.h>` | 126 |
 | `libc.stdlib` | `<stdlib.h>` | 101 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1204 bindings are asked something, and the 3 that are not have a reason.
+1206 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -475,6 +475,9 @@ other platform's C library has no such call.
   nothing: where the byte is not there, the word that ends the saying is what
   is answered, and the asking need not ask again. The word is GNU's own;
   Darwin's library has no call that says it.
+- `finite` and `finitef` answer whether a number can be counted -- not the one
+  without end, and not the one that is no number at all. The words come before
+  the wider one that the standard says, and are had on both.
 - `creat64` is the asking `creat` says, said in the wide word: the file the
   asking names is laid down for writing. The word is GNU's own; Darwin's
   library has no call that says it, and `creat` is what to say.
