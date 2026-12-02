@@ -659,6 +659,12 @@ All notable changes to this project are documented here. The format follows
   with two underscores and by Darwin under its own name, so the binding says
   the word under whichever name the library kept it.
 
+- **`libc.signal` gains `psiginfo`.**
+  What a signal said happened, written under a line of the caller's own: not
+  what the signal's number means, which `psignal` writes, but what the
+  information the signal carried says. Darwin has no call that says it, so the
+  word is said where the word is kept.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
