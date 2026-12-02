@@ -763,9 +763,15 @@ def psiginfo(info: c_ptr[siginfo_t], text: c_ptr[UInt8]) -> None:
             was doing when the signal
             came.
     """
-    external_call["psiginfo", NoneType, c_ptr[siginfo_t], c_ptr[UInt8]](
-        info, text
-    )
+    comptime if not CompilationTarget.is_macos():
+        external_call["psiginfo", NoneType, c_ptr[siginfo_t], c_ptr[UInt8]](
+            info, text
+        )
+    else:
+        # Darwin has no call that says it: the word is
+        # said for its effect alone, and there is no
+        # effect where the word is not kept.
+        pass
 
 
 def sighold(sig: Int32) -> Int32:

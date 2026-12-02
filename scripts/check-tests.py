@@ -141,6 +141,7 @@ ASKED_ON_ONE_PLATFORM = {
     "sigandset": "what two rooms of signals say with one voice; the word GNU's own, which Darwin's library has no call to say",
     "sigisemptyset": "whether a room of signals says nothing at all; the word GNU's own, which Darwin's library has no call to say",
     "strchrnul": "the word strchr says, said so that it never comes back with nothing; the word GNU's own, which Darwin's library has no call to say",
+    "psiginfo": "what the signal said written under the caller's line; the word GNU keeps, which Darwin's library has no call to say",
     "finite": "whether the number can be counted, not the one without end and not the one that is no number at all",
     "finitef": "the same of the narrower kind of number",
     "fcloseall": "the doors shut and what was held in them said first; the word GNU's own, which Darwin's library has no call to say",

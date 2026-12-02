@@ -1,4 +1,5 @@
 from std.memory.alloc import unsafe_alloc
+from std.sys import CompilationTarget
 from std.testing import assert_equal
 
 from libc.signal import SIGCHLD, siginfo_t, psiginfo
@@ -50,8 +51,9 @@ def test_what_the_signal_said_is_written() raises:
         "and it is this child it was about",
     )
 
-    # the word is said: what it writes is the platform's own
-    psiginfo(info, string_to_char_ptr("a child left"))
+    comptime if not CompilationTarget.is_macos():
+        # the word is said: what it writes is the platform's own
+        psiginfo(info, string_to_char_ptr("a child left"))
     info.unsafe_free()
 
 
