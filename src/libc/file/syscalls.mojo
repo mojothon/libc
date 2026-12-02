@@ -733,6 +733,35 @@ def pwritev(
     ](fildes, iov, iovcnt, offset)
 
 
+def fcloseall() -> c_int:
+    """Libc GNU `fcloseall` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/fcloseall.3.html
+
+    Description:
+        The word that closes the doors the
+        asking has opened and lets the
+        rooms say what was held in them
+        before the doors shut: every room
+        the asking opened is closed, and
+        what was held in them is said
+        first. What a caller keeps after
+        the word is said is not to be
+        used again. The word is GNU's
+        own, and Darwin's library has no
+        call that says it.
+
+    Returns:
+        0 when the doors are shut, and
+        EOF when one would not shut.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fcloseall", c_int]()
+    else:
+        return -1
+
+
 def fclose(stream: c_ptr[FILE]) -> c_int:
     """Libc POSIX `fclose` function.
 
