@@ -642,6 +642,12 @@ All notable changes to this project are documented here. The format follows
   word is GNU's own; Darwin's library has no call that says it, so where it is
   not, the saying walks to the word that ends it and answers with that.
 
+- **`libc.math` gains `finite` and `finitef`.**
+  Whether the number can be counted -- not the one without end, and not the one
+  that is no number at all. The words come before the wider one that the standard
+  says; Darwin's library has no words that say them, so where they are not had,
+  the saying is said by the asking itself.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
