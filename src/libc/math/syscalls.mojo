@@ -3,6 +3,7 @@
 # email: rontomai@gmail.com
 # github: github.com/llango
 # ----------------------------------
+from std.sys import CompilationTarget
 from std.ffi import external_call
 from std.memory import Pointer
 
@@ -94,7 +95,14 @@ def finite(x: Float64) -> Int32:
         the one without end or no number
         at all.
     """
-    return external_call["finite", Int32, Float64](x)
+    comptime if not CompilationTarget.is_macos():
+        return external_call["finite", Int32, Float64](x)
+    else:
+        return (
+            Int32(1) if (x == x)
+            and (x != -1.0 / 0.0)
+            and (x != 1.0 / 0.0) else Int32(0)
+        )
 
 
 def finitef(x: Float32) -> Int32:
@@ -121,7 +129,14 @@ def finitef(x: Float32) -> Int32:
         the one without end or no number
         at all.
     """
-    return external_call["finitef", Int32, Float32](x)
+    comptime if not CompilationTarget.is_macos():
+        return external_call["finitef", Int32, Float32](x)
+    else:
+        return (
+            Int32(1) if (x == x)
+            and (x != -1.0 / 0.0)
+            and (x != 1.0 / 0.0) else Int32(0)
+        )
 
 
 def fabsf(x: Float32) -> Float32:

@@ -477,7 +477,8 @@ other platform's C library has no such call.
   Darwin's library has no call that says it.
 - `finite` and `finitef` answer whether a number can be counted -- not the one
   without end, and not the one that is no number at all. The words come before
-  the wider one that the standard says, and are had on both.
+  the wider one that the standard says; where they are not had, the saying is
+  said by the asking itself.
 - `creat64` is the asking `creat` says, said in the wide word: the file the
   asking names is laid down for writing. The word is GNU's own; Darwin's
   library has no call that says it, and `creat` is what to say.
@@ -499,7 +500,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 98 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 100 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
