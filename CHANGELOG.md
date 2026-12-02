@@ -648,6 +648,11 @@ All notable changes to this project are documented here. The format follows
   says; Darwin's library has no words that say them, so where they are not had,
   the saying is said by the asking itself.
 
+- **`libc.file` gains `fcloseall`.**
+  The word that closes the doors the asking has opened and lets the rooms say
+  what was held in them before the doors shut. The word is GNU's own; Darwin's
+  library has no call that says it.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
