@@ -90,6 +90,7 @@ from test_sigops import main as run_sigops
 from test_strchrnul import main as run_strchrnul
 from test_finite import main as run_finite
 from test_fcloseall import main as run_fcloseall
+from test_fpurge import main as run_fpurge
 from test_regex import main as run_regex
 from test_resource import main as run_resource
 from test_swap import main as run_swap
@@ -205,6 +206,7 @@ def main() raises:
     run_strchrnul()
     run_finite()
     run_fcloseall()
+    run_fpurge()
     run_regex()
     run_resource()
     run_search()

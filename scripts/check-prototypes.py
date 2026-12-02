@@ -68,6 +68,7 @@ HEADERS = [
     "sys/personality.h", "pty.h",
     "regex.h", "sched.h", "search.h", "semaphore.h", "setjmp.h", "signal.h",
     "spawn.h", "stdarg.h", "stdbool.h", "stddef.h", "stdint.h", "stdio.h",
+    "stdio_ext.h",
     "malloc.h",
     "stdlib.h", "string.h", "swap.h", "strings.h", "sys/epoll.h", "sys/eventfd.h", "sys/timerfd.h",
     "sys/file.h", "sys/fsuid.h", "sys/inotify.h", "sys/io.h", "sys/ioctl.h", "sys/ipc.h",
@@ -117,11 +118,17 @@ ALIASES: dict[str, str] = {
     # arm64 Darwin passes variadic arguments on the stack, which an external
     # call cannot express — so `open` here is the one that works there.
     "open": "openat",
+    # `fpurge` is BSD's name for the call glibc keeps with two underscores:
+    # the same emptying of a stream, said under whichever name the libc
+    # kept it. `fpurge` is also in PLATFORM_ONLY, because the headers this
+    # machine parses are glibc's and have nothing to say about the name
+    # Darwin uses.
+    "fpurge": "__fpurge",
 }
 
 # Symbols that are real but belong to a libc this machine is not running, so
 # the headers here have nothing to say about them either way.
-PLATFORM_ONLY = {"__error"}
+PLATFORM_ONLY = {"__error", "fpurge"}
 
 # Symbols whose prototypes no header here declares, because glibc spells them
 # as a macro or hides them behind a feature test the toolchain does not set.

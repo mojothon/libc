@@ -11,7 +11,7 @@ the bottom.
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
 | `libc.unistd` | `<unistd.h>` | 238 |
-| `libc.file` | `<stdio.h>` file operations | 40 |
+| `libc.file` | `<stdio.h>` file operations | 41 |
 | `libc.ctype` | `<ctype.h>` | 30 |
 | `libc.sys.socket` | `<sys/socket.h>` | 53 |
 | `libc.sys.swap` | `<sys/swap.h>` the places the machine swaps to | 2 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1207 bindings are asked something, and the 3 that are not have a reason.
+1208 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -482,6 +482,9 @@ other platform's C library has no such call.
 - `fcloseall` closes the doors the asking has opened and lets the rooms say what
   was held in them before the doors shut. The word is GNU's own; Darwin's
   library has no call that says it.
+- `fpurge` empties a room without saying what was held in it: what was buffered
+  and not yet said is dropped. The word is had on both, said by GNU with two
+  underscores and by Darwin under its own name.
 - `creat64` is the asking `creat` says, said in the wide word: the file the
   asking names is laid down for writing. The word is GNU's own; Darwin's
   library has no call that says it, and `creat` is what to say.

@@ -112,6 +112,12 @@ KNOWN_MISSING = {
     # them from there -- `libc_nonshared.a`, which a built form asks
     # and a just-in-time run looks up in vain.
     "atexit": "glibc links it from what stands beside the library; a just-in-time run looks it up in vain",
+    # `fpurge` is the name the Darwin side of the binding calls, and the headers
+    # this machine parses are glibc's: the library here keeps the same call
+    # under two underscores, and exports it. The macOS run skips this check
+    # for want of a library to compare against, so the name is excused here
+    # rather than there.
+    "fpurge": "Darwin's spelling of the call glibc keeps as __fpurge",
     "at_quick_exit": "glibc links it from what stands beside the library; a just-in-time run looks it up in vain",
 }
 

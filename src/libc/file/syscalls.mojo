@@ -733,6 +733,41 @@ def pwritev(
     ](fildes, iov, iovcnt, offset)
 
 
+def fpurge(stream: c_ptr[FILE]) -> c_void:
+    """Libc BSD `fpurge` function, said by
+    GNU as `__fpurge`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/fpurge.3.html
+
+    Description:
+        The word that empties the room
+        without saying what was held in
+        it: what was buffered and not
+        yet said is dropped, and the
+        room is said as if nothing had
+        been held. What was held is not
+        said anywhere, and the word
+        answers nothing.
+
+    Args:
+        stream: The room emptied.
+
+    Returns:
+        Nothing. Whether the room was
+        emptied is not answered; the word
+        is said for its effect alone.
+    """
+    comptime if not CompilationTarget.is_macos():
+        # GNU keeps the word with two underscores and says
+        # nothing back.
+        return external_call["__fpurge", c_void, c_ptr[FILE]](stream)
+    else:
+        # Darwin keeps the word under its own name, and
+        # says a number back that no one reads.
+        return external_call["fpurge", c_void, c_ptr[FILE]](stream)
+
+
 def fcloseall() -> c_int:
     """Libc GNU `fcloseall` function.
 
