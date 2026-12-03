@@ -665,6 +665,13 @@ All notable changes to this project are documented here. The format follows
   information the signal carried says. Darwin has no call that says it, so the
   word is said where the word is kept.
 
+- **`libc.string` gains `strerrorname_np` and `strerrordesc_np`.**
+  What an `errno` value is called, and what it means: the name the headers
+  spell, and the words a person reads, without the number and the bracketing
+  words `strerror` writes around it. A number that is not one is called and
+  described by nothing. The words are GNU's own; Darwin's library has no calls
+  that say them.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
