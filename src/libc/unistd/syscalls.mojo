@@ -2327,6 +2327,45 @@ def setpgid(pid: c_int, pgid: c_int) -> c_int:
     return external_call["setpgid", c_int, c_int, c_int](pid, pgid)
 
 
+def daemon(nochdir: c_int, noclose: c_int) -> c_int:
+    """Libc BSD `daemon` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/daemon.3.html
+
+    Description:
+        The word that cuts a process
+        loose from the asking that
+        started it: the asking goes
+        away, and the one that goes
+        on has a session of its own,
+        at the desk the asking says
+        (its own, when the first
+        argument says so), with the
+        streams the asking kept (its
+        own, when the second says
+        keep them). The word is said
+        by one that goes away: what
+        goes on is the one the word
+        left behind.
+
+    Args:
+        nochdir: Whether the desk
+            stays where it is, said
+            so; otherwise the root.
+        noclose: Whether the streams
+            the asking kept stay kept,
+            said so; otherwise they
+            are closed.
+
+    Returns:
+        0 when the cutting loose was
+        had on, or -1 with `errno`
+        set.
+    """
+    return external_call["daemon", c_int, c_int, c_int](nochdir, noclose)
+
+
 def getsid(pid: c_int) -> c_int:
     """Libc POSIX `getsid` function.
 

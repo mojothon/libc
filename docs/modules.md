@@ -10,7 +10,7 @@ the bottom.
 | `libc.stdlib` | `<stdlib.h>` | 102 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
-| `libc.unistd` | `<unistd.h>` | 238 |
+| `libc.unistd` | `<unistd.h>` | 239 |
 | `libc.file` | `<stdio.h>` file operations | 41 |
 | `libc.ctype` | `<ctype.h>` | 30 |
 | `libc.sys.socket` | `<sys/socket.h>` | 53 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1217 bindings are asked something, and the 3 that are not have a reason.
+1218 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -488,6 +488,10 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `daemon` cuts a process loose from the asking that started it: the asking
+  goes away, and the one that goes on has a session of its own, at the desk
+  and with the streams the asking says.
+
 - `getdirentries` fills a room with what a directory holds, entry after entry,
   each saying how long it is, and where the next reading starts. A directory
   read to the end says nothing the second time.
