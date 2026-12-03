@@ -439,6 +439,42 @@ def mkfifo(path: c_ptr[UInt8], mode: c_int) -> c_int:
     return external_call["mkfifo", c_int, c_ptr[UInt8], c_int](path, mode)
 
 
+def mkfifoat(dirfd: c_int, path: c_ptr[UInt8], mode: c_int) -> c_int:
+    """Libc POSIX `mkfifoat` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/mkfifo.3.html
+
+    Description:
+        The word that makes a pipe,
+        named the way `openat` names:
+        relative to the directory the
+        number says, or, when the
+        number says nowhere in
+        particular, relative to where
+        the asking stands. A bad
+        directory number refuses the
+        name.
+
+    Args:
+        dirfd: The directory the name
+            is read from, or the
+            number that says nowhere in
+            particular.
+        path: Where to make it, read
+            as the number says.
+        mode: The permissions to
+            give it, before `umask`.
+
+    Returns:
+        0 on success, or -1 with
+        `errno` set.
+    """
+    return external_call["mkfifoat", c_int, c_int, c_ptr[UInt8], c_int](
+        dirfd, path, mode
+    )
+
+
 def utimes(path: c_ptr[UInt8], times: c_ptr[timeval]) -> Int32:
     """Libc POSIX `utimes` function.
 

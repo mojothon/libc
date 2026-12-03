@@ -16,7 +16,7 @@ the bottom.
 | `libc.sys.socket` | `<sys/socket.h>` | 53 |
 | `libc.sys.swap` | `<sys/swap.h>` the places the machine swaps to | 2 |
 | `libc.sys.uio` | `<sys/uio.h>` | 2 |
-| `libc.sys.stat` | `<sys/stat.h>` | 72 |
+| `libc.sys.stat` | `<sys/stat.h>` | 73 |
 | `libc.sys.times` | `<sys/times.h>` | 2 |
 | `libc.time` | `<time.h>` | 44 |
 | `libc.fenv` | `<fenv.h>` | 26 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1215 bindings are asked something, and the 3 that are not have a reason.
+1216 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -488,6 +488,11 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `mkfifoat` makes a pipe named the way `openat` names: relative to the
+  directory the number says, or, when the number says nowhere in particular,
+  relative to where the asking stands. A bad directory number refuses the
+  name.
+
 - `aio_init` says how many hands the library may keep for its asynchronous
   asks, said once before any of them is handed over. What it tunes is the
   library's own to keep, so the word says nothing back.

@@ -9,7 +9,16 @@ from libc.constant import (
     c_int,
     c_uint,
 )
-from libc.fcntl import O_CREAT, O_RDONLY, O_RDWR, O_TRUNC, O_WRONLY, open
+from libc.fcntl import (
+    O_CREAT,
+    O_DIRECTORY,
+    O_RDONLY,
+    O_RDWR,
+    O_TRUNC,
+    O_WRONLY,
+    open,
+    openat,
+)
 from libc.sys.stat import (
     Stat,
     Statx,
@@ -23,6 +32,7 @@ from libc.sys.stat import (
     lutimes,
     mkdir,
     mkdirat,
+    mkfifoat,
     mknod,
     mknodat,
     stat,
@@ -555,7 +565,72 @@ def test_the_device_and_group_of_a_file_this_test_made() raises:
     path.unsafe_free()
 
 
+def test_mkfifoat_makes_a_pipe_the_way_openat_names() raises:
+    """`mkfifoat` -- a pipe made, named
+    the way `openat` names: relative
+    to the directory the number says,
+    or, when the number says nowhere
+    in particular, relative to where
+    the asking stands. What comes of
+    the making is asked about, and
+    comes back a pipe on both counts;
+    a bad directory number refuses
+    the name.
+    """
+    var one = string_to_char_ptr("/tmp/libc_mkfifoat_one")
+    _ = unlink(one)
+    assert_equal(
+        mkfifoat(AT_FDCWD, one, 0o600),
+        0,
+        "named nowhere in particular, the pipe is made",
+    )
+    var st = unsafe_alloc[Stat](1)
+    assert_equal(stat(one, st), 0, "and it can be asked about")
+    assert_equal(
+        st.unsafe_offset(0)[].mode() & S_IFMT, S_IFIFO, "and it is a pipe"
+    )
+
+    # named relative to a directory the number says
+    var dir = string_to_char_ptr("/tmp/libc_mkfifoat_dir")
+    _ = rmdir(dir)
+    assert_equal(mkdir(dir, 0o700), 0, "the directory is made")
+    var dfd = openat(AT_FDCWD, dir, O_RDONLY | O_DIRECTORY)
+    assert_true(dfd >= 0, "and opened, to be named against")
+
+    var inside = string_to_char_ptr("pipe_in_dir")
+    assert_equal(
+        mkfifoat(dfd, inside, 0o600),
+        0,
+        "named against the directory, the pipe is made",
+    )
+    var inside_full = string_to_char_ptr("/tmp/libc_mkfifoat_dir/pipe_in_dir")
+    assert_equal(stat(inside_full, st), 0, "and it can be asked about")
+    assert_equal(
+        st.unsafe_offset(0)[].mode() & S_IFMT,
+        S_IFIFO,
+        "and it is a pipe too",
+    )
+
+    # a bad directory number refuses the name
+    assert_equal(
+        mkfifoat(Int32(9999), inside, 0o600),
+        -1,
+        "and a bad directory number refuses the name",
+    )
+
+    assert_equal(close(dfd), 0, "the directory closes")
+    _ = unlink(one)
+    _ = unlink(inside_full)
+    _ = rmdir(dir)
+    st.unsafe_free()
+    one.unsafe_free()
+    dir.unsafe_free()
+    inside.unsafe_free()
+    inside_full.unsafe_free()
+
+
 def main() raises:
+    test_mkfifoat_makes_a_pipe_the_way_openat_names()
     test_mkdir_and_mkdirat()
     test_chmod_and_fchmodat()
     test_lstat_does_not_follow_a_link()
