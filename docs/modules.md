@@ -39,7 +39,7 @@ the bottom.
 | `libc.locale` | `<locale.h>` | 23 |
 | `libc.sys.epoll` | `<sys/epoll.h>` | 9 |
 | `libc.search` | `<search.h>` | 21 |
-| `libc.dirent` | `<dirent.h>` | 31 |
+| `libc.dirent` | `<dirent.h>` | 32 |
 | `libc.sys.wait` | `<sys/wait.h>` | 25 |
 | `libc.inttypes` | `<inttypes.h>` | 7 |
 | `libc.sys.resource` | `<sys/resource.h>` | 17 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1216 bindings are asked something, and the 3 that are not have a reason.
+1217 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -488,6 +488,10 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `getdirentries` fills a room with what a directory holds, entry after entry,
+  each saying how long it is, and where the next reading starts. A directory
+  read to the end says nothing the second time.
+
 - `mkfifoat` makes a pipe named the way `openat` names: relative to the
   directory the number says, or, when the number says nowhere in particular,
   relative to where the asking stands. A bad directory number refuses the

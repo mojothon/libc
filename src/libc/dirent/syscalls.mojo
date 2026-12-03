@@ -690,3 +690,52 @@ def getdents64(fd: Int32, buf: c_ptr[UInt8], count: UInt64) -> Int64:
     return external_call["getdents64", Int64, Int32, c_ptr[UInt8], UInt64](
         fd, buf, count
     )
+
+
+def getdirentries(
+    fd: Int32, buf: c_ptr[UInt8], nbytes: c_ulong, basep: c_ptr[c_long]
+) -> c_ssize_t:
+    """Libc POSIX `getdirentries` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/readdir.3.html
+
+    Description:
+        The word that fills a room
+        with what a directory holds,
+        entry after entry, each saying
+        how long it is, and where the
+        next reading starts. The room
+        is read the way the asking
+        says to read it: each entry
+        says where the one after it
+        begins, and a directory read
+        to the end says nothing the
+        second time.
+
+    Args:
+        fd: The directory, open for
+            the reading.
+        buf: The room the saying
+            fills, entry after entry.
+        nbytes: How much room the
+            asking gives.
+        basep: Where the position of
+            the next reading is
+            written.
+
+    Returns:
+        How many bytes the saying
+        filled, or -1 on error with
+        `errno` set. A directory read
+        to the end comes back with
+        0.
+    """
+    return external_call[
+        "getdirentries",
+        c_ssize_t,
+        Int32,
+        c_ptr[UInt8],
+        c_ulong,
+        c_ptr[c_long],
+    ](fd, buf, nbytes, basep)
