@@ -706,6 +706,11 @@ All notable changes to this project are documented here. The format follows
   room is filled entry after entry, each saying how long it is, and a
   directory read to the end says nothing the second time.
 
+- **`libc.unistd` gains `daemon`.**
+  A process cut loose from the asking that started it: the asking goes away,
+  and the one that goes on has a session of its own, at the desk and with the
+  streams the asking says.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
