@@ -678,6 +678,12 @@ All notable changes to this project are documented here. The format follows
   back. An asking is taken back before it is said differently. The queue is
   Linux's and nobody else's.
 
+- **`libc.stdlib` gains `addseverity`.**
+  A way of saying how bad it is, of the asking's own: a number is given a
+  name, and a saying at that number is said under the name. A number that is
+  not a level to be had cannot be named. The saying's own library keeps the
+  word; Darwin's does not.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
