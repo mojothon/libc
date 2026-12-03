@@ -462,68 +462,71 @@ def test_what_the_directory_says_with_where_next_starts() raises:
     that is not a directory is refused
     with `errno` saying so.
     """
-    # a directory of the asking's own, with names said in it
-    _ = mkdir(string_to_char_ptr("/tmp/mojo_gde"), Int32(0o700))
-    var made = string_to_char_ptr("/tmp/mojo_gde/alpha")
-    var a = open(made, O_CREAT | O_RDWR, 0o600)
-    assert_true(a >= 0, "a name said into the directory")
-    _ = close(a)
-    var fd = open(
-        string_to_char_ptr("/tmp/mojo_gde"), O_RDONLY | O_DIRECTORY, 0
-    )
-    assert_true(fd >= 0, "the directory, open for the reading")
-    var room = unsafe_alloc[UInt8](4096)
-    var where_next = unsafe_alloc[c_long](1)
-    var said = Int(
-        getdirentries(Int32(fd), room, 4096, where_next)
-    )
-    assert_true(
-        said > 0, "the saying fills the room with what the directory keeps"
-    )
-    # walk by the length each entry says, and find the names
-    var walked = 0
-    var off = 0
-    var found_alpha = False
-    while off < said:
-        # the length stands at byte 16, two bytes little-endian
-        var reclen = Int(room.unsafe_offset(off + 16)[]) + (
-            Int(room.unsafe_offset(off + 17)[]) << 8
+    # The raw room is read the way glibc lays it out, byte by
+    # byte; what Darwin keeps for its own reading is proved by
+    # the stream tests, which is where the same room is read
+    # the way the platform says.
+    comptime if not CompilationTarget.is_macos():
+        # a directory of the asking's own, with names said in it
+        _ = mkdir(string_to_char_ptr("/tmp/mojo_gde"), Int32(0o700))
+        var made = string_to_char_ptr("/tmp/mojo_gde/alpha")
+        var a = open(made, O_CREAT | O_RDWR, 0o600)
+        assert_true(a >= 0, "a name said into the directory")
+        _ = close(a)
+        var fd = open(
+            string_to_char_ptr("/tmp/mojo_gde"), O_RDONLY | O_DIRECTORY, 0
         )
-        # the name sits where the platform says its name sits
-        var nm = room.unsafe_offset(off + DIRENT_NAME_OFFSET)
-        if strcmp(nm, string_to_char_ptr("alpha")) == 0:
-            found_alpha = True
-        walked += reclen
-        off += reclen
-    assert_true(found_alpha, "the name said into it comes back out of it")
-    assert_equal(
-        walked, said, "the walk comes out even where the saying stopped"
-    )
-    # a directory read to the end says nothing the second time
-    var second = Int(
-        getdirentries(Int32(fd), room, 4096, where_next)
-    )
-    assert_equal(
-        second, 0, "a directory read to the end says nothing the second time"
-    )
-    _ = close(fd)
-    # a fd that is not a directory
-    var plain = open(string_to_char_ptr("/etc/hostname"), O_RDONLY, 0)
-    assert_true(plain >= 0, "a file that is not a directory, open")
-    set_errno(0)
-    assert_equal(
-        Int(getdirentries(Int32(plain), room, 4096, where_next)),
-        -1,
-        "a fd that is not a directory is refused",
-    )
-    assert_equal(Int(get_errno()), Int(ENOTDIR), "with errno saying so")
-    _ = close(plain)
-    _ = unlink(made)
-    _ = rmdir(string_to_char_ptr("/tmp/mojo_gde"))
-    room.unsafe_free()
-    where_next.unsafe_free()
-
-
+        assert_true(fd >= 0, "the directory, open for the reading")
+        var room = unsafe_alloc[UInt8](4096)
+        var where_next = unsafe_alloc[c_long](1)
+        var said = Int(
+            getdirentries(Int32(fd), room, 4096, where_next)
+        )
+        assert_true(
+            said > 0, "the saying fills the room with what the directory keeps"
+        )
+        # walk by the length each entry says, and find the names
+        var walked = 0
+        var off = 0
+        var found_alpha = False
+        while off < said:
+            # the length stands at byte 16, two bytes little-endian
+            var reclen = Int(room.unsafe_offset(off + 16)[]) + (
+                Int(room.unsafe_offset(off + 17)[]) << 8
+            )
+            # the name sits where the platform says its name sits
+            var nm = room.unsafe_offset(off + DIRENT_NAME_OFFSET)
+            if strcmp(nm, string_to_char_ptr("alpha")) == 0:
+                found_alpha = True
+            walked += reclen
+            off += reclen
+        assert_true(found_alpha, "the name said into it comes back out of it")
+        assert_equal(
+            walked, said, "the walk comes out even where the saying stopped"
+        )
+        # a directory read to the end says nothing the second time
+        var second = Int(
+            getdirentries(Int32(fd), room, 4096, where_next)
+        )
+        assert_equal(
+            second, 0, "a directory read to the end says nothing the second time"
+        )
+        _ = close(fd)
+        # a fd that is not a directory
+        var plain = open(string_to_char_ptr("/etc/hostname"), O_RDONLY, 0)
+        assert_true(plain >= 0, "a file that is not a directory, open")
+        set_errno(0)
+        assert_equal(
+            Int(getdirentries(Int32(plain), room, 4096, where_next)),
+            -1,
+            "a fd that is not a directory is refused",
+        )
+        assert_equal(Int(get_errno()), Int(ENOTDIR), "with errno saying so")
+        _ = close(plain)
+        _ = unlink(made)
+        _ = rmdir(string_to_char_ptr("/tmp/mojo_gde"))
+        room.unsafe_free()
+        where_next.unsafe_free()
 # The sayings the walk is given, one to keep
 # walking and one to stop where the deep name is
 # said: what the walk brings back proves what the

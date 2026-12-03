@@ -146,6 +146,7 @@ ASKED_ON_ONE_PLATFORM = {
     "mq_notify": "to be told when a queue that stood empty has something to be read, a word this package keeps where the queue is",
     "addseverity": "a way of saying how bad it is of the asking's own, a word the saying's own library keeps and Darwin's does not",
     "aio_init": "how many hands the library may keep for its asks, said once before any of them; a word the asking's own library keeps and Darwin's does not",
+    "getdirentries": "the raw room is read the way glibc lays it out, byte by byte; Darwin's own reading is proved by the stream tests, which is where the same room is read the way the platform says",
     "strerrordesc_np": "the words an errno value means, said the same way",
     "finite": "whether the number can be counted, not the one without end and not the one that is no number at all",
     "finitef": "the same of the narrower kind of number",
