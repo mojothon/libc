@@ -19,6 +19,8 @@ from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
 from libc.aio import (
+    Aioinit,
+    aio_init,
     AIO_ALLDONE,
     AIO_CANCELED,
     AIO_NOTCANCELED,
@@ -320,7 +322,52 @@ def test_the_priority_keeps_its_own_place_in_the_block() raises:
     cb.unsafe_free()
 
 
+def test_the_asking_is_tuned_before_any_of_it() raises:
+    """`aio_init` -- how many hands the
+    library may keep for its
+    asynchronous asks, said once before
+    any of them is handed over. What it
+    tunes is the library's own to keep,
+    so the word says nothing back: the
+    asks after it are the same asks,
+    taken the same way, and the one
+    here is asked about the ordinary
+    way -- handed over, finished, and
+    read back -- which is how the
+    tune is known to have broken
+    nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var tune = unsafe_alloc[Aioinit](1)
+        tune.unsafe_offset(0)[] = Aioinit()
+        tune.unsafe_offset(0)[].aio_threads = 4
+        tune.unsafe_offset(0)[].aio_num = 8
+        tune.unsafe_offset(0)[].aio_idle_time = 1
+        # the word says nothing back
+        aio_init(tune)
+        # and the asks after it are the same asks:
+        # handed over, finished, and read back
+        var f = _a_file_holding("tuned")
+        var fd = fileno(f)
+        var buf = unsafe_alloc[UInt8](8)
+        var cb = unsafe_alloc[Aiocb](1)
+        cb[] = Aiocb()
+        cb[].set_fildes(fd)
+        cb[].set_offset(0)
+        cb[].set_buf(buf)
+        cb[].set_nbytes(5)
+        assert_equal(Int(aio_read(cb)), 0, "the read is taken")
+        assert_equal(_wait_for(cb), 0, "and finishes without an error")
+        assert_equal(Int(aio_return(cb)), 5, "five bytes moved")
+        assert_equal(char_ptr_to_string(buf), "tuned", "and they are the five")
+        assert_equal(Int(fclose(f)), 0, "the file closes")
+        tune.unsafe_free()
+        cb.unsafe_free()
+        buf.unsafe_free()
+
+
 def main() raises:
+    test_the_asking_is_tuned_before_any_of_it()
     test_a_read_that_finishes_and_says_so()
     test_a_write_the_file_itself_answers_for()
     test_lio_listio_takes_a_list_at_a_time()

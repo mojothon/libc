@@ -502,3 +502,69 @@ def lio_listio(
         c_int,
         c_ptr[UInt8],
     ](mode, list, nent, sig)
+
+
+struct Aioinit:
+    """A C `struct aioinit`: how many hands the library may keep
+    for its asynchronous asks, said once before any of them is
+    handed over.
+
+    Seven `int`s: how many threads the library may keep for the
+    asks, how many asks at once are expected, and five that glibc
+    takes no notice of. Twenty-eight bytes, on both platforms --
+    though the word that takes one is GNU's own.
+    """
+
+    var aio_threads: Int32
+    var aio_num: Int32
+    var aio_locks: Int32
+    var aio_usedba: Int32
+    var aio_no_kerrors: Int32
+    var aio_idle_time: Int32
+    var aio_unused: Int32
+
+    def __init__(out self):
+        """Zeroes the seven, which is what C leaves in one that
+        has just been declared: no tune said yet.
+        """
+        self.aio_threads = 0
+        self.aio_num = 0
+        self.aio_locks = 0
+        self.aio_usedba = 0
+        self.aio_no_kerrors = 0
+        self.aio_idle_time = 0
+        self.aio_unused = 0
+
+
+def aio_init(init: c_ptr[Aioinit]) -> None:
+    """Libc GNU `aio_init` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/aio_init.3.html
+
+    Description:
+        The word that says how many
+        hands the library may keep for
+        its asynchronous asks, said
+        once before any of them is
+        handed over. What it tunes is
+        the library's own to keep, so
+        the word says nothing back, and
+        the asks it tunes are the same
+        asks, taken the same way --
+        what it changes is how they
+        wait, not what they answer.
+
+    Args:
+        init: The tuning, said once
+            before any ask is handed
+            over.
+    """
+    comptime if not CompilationTarget.is_macos():
+        external_call["aio_init", NoneType, c_ptr[Aioinit]](init)
+    else:
+        # Darwin has no call that tunes
+        # this: the asks are handed
+        # over untuned, which is what
+        # they are without the word.
+        pass

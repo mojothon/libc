@@ -145,6 +145,7 @@ ASKED_ON_ONE_PLATFORM = {
     "strerrorname_np": "the name an errno value is spelled by, said the way GNU says it, which Darwin's library has no call to say",
     "mq_notify": "to be told when a queue that stood empty has something to be read, a word this package keeps where the queue is",
     "addseverity": "a way of saying how bad it is of the asking's own, a word the saying's own library keeps and Darwin's does not",
+    "aio_init": "how many hands the library may keep for its asks, said once before any of them; a word the asking's own library keeps and Darwin's does not",
     "strerrordesc_np": "the words an errno value means, said the same way",
     "finite": "whether the number can be counted, not the one without end and not the one that is no number at all",
     "finitef": "the same of the narrower kind of number",
