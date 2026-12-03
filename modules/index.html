@@ -1073,7 +1073,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.sys.mqueue</code></td>
 <td><code>&lt;mqueue.h&gt;</code></td>
-<td>10</td>
+<td>11</td>
 </tr>
 <tr>
 <td><code>libc.sys.memfd</code></td>
@@ -1272,7 +1272,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1211 bindings are asked something, and the 3 that are not have a reason.
+<p>1212 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1584,10 +1584,18 @@ other platform's C library has no such call.</p>
 <li><code>psiginfo</code> writes what a signal <em>said</em> happened, under a line of the caller's
   own: not what the signal's number means, which <code>psignal</code> writes, but what the
   information the signal carried says.</li>
-<li><code>strerrorname_np</code> and <code>strerrordesc_np</code> say what an <code>errno</code> value is called
+<li>
+<p><code>mq_notify</code> asks to be told when a queue that stood empty has something to be
+  read: a signal, a thread, or nothing, said in a <code>sigevent</code>, with nothing
+  taking the asking back. An asking is taken back before it is said
+  differently.</p>
+</li>
+<li>
+<p><code>strerrorname_np</code> and <code>strerrordesc_np</code> say what an <code>errno</code> value is called
   and what it means: the name the headers spell, and the words a person reads,
   without the number and the bracketing words <code>strerror</code> writes around it. A
-  number that is not one is called and described by nothing.</li>
+  number that is not one is called and described by nothing.</p>
+</li>
 <li><code>creat64</code> is the asking <code>creat</code> says, said in the wide word: the file the
   asking names is laid down for writing. The word is GNU's own; Darwin's
   library has no call that says it, and <code>creat</code> is what to say.</li>
@@ -1609,7 +1617,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 104 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 105 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
