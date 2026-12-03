@@ -690,6 +690,12 @@ All notable changes to this project are documented here. The format follows
   it, and the first line of that template the string fits is the one that
   reads it. A string that fits no line at all is read by nothing.
 
+- **`libc.aio` gains `aio_init` and `Aioinit`.**
+  How many hands the library may keep for its asynchronous asks, said once
+  before any of them is handed over. What it tunes is the library's own to
+  keep, so the word says nothing back. The word is GNU's own; Darwin's library
+  hands the asks over untuned.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
