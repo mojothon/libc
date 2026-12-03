@@ -684,6 +684,12 @@ All notable changes to this project are documented here. The format follows
   not a level to be had cannot be named. The saying's own library keeps the
   word; Darwin's does not.
 
+- **`libc.time` gains `getdate`.**
+  What a person wrote, turned into a time: what a date looks like is said in
+  a template of the caller's own, put where the environment says to look for
+  it, and the first line of that template the string fits is the one that
+  reads it. A string that fits no line at all is read by nothing.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
