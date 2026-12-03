@@ -143,6 +143,7 @@ ASKED_ON_ONE_PLATFORM = {
     "strchrnul": "the word strchr says, said so that it never comes back with nothing; the word GNU's own, which Darwin's library has no call to say",
     "psiginfo": "what the signal said written under the caller's line; the word GNU keeps, which Darwin's library has no call to say",
     "strerrorname_np": "the name an errno value is spelled by, said the way GNU says it, which Darwin's library has no call to say",
+    "mq_notify": "to be told when a queue that stood empty has something to be read, a word this package keeps where the queue is",
     "strerrordesc_np": "the words an errno value means, said the same way",
     "finite": "whether the number can be counted, not the one without end and not the one that is no number at all",
     "finitef": "the same of the narrower kind of number",

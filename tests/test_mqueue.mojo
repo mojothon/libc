@@ -17,6 +17,7 @@ from libc.sys.mqueue import (
     MqAttr,
     mq_close,
     mq_getattr,
+    mq_notify,
     mq_open,
     mq_receive,
     mq_send,
@@ -25,8 +26,9 @@ from libc.sys.mqueue import (
     mq_timedsend,
     mq_unlink,
 )
+from libc.sys.timer import SIGEV_NONE, sigevent
 from libc.time import CLOCK_REALTIME, clock_gettime, timespec
-from libc.utils import char_ptr_to_string, string_to_char_ptr
+from libc.utils import char_ptr_to_string, null_ptr, string_to_char_ptr
 
 
 def _sweep():
@@ -290,8 +292,63 @@ def test_timed_times_out() raises:
         prio.unsafe_free()
 
 
+def test_notify_asks_and_takes_back() raises:
+    """`mq_notify` asks to be told when a
+    queue that stood empty has something
+    to be read, and takes the asking back:
+    an asking is said, said again, and
+    taken back, and each of the three is
+    answered 0 -- the word keeps what it
+    was asked, and says nothing about
+    what will come.
+    """
+    comptime if not CompilationTarget.is_macos():
+        _sweep()
+        var attr = unsafe_alloc[MqAttr](1)
+        attr.unsafe_offset(0)[] = MqAttr.of(4, 40)
+        var mqd = mq_open(
+            string_to_char_ptr("/libc-test-mq"),
+            O_CREAT | O_RDWR,
+            Int32(0o600),
+            attr,
+        )
+        assert_true(mqd >= 0, "mq_open creates a queue")
+        # an asking is said
+        var event = unsafe_alloc[sigevent](1)
+        event.unsafe_offset(0)[] = sigevent()
+        event.unsafe_offset(0)[].set_notify(Int32(SIGEV_NONE))
+        assert_equal(
+            mq_notify(mqd, event),
+            0,
+            "the asking stands",
+        )
+        # said again without taking the asking back, it is
+        # refused: an asking is taken back before it is said
+        # differently
+        assert_equal(
+            mq_notify(mqd, event),
+            -1,
+            "and said again without taking it back, it is refused",
+        )
+        # taken back, by saying the word with nothing
+        assert_equal(
+            mq_notify(mqd, null_ptr[sigevent]()),
+            0,
+            "and taken back, the asking is gone",
+        )
+        assert_equal(mq_close(mqd), 0, "and the queue is closed")
+        assert_equal(
+            mq_unlink(string_to_char_ptr("/libc-test-mq")),
+            0,
+            "and gone",
+        )
+        attr.unsafe_free()
+        event.unsafe_free()
+
+
 def main() raises:
     test_open_close_unlink()
+    test_notify_asks_and_takes_back()
     test_getattr()
     test_send_receive_priority()
     test_setattr_nonblock()

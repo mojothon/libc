@@ -64,7 +64,7 @@ the bottom.
 | `libc.wctype` | `<wctype.h>` | 5 |
 | `libc.uchar` | `<uchar.h>` the UTF-16 and UTF-32 conversions | 4 |
 | `libc.sys.statfs` | `<sys/statfs.h>` the kernel's own account of a file system | 15 |
-| `libc.sys.mqueue` | `<mqueue.h>` | 10 |
+| `libc.sys.mqueue` | `<mqueue.h>` | 11 |
 | `libc.sys.memfd` | `<sys/memfd.h>` a file the kernel holds and nothing names | 4 |
 | `libc.sys.xattr` | `<sys/xattr.h>` the words a caller keeps with a file | 12 |
 | `libc.sys.statvfs` | `<sys/statvfs.h>` | 15 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1211 bindings are asked something, and the 3 that are not have a reason.
+1212 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -488,6 +488,11 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `mq_notify` asks to be told when a queue that stood empty has something to be
+  read: a signal, a thread, or nothing, said in a `sigevent`, with nothing
+  taking the asking back. An asking is taken back before it is said
+  differently.
+
 - `strerrorname_np` and `strerrordesc_np` say what an `errno` value is called
   and what it means: the name the headers spell, and the words a person reads,
   without the number and the bracketing words `strerror` writes around it. A
@@ -513,7 +518,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 104 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 105 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

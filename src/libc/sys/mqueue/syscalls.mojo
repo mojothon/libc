@@ -10,6 +10,7 @@ from std.ffi import external_call
 from std.memory import Pointer
 from libc.constant import c_long, c_ptr
 from libc.time import timespec
+from libc.sys.timer import sigevent, SIGEV_NONE
 
 
 # C's `struct mq_attr` is four `long`s and then four more the header
@@ -182,6 +183,40 @@ def mq_setattr(mqd: Int32, new: c_ptr[MqAttr], old: c_ptr[MqAttr]) -> Int32:
     return external_call[
         "mq_setattr", Int32, Int32, c_ptr[MqAttr], c_ptr[MqAttr]
     ](mqd, new, old)
+
+
+def mq_notify(mqd: Int32, sevp: c_ptr[sigevent]) -> Int32:
+    """Libc POSIX `mq_notify`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/mq_notify.3.html
+
+    Description:
+        The word that asks to be told
+        when a queue that stood empty
+        has something to be read: what
+        happens then is what `sevp`
+        says -- a signal, a thread, or
+        nothing. One process holds the
+        asking at a time, and saying
+        the word again changes what
+        was asked; saying it with
+        nothing takes the asking
+        back.
+
+    Args:
+        mqd: The queue whose arrival
+            is to be told.
+        sevp: What is to happen when
+            it does, or nothing, which
+            takes the asking back.
+
+    Returns:
+        0 when the asking stands, and
+        -1 on failure with `errno`
+        set.
+    """
+    return external_call["mq_notify", Int32, Int32, c_ptr[sigevent]](mqd, sevp)
 
 
 def mq_send(
