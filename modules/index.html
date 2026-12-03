@@ -878,7 +878,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.aio</code></td>
 <td><code>&lt;aio.h&gt;</code> I/O handed over rather than waited for</td>
-<td>24</td>
+<td>26</td>
 </tr>
 <tr>
 <td><code>libc.sys.sysinfo</code></td>
@@ -1272,7 +1272,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1214 bindings are asked something, and the 3 that are not have a reason.
+<p>1215 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1585,6 +1585,11 @@ other platform's C library has no such call.</p>
   own: not what the signal's number means, which <code>psignal</code> writes, but what the
   information the signal carried says.</li>
 <li>
+<p><code>aio_init</code> says how many hands the library may keep for its asynchronous
+  asks, said once before any of them is handed over. What it tunes is the
+  library's own to keep, so the word says nothing back.</p>
+</li>
+<li>
 <p><code>getdate</code> turns what a person wrote into a time: the template named by
   <code>DATEMSK</code> says what a date looks like, and the first line of it that the
   string fits is the one that reads it. A string that fits no line at all is
@@ -1628,7 +1633,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 106 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 107 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
