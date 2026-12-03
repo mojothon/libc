@@ -803,7 +803,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.unistd</code></td>
 <td><code>&lt;unistd.h&gt;</code></td>
-<td>238</td>
+<td>239</td>
 </tr>
 <tr>
 <td><code>libc.file</code></td>
@@ -1272,7 +1272,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1217 bindings are asked something, and the 3 that are not have a reason.
+<p>1218 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1584,6 +1584,11 @@ other platform's C library has no such call.</p>
 <li><code>psiginfo</code> writes what a signal <em>said</em> happened, under a line of the caller's
   own: not what the signal's number means, which <code>psignal</code> writes, but what the
   information the signal carried says.</li>
+<li>
+<p><code>daemon</code> cuts a process loose from the asking that started it: the asking
+  goes away, and the one that goes on has a session of its own, at the desk
+  and with the streams the asking says.</p>
+</li>
 <li>
 <p><code>getdirentries</code> fills a room with what a directory holds, entry after entry,
   each saying how long it is, and where the next reading starts. A directory
