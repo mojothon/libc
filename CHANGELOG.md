@@ -701,6 +701,11 @@ All notable changes to this project are documented here. The format follows
   number says, or, when the number says nowhere in particular, relative to
   where the asking stands. A bad directory number refuses the name.
 
+- **`libc.dirent` gains `getdirentries`.**
+  What a directory keeps, read raw, with where the next reading starts: the
+  room is filled entry after entry, each saying how long it is, and a
+  directory read to the end says nothing the second time.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
