@@ -672,6 +672,12 @@ All notable changes to this project are documented here. The format follows
   described by nothing. The words are GNU's own; Darwin's library has no calls
   that say them.
 
+- **`libc.sys.mqueue` gains `mq_notify`.**
+  To be told when a queue that stood empty has something to be read: a signal,
+  a thread, or nothing, said in a `sigevent`, with nothing taking the asking
+  back. An asking is taken back before it is said differently. The queue is
+  Linux's and nobody else's.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
