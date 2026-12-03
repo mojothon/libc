@@ -279,6 +279,45 @@ def localtime(timep: c_ptr[c_long]) -> c_ptr[tm]:
     return external_call["localtime", c_ptr[tm], c_ptr[c_long]](timep)
 
 
+def getdate(string: c_ptr[UInt8]) -> c_ptr[tm]:
+    """Libc POSIX `getdate` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/getdate.3.html
+
+    Description:
+        The word that turns what a
+        person wrote into a time: what
+        a date looks like is said in a
+        template of the caller's own,
+        put where the environment
+        says to look for it, and the
+        first line of that template
+        the string fits is the one
+        that reads it. The time is had
+        in static storage, and where
+        the string fits no line at
+        all, the word hands back
+        nothing and says why in a
+        number of its own, kept where
+        C keeps it.
+
+    Args:
+        string: What the person
+            wrote, to be read by the
+            first template line it
+            fits.
+
+    Returns:
+        A pointer to a static
+        broken-down time, overwritten
+        by the next call, or nothing
+        on failure with `getdate_err`
+        saying why.
+    """
+    return external_call["getdate", c_ptr[tm], c_ptr[UInt8]](string)
+
+
 def localtime_r(timep: c_ptr[c_long], result: c_ptr[tm]) -> c_ptr[tm]:
     """Libc POSIX `localtime_r` function.
 
