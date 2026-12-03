@@ -696,6 +696,11 @@ All notable changes to this project are documented here. The format follows
   keep, so the word says nothing back. The word is GNU's own; Darwin's library
   hands the asks over untuned.
 
+- **`libc.sys.stat` gains `mkfifoat`.**
+  A pipe made, named the way `openat` names: relative to the directory the
+  number says, or, when the number says nowhere in particular, relative to
+  where the asking stands. A bad directory number refuses the name.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
