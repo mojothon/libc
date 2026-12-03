@@ -490,9 +490,10 @@ def test_what_the_directory_says_with_where_next_starts() raises:
             Int(room.unsafe_offset(off + 17)[]) << 8
         )
         assert_true(
-            reclen >= 24, "an entry is at least the room the saying says"
+            reclen >= DIRENT_NAME_OFFSET + 1,
+            "an entry is at least the room the saying says",
         )
-        var nm = room.unsafe_offset(off + 19)
+        var nm = room.unsafe_offset(off + DIRENT_NAME_OFFSET)
         if strcmp(nm, string_to_char_ptr("alpha")) == 0:
             found_alpha = True
         walked += reclen
