@@ -63,7 +63,7 @@ HEADERS = [
     "langinfo.h",
     "libgen.h",
     "locale.h", "math.h", "monetary.h", "mqueue.h", "netdb.h",
-    "net/if.h", "netinet/in.h", "netinet/tcp.h", "nl_types.h", "poll.h",
+    "net/if.h", "netinet/ether.h", "netinet/in.h", "netinet/tcp.h", "nl_types.h", "poll.h",
     "pthread.h", "pwd.h",
     "sys/personality.h", "pty.h",
     "regex.h", "sched.h", "search.h", "semaphore.h", "setjmp.h", "signal.h",
@@ -746,6 +746,7 @@ SPELLED_DIFFERENTLY = {
     "cdouble": "double _Complex",
     "cfloat": "float _Complex",
     "IfNameindex": "if_nameindex",
+    "EtherAddr": "ether_addr",
     # glibc leaves the struct unnamed behind the typedef and Darwin tags it
     # `dl_info`, so neither spelling gets there without being told.
     "dl_info": "Dl_info",

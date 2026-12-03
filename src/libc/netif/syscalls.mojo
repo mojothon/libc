@@ -161,3 +161,74 @@ def if_freenameindex(ptr: c_ptr[IfNameindex]) -> None:
             releases these bytes — not `free`, and not once per entry.
     """
     external_call["if_freenameindex", NoneType, c_ptr[IfNameindex]](ptr)
+
+
+struct EtherAddr:
+    """C `struct ether_addr`, the six bytes
+    a network card answers by.
+
+    The one member is the six of them,
+    in the order the card says them.
+    """
+
+    var ether_addr_octet: Array[UInt8, 6]
+
+    def __init__(out self):
+        """Zeroes the card, which is the one written 00:00:00:00:00:00."""
+        self.ether_addr_octet = Array[UInt8, 6](fill=0)
+
+
+def ether_aton(asc: c_ptr[UInt8]) -> c_ptr[EtherAddr]:
+    """C library `ether_aton` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/ether_aton.3.html
+
+    Description:
+        The word that reads what a
+        card answers by, said as the
+        six of them between the
+        colons, and hands back the
+        six bytes they are. What it
+        reads, it keeps of its own,
+        so the answer is kept if the
+        asking wants it longer than
+        the word holds it. A name it
+        cannot read is answered with
+        nothing.
+
+    Args:
+        asc: The card, said between
+            the colons.
+
+    Returns:
+        The six bytes, held by the
+        word itself; or nothing when
+        the name cannot be read.
+    """
+    return external_call["ether_aton", c_ptr[EtherAddr], c_ptr[UInt8]](asc)
+
+
+def ether_ntoa(addr: c_ptr[EtherAddr]) -> c_ptr[UInt8]:
+    """C library `ether_ntoa` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/ether_aton.3.html
+
+    Description:
+        The word that says what a
+        card answers by, as the six
+        of them between the colons:
+        the saying is kept by the
+        word itself, good until the
+        word is asked again.
+
+    Args:
+        addr: The six bytes the card
+            answers by.
+
+    Returns:
+        Where the saying is, kept by
+        the word itself.
+    """
+    return external_call["ether_ntoa", c_ptr[UInt8], c_ptr[EtherAddr]](addr)

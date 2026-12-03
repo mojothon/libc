@@ -95,6 +95,7 @@ from test_psiginfo import main as run_psiginfo
 from test_strerror_np import main as run_strerror_np
 from test_getdate import main as run_getdate
 from test_daemon import main as run_daemon
+from test_ether import main as run_ether
 from test_regex import main as run_regex
 from test_resource import main as run_resource
 from test_swap import main as run_swap
@@ -215,6 +216,7 @@ def main() raises:
     run_strerror_np()
     run_getdate()
     run_daemon()
+    run_ether()
     run_regex()
     run_resource()
     run_search()

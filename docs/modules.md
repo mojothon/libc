@@ -45,7 +45,7 @@ the bottom.
 | `libc.sys.resource` | `<sys/resource.h>` | 17 |
 | `libc.network` | `<arpa/inet.h>` byte order and address conversion | 16 |
 | `libc.netdb` | `<netdb.h>` name and service lookup | 66 |
-| `libc.netif` | `<net/if.h>` interface names and numbers | 9 |
+| `libc.netif` | `<net/if.h>` interface names and numbers | 12 |
 | `libc.regex` | `<regex.h>` POSIX regular expressions | 29 |
 | `libc.glob` | `<glob.h>` pathname matching | 23 |
 | `libc.grp` | `<grp.h>` the group database | 13 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1218 bindings are asked something, and the 3 that are not have a reason.
+1220 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -488,6 +488,11 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `ether_aton` and `ether_ntoa` read and say what a card answers by: the six
+  bytes between the colons, read in and said out again, each keeping its own
+  answer while the word is asked. A name that cannot be read is answered
+  with nothing.
+
 - `daemon` cuts a process loose from the asking that started it: the asking
   goes away, and the one that goes on has a session of its own, at the desk
   and with the streams the asking says.
