@@ -918,6 +918,73 @@ def strerror(errnum: c_int) -> c_ptr[UInt8]:
 
 
 @inline(.nodebug)
+def strerrorname_np(errnum: c_int) -> c_ptr[UInt8]:
+    """Libc GNU `strerrorname_np` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/strerrorname_np.3.html
+
+    Description:
+        The name of what an `errno`
+        value says went wrong, spelled
+        the way the headers spell it --
+        not what it means, which
+        `strerror` says, but what it is
+        called. A number that is no
+        `errno` value at all is named
+        by nothing: the word hands
+        back nothing for it.
+
+    Args:
+        errnum: An `errno` value.
+
+    Returns:
+        The name, in static storage;
+        nothing for a number that is
+        not one.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["strerrorname_np", c_ptr[UInt8], c_int](errnum)
+    else:
+        return null_ptr[UInt8]()
+
+
+@inline(.nodebug)
+def strerrordesc_np(errnum: c_int) -> c_ptr[UInt8]:
+    """Libc GNU `strerrordesc_np` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/strerrorname_np.3.html
+
+    Description:
+        What an `errno` value says
+        went wrong, said the way
+        `strerror` says it -- the
+        words a person reads -- but
+        without the number and the
+        bracketing words the asking
+        writes around it. A number
+        that is no `errno` value at
+        all is described by nothing:
+        the word hands back nothing
+        for it, where `strerror
+        always has something to say.
+
+    Args:
+        errnum: An `errno` value.
+
+    Returns:
+        The description, in static
+        storage; nothing for a number
+        that is not one.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["strerrordesc_np", c_ptr[UInt8], c_int](errnum)
+    else:
+        return null_ptr[UInt8]()
+
+
+@inline(.nodebug)
 def strsignal(sig: c_int) -> c_ptr[UInt8]:
     """Libc POSIX `strsignal` function.
 

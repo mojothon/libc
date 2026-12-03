@@ -92,6 +92,7 @@ from test_finite import main as run_finite
 from test_fcloseall import main as run_fcloseall
 from test_fpurge import main as run_fpurge
 from test_psiginfo import main as run_psiginfo
+from test_strerror_np import main as run_strerror_np
 from test_regex import main as run_regex
 from test_resource import main as run_resource
 from test_swap import main as run_swap
@@ -209,6 +210,7 @@ def main() raises:
     run_fcloseall()
     run_fpurge()
     run_psiginfo()
+    run_strerror_np()
     run_regex()
     run_resource()
     run_search()
