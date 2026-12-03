@@ -1957,6 +1957,44 @@ def fmtmsg(
         return -1
 
 
+def addseverity(severity: Int32, text: c_ptr[UInt8]) -> Int32:
+    """Libc GNU `addseverity` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/fmtmsg.3.html
+
+    Description:
+        The word that gives a saying of
+        trouble a way of saying how bad
+        it is, of the asker's own: a
+        number is given a name, and a
+        saying at that number is said
+        under the name. A number that
+        is given no name cannot be said
+        at all, and the word refuses the
+        naming of one that is not a
+        level to be had.
+
+    Args:
+        severity: The number to name,
+            above the ones the header
+            already names.
+        text: The name the number is
+            said under.
+
+    Returns:
+        0 when the name is given, and
+        -1 on failure with `errno`
+        set.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["addseverity", Int32, Int32, c_ptr[UInt8]](
+            severity, text
+        )
+    else:
+        return -1
+
+
 def mallopt(param: Int32, val: Int32) -> Int32:
     """Libc GNU `mallopt` function.
 

@@ -2,7 +2,7 @@ from std.memory.alloc import unsafe_alloc
 from std.sys import CompilationTarget
 from std.testing import assert_equal
 
-from libc.stdlib import fmtmsg
+from libc.stdlib import addseverity, fmtmsg
 
 
 def test_the_saying_of_trouble() raises:
@@ -90,6 +90,18 @@ def test_the_saying_of_trouble() raises:
         ]
         for i in range(len(action_bytes)):
             action.unsafe_offset(i)[] = UInt8(action_bytes[i])
+        # a way of saying how bad it is, of the asking's own:
+        # a number is given a name, and a saying at that number
+        # is said under the name
+        var name = unsafe_alloc[UInt8](5)
+        var name_bytes = [0x4D, 0x49, 0x4C, 0x44, 0]
+        for i in range(len(name_bytes)):
+            name.unsafe_offset(i)[] = UInt8(name_bytes[i])
+        assert_equal(
+            addseverity(7, name),
+            0,
+            "the number is given a name",
+        )
         # MM_PRINT is 0x100 and MM_INFO is 0, said as the header says them
         assert_equal(
             fmtmsg(0x100, label, 0, text, tag, action),
@@ -102,6 +114,12 @@ def test_the_saying_of_trouble() raises:
             0,
             "and said whole again, as trouble",
         )
+        # the number that was given a name is said under it
+        assert_equal(
+            fmtmsg(0x100, label, 7, text, tag, action),
+            0,
+            "and a saying at that number is said whole",
+        )
         # Said without the word of where -- the asking's answer is still
         # that the saying was had on.
         assert_equal(
@@ -113,6 +131,13 @@ def test_the_saying_of_trouble() raises:
         text.unsafe_free()
         tag.unsafe_free()
         action.unsafe_free()
+        # a number that is not a level to be had cannot be named
+        assert_equal(
+            addseverity(-1, name),
+            -1,
+            "and a number that is not a level is refused",
+        )
+        name.unsafe_free()
 
 
 def main() raises:
