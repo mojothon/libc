@@ -2956,13 +2956,19 @@ def on_exit(
         0 on success, a number that
         is not 0 if the saying
         could not be kept.
+    Notes:
+        The word is GNU's own, and Darwin's library has no call that says it,
+        so there the saying could not be kept is what comes back.
     """
-    return external_call[
-        "on_exit",
-        c_int,
-        def(Int32, c_ptr[c_void]) thin -> None,
-        c_ptr[c_void],
-    ](function, arg)
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "on_exit",
+            c_int,
+            def(Int32, c_ptr[c_void]) thin -> None,
+            c_ptr[c_void],
+        ](function, arg)
+    else:
+        return -1
 
 
 def at_quick_exit(function: def() thin -> None) -> c_int:

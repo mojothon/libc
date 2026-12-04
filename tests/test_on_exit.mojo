@@ -1,4 +1,5 @@
 from std.memory.alloc import unsafe_alloc
+from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
 from libc.constant import c_ptr, c_uint, c_void
@@ -8,7 +9,7 @@ from libc.stdlib import exit, on_exit
 from libc.string import strlen
 from libc.sys.wait import WEXITSTATUS, WIFEXITED, waitpid
 from libc.unistd import close, fork, read, unlink, write
-from libc.utils import char_ptr_to_string, string_to_char_ptr
+from libc.utils import char_ptr_to_string, null_ptr, string_to_char_ptr
 
 
 comptime GOING_WITH = 42
@@ -49,14 +50,22 @@ def test_what_the_process_says_when_it_goes() raises:
 
     var child = fork()
     assert_true(child >= 0, "the saying is said by one of its own")
-    if child == 0:
-        var said = on_exit(
-            when_the_process_goes,
-            string_to_char_ptr("kept"),
-        )
-        if said != 0:
-            _ = exit(9)
-        _ = exit(GOING_WITH)
+    # The word is GNU's own, and Darwin's library has no call that says it,
+    # so there the saying is refused with a number that is not 0, and the
+    # asking goes with the number it was given regardless.
+    comptime if not CompilationTarget.is_macos():
+        if child == 0:
+            var said = on_exit(
+                when_the_process_goes,
+                string_to_char_ptr("kept"),
+            )
+            if said != 0:
+                _ = exit(9)
+            _ = exit(GOING_WITH)
+    else:
+        # where the word is not, there is nothing the asking can be said
+        # to prove: the word is refused before any of this can be said
+        return
 
     # the process goes with the number it was given, and the one it
     # left behind says so where the saying named
