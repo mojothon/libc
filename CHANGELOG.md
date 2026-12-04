@@ -738,6 +738,11 @@ All notable changes to this project are documented here. The format follows
   back is the last of what was asked for, not the first, and what is not
   there is answered with nothing. The word is GNU's own.
 
+- **`libc.netif` gains `ether_line`.**
+  One of the sayings the ethers file keeps -- what a card answers by, and the
+  name the file calls it by -- read, and what it read put where the asking
+  points. A line that says nothing of either is refused.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
