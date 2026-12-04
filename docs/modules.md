@@ -7,7 +7,7 @@ the bottom.
 | Module | C header | Symbols |
 | --- | --- | --- |
 | `libc.math` | `<math.h>` | 126 |
-| `libc.stdlib` | `<stdlib.h>` | 102 |
+| `libc.stdlib` | `<stdlib.h>` | 103 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
 | `libc.unistd` | `<unistd.h>` | 239 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1220 bindings are asked something, and the 3 that are not have a reason.
+1221 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -488,6 +488,10 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `on_exit` says what the process is to do when it goes, and what to say then:
+  the function said here is called with the number the process goes with and
+  with what was said beside the saying. The word is GNU's own.
+
 - `ether_aton` and `ether_ntoa` read and say what a card answers by: the six
   bytes between the colons, read in and said out again, each keeping its own
   answer while the word is asked. A name that cannot be read is answered

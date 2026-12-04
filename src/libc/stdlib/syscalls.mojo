@@ -2921,6 +2921,50 @@ def atexit(function: def() thin -> None) -> c_int:
     return external_call["atexit", c_int, def() thin -> None](function)
 
 
+def on_exit(
+    function: def(Int32, c_ptr[c_void]) thin -> None, arg: c_ptr[c_void]
+) -> c_int:
+    """C library <stdlib.h> function `on_exit`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/on_exit.3.html
+
+    Description:
+        Says what the process is to
+        do when it goes, and says
+        what to say then: the
+        function said here is called
+        with the number the process
+        goes with, and with what was
+        said beside it when the
+        saying was made. The word is
+        GNU's own, and the saying
+        `atexit` keeps is the one
+        that says nothing back.
+
+    Args:
+        function: The function to
+            call when the process
+            goes, said the number it
+            goes with and what was
+            said beside the saying.
+        arg: What to say beside it,
+            handed to the function
+            as it was said.
+
+    Returns:
+        0 on success, a number that
+        is not 0 if the saying
+        could not be kept.
+    """
+    return external_call[
+        "on_exit",
+        c_int,
+        def(Int32, c_ptr[c_void]) thin -> None,
+        c_ptr[c_void],
+    ](function, arg)
+
+
 def at_quick_exit(function: def() thin -> None) -> c_int:
     """C library <stdlib.h> function `at_quick_exit`.
 
