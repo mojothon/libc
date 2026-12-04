@@ -46,7 +46,7 @@ the bottom.
 | `libc.network` | `<arpa/inet.h>` byte order and address conversion | 16 |
 | `libc.netdb` | `<netdb.h>` name and service lookup | 66 |
 | `libc.netif` | `<net/if.h>` interface names and numbers | 12 |
-| `libc.regex` | `<regex.h>` POSIX regular expressions | 29 |
+| `libc.regex` | `<regex.h>` POSIX regular expressions | 31 |
 | `libc.glob` | `<glob.h>` pathname matching | 23 |
 | `libc.grp` | `<grp.h>` the group database | 13 |
 | `libc.iconv` | `<iconv.h>` character encoding conversion | 4 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1223 bindings are asked something, and the 3 that are not have a reason.
+1225 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -488,6 +488,10 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `re_comp` and `re_exec` keep what is to be matched and ask after it: the
+  keeping is of the last pattern read, the asking of what was kept, and a
+  pattern that cannot be read is answered with the saying of why.
+
 - `unshare` and `setns`, with the `CLONE_FILES` and `CLONE_FS` flags that say
   what to keep apart: the tables, the files and the desks the asking keeps
   with the others, kept apart so what this one does from here is not what

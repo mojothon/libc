@@ -66,7 +66,7 @@ HEADERS = [
     "net/if.h", "netinet/ether.h", "netinet/in.h", "netinet/tcp.h", "nl_types.h", "poll.h",
     "pthread.h", "pwd.h",
     "sys/personality.h", "pty.h",
-    "regex.h", "sched.h", "search.h", "semaphore.h", "setjmp.h", "signal.h",
+    "re_comp.h", "regex.h", "sched.h", "search.h", "semaphore.h", "setjmp.h", "signal.h",
     "spawn.h", "stdarg.h", "stdbool.h", "stddef.h", "stdint.h", "stdio.h",
     "stdio_ext.h",
     "malloc.h",
@@ -203,7 +203,7 @@ def read_prototypes() -> dict[str, tuple[int, bool, bool, str, tuple[str, ...]]]
     # Without these the extensions stay hidden: `getauxval`, `secure_getenv`,
     # `dup3`, `gettid` and the three `fe*except` are all glibc-only and none
     # of them is declared under a strict standard.
-    source = "#define _GNU_SOURCE\n#define _DEFAULT_SOURCE\n"
+    source = "#define _GNU_SOURCE\n#define _DEFAULT_SOURCE\n#define _REGEX_RE_COMP\n"
     source += "\n".join(f"#include <{h}>" for h in headers)
     source += "\nint main(void) { return 0; }\n"
 
@@ -634,7 +634,7 @@ def measure_c_types(types: set[str]) -> dict[str, tuple[int, bool]]:
     if not types:
         return {}
     headers = available_headers()
-    prelude = "#define _GNU_SOURCE\n#define _DEFAULT_SOURCE\n#include <stdio.h>\n"
+    prelude = "#define _GNU_SOURCE\n#define _DEFAULT_SOURCE\n#define _REGEX_RE_COMP\n#include <stdio.h>\n"
     prelude += "\n".join(f"#include <{h}>" for h in headers)
 
     # `__builtin_classify_type` says what a type is without asking the

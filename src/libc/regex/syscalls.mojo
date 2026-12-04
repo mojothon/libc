@@ -6,7 +6,7 @@
 from std.ffi import external_call
 from std.sys import CompilationTarget
 
-from libc.constant import c_ptr, c_size_t
+from libc.constant import c_char, c_ptr, c_size_t
 
 
 # What `regcomp` is asked for. `REG_EXTENDED` and `REG_ICASE` agree, and
@@ -291,3 +291,64 @@ def regfree(preg: c_ptr[regex_t]) -> None:
             without being compiled again.
     """
     external_call["regfree", NoneType, c_ptr[regex_t]](preg)
+
+
+def re_comp(pattern: c_ptr[UInt8]) -> c_ptr[c_char]:
+    """C library `re_comp` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/re_comp.3.html
+
+    Description:
+        The word that reads what is
+        to be matched and keeps it,
+        so that the word that asks
+        after it has something to
+        ask after. What the reading
+        could not make sense of is
+        said where the word keeps
+        its sayings, and the keeping
+        goes on being the last one
+        read.
+
+    Args:
+        pattern: What is to be
+            matched, said the way the
+            matcher says it.
+
+    Returns:
+        Nothing when the pattern was
+        read, or the saying of why
+        it was not, kept by the
+        word itself.
+    """
+    return external_call["re_comp", c_ptr[c_char], c_ptr[UInt8]](pattern)
+
+
+def re_exec(text: c_ptr[UInt8]) -> Int32:
+    """C library `re_exec` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/re_comp.3.html
+
+    Description:
+        The word that asks after
+        the text, with what the
+        other word kept: whether
+        the text is one of what was
+        kept. The asking is of the
+        last one kept, and the
+        answer is yes, no, or a
+        word that cannot say.
+
+    Args:
+        text: What is asked after.
+
+    Returns:
+        1 when the text is one of
+        what was kept, 0 when it
+        is not, and -1 when the
+        keeping is nothing that
+        can be asked after.
+    """
+    return external_call["re_exec", Int32, c_ptr[UInt8]](text)
