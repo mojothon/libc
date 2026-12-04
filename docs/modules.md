@@ -45,7 +45,7 @@ the bottom.
 | `libc.sys.resource` | `<sys/resource.h>` | 17 |
 | `libc.network` | `<arpa/inet.h>` byte order and address conversion | 16 |
 | `libc.netdb` | `<netdb.h>` name and service lookup | 66 |
-| `libc.netif` | `<net/if.h>` interface names and numbers | 12 |
+| `libc.netif` | `<net/if.h>` interface names and numbers | 13 |
 | `libc.regex` | `<regex.h>` POSIX regular expressions | 31 |
 | `libc.glob` | `<glob.h>` pathname matching | 23 |
 | `libc.grp` | `<grp.h>` the group database | 13 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1226 bindings are asked something, and the 3 that are not have a reason.
+1227 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -488,6 +488,10 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `ether_line` reads one of the sayings the ethers file keeps -- what a card
+  answers by, and the name the file calls it by -- and puts what it read
+  where the asking points. A line that says nothing of either is refused.
+
 - `memrchr` looks for a byte the way `memchr` looks, and looks from the far
   end: what it hands back is the last of what was asked for, not the first.
   The word is GNU's own.

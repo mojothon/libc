@@ -67,6 +67,7 @@ from test_math import main as run_math
 from test_msg import main as run_msg
 from test_netdb import main as run_netdb
 from test_netif import main as run_netif
+from test_ether_line import main as run_ether_line
 from test_network import main as run_network
 from test_poll import main as run_poll
 from test_pty import main as run_pty
@@ -190,6 +191,7 @@ def main() raises:
     run_msg()
     run_netdb()
     run_netif()
+    run_ether_line()
     run_network()
     run_poll()
     run_pty()

@@ -5,7 +5,7 @@
 # ----------------------------------
 from std.ffi import external_call
 
-from libc.constant import c_ptr, c_uint
+from libc.constant import c_int, c_ptr, c_uint
 from libc.utils import char_ptr_to_string
 
 
@@ -232,3 +232,48 @@ def ether_ntoa(addr: c_ptr[EtherAddr]) -> c_ptr[UInt8]:
         the word itself.
     """
     return external_call["ether_ntoa", c_ptr[UInt8], c_ptr[EtherAddr]](addr)
+
+
+def ether_line(
+    line: c_ptr[UInt8], addr: c_ptr[EtherAddr], hostname: c_ptr[UInt8]
+) -> c_int:
+    """C library `ether_line` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/ether.3.html
+
+    Description:
+        The word that reads one of
+        the sayings the ethers file
+        keeps -- what a card answers
+        by, and the name the file
+        calls it by -- and puts what
+        it read where the asking
+        points. A line that says
+        nothing of either is refused,
+        and nothing is put anywhere.
+
+    Args:
+        line: One line, said the
+            way the ethers file says
+            it: the address, a space,
+            and the name.
+        addr: Where the six bytes
+            are to be put.
+        hostname: Where the name is
+            to be put, with room for
+            it.
+
+    Returns:
+        0 when the line was read,
+        or -1 when it says nothing
+        the word can put anywhere.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/ether.3.html).
+        Fn signature: `int ether_line(const char *line,
+        struct ether_addr *addr, char *hostname)`.
+    """
+    return external_call[
+        "ether_line", c_int, c_ptr[UInt8], c_ptr[EtherAddr], c_ptr[UInt8]
+    ](line, addr, hostname)
