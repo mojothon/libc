@@ -788,7 +788,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.stdlib</code></td>
 <td><code>&lt;stdlib.h&gt;</code></td>
-<td>103</td>
+<td>104</td>
 </tr>
 <tr>
 <td><code>libc.float</code></td>
@@ -1272,7 +1272,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1227 bindings are asked something, and the 3 that are not have a reason.
+<p>1228 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1584,6 +1584,11 @@ other platform's C library has no such call.</p>
 <li><code>psiginfo</code> writes what a signal <em>said</em> happened, under a line of the caller's
   own: not what the signal's number means, which <code>psignal</code> writes, but what the
   information the signal carried says.</li>
+<li>
+<p><code>mkostemps</code> is <code>mkstemps</code> with a way to say more about the descriptor: what
+  the open is to carry, said with the same flags <code>open</code> says them with, the
+  suffix left as it was.</p>
+</li>
 <li>
 <p><code>ether_line</code> reads one of the sayings the ethers file keeps -- what a card
   answers by, and the name the file calls it by -- and puts what it read
