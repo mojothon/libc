@@ -721,6 +721,11 @@ All notable changes to this project are documented here. The format follows
   with the number the process goes with and with what was said beside the
   saying. The word is GNU's own.
 
+- **`libc.sched` gains `unshare`, `setns`, `CLONE_FILES` and `CLONE_FS`.**
+  What the asking keeps with the others -- its tables, its files, its desks --
+  kept apart, so what this one does from here is not what the others see. The
+  words are Linux's own.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
