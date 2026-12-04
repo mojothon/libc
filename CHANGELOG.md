@@ -711,6 +711,11 @@ All notable changes to this project are documented here. The format follows
   and the one that goes on has a session of its own, at the desk and with the
   streams the asking says.
 
+- **`libc.netif` gains `ether_aton`, `ether_ntoa` and `EtherAddr`.**
+  What a card answers by: the six bytes between the colons, read in and said
+  out again, each keeping its own answer while the word is asked. A name that
+  cannot be read is answered with nothing.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
