@@ -4,6 +4,7 @@ from std.testing import assert_equal, assert_true
 
 from libc.stdlib import free
 from libc.string import (
+    memrchr,
     bcmp,
     bcopy,
     bzero,
@@ -834,10 +835,61 @@ def test_the_numbers_inside_said_as_numbers() raises:
         # which side of zero -- so nothing is said of it here
 
 
+def test_the_last_of_what_was_asked_for() raises:
+    """`memrchr` -- the word that
+    looks for a byte the way
+    `memchr` looks, and looks from
+    the far end: what it hands
+    back is the last of what was
+    asked for, not the first, and
+    what is not there is answered
+    with nothing. The word is
+    GNU's own, and Darwin's
+    library has no call that looks
+    this way.
+    """
+    # The word is GNU's own; Darwin's library has no call that
+    # looks this way, so there is nothing the asking can be said
+    # to prove.
+    comptime if not CompilationTarget.is_macos():
+        var asking = string_to_char_ptr("asking asking asking")
+        # the last of what was asked for, not the first
+        var found = memrchr(asking, Int32(ord("k")), 20)
+        assert_true(not is_null(found), "the last one is found")
+        assert_equal(
+            Int(found) - Int(asking),
+            16,
+            "and it is the last one, not the first",
+        )
+        # the first is what memchr answers, which is what the two
+        # words are against each other
+        var first = memchr(
+            asking.unsafe_bitcast[NoneType](), Int32(ord("k")), 20
+        )
+        assert_equal(
+            Int(first) - Int(asking), 2, "and memchr answers the first one"
+        )
+        # a byte that is not there, however far it looks
+        assert_equal(
+            Int(memrchr(asking, Int32(ord("z")), 20)),
+            0,
+            "what is not there is answered with nothing",
+        )
+        # only as far as it is told to look: the first three bytes
+        # hold one k, and the last of that much is the first one
+        var limited = memrchr(asking, Int32(ord("k")), 3)
+        assert_equal(
+            Int(limited) - Int(asking),
+            2,
+            "and only as far as it is told to look",
+        )
+
+
 def main() raises:
     test_strlen()
     test_copying()
     test_strcpy()
+    test_the_last_of_what_was_asked_for()
     test_memcmp_and_memchr()
     test_compare()
     test_strxfrm()

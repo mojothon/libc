@@ -1277,6 +1277,49 @@ def strfry(word: c_ptr[UInt8]) -> c_ptr[UInt8]:
         return word
 
 
+def memrchr(s: c_ptr[UInt8], c: c_int, n: c_size_t) -> c_ptr[UInt8]:
+    """C library `memrchr` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/memchr.3.html
+
+    Description:
+        The word that looks for a
+        byte the way `memchr`
+        looks, and looks from the
+        far end: what it hands back
+        is the last of what was
+        asked for, not the first.
+        The word is GNU's own.
+
+    Args:
+        s: The block to scan.
+        c: The byte to look for,
+            narrowed to an `unsigned
+            char`.
+        n: How many bytes to scan.
+
+    Returns:
+        A pointer to the last match
+        in the first `n` bytes, or
+        a null pointer if `s` holds
+        no such byte there.
+
+    Notes:
+        The word is GNU's own, and
+        Darwin's library has no
+        call that looks this way,
+        so there the answer is
+        that nothing was found.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "memrchr", c_ptr[UInt8], c_ptr[UInt8], c_int, c_size_t
+        ](s, c, n)
+    else:
+        return null_ptr[UInt8]()
+
+
 def memfrob(s: c_ptr[UInt8], n: Int) -> c_ptr[UInt8]:
     """Libc GNU `memfrob` function.
 
