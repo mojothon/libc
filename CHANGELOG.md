@@ -726,6 +726,13 @@ All notable changes to this project are documented here. The format follows
   kept apart, so what this one does from here is not what the others see. The
   words are Linux's own.
 
+- **`libc.regex` gains `re_comp` and `re_exec`.**
+  What is to be matched, kept so that it can be asked after: the keeping is of
+  the last pattern read, the asking of what was kept, and a pattern that
+  cannot be read is answered with the saying of why. The words are the 4.2
+  bsd compatibility pair, and Darwin's library has no call that keeps
+  anything.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
