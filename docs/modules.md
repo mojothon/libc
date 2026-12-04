@@ -33,7 +33,7 @@ the bottom.
 | `libc.string` | `<string.h>` | 56 |
 | `libc.stdio` | `<stdio.h>` output, buffering, pipes | 47 |
 | `libc.complex` | `<complex.h>` | 46 |
-| `libc.sched` | `<sched.h>` | 17 |
+| `libc.sched` | `<sched.h>` | 21 |
 | `libc.signal` | `<signal.h>` an action, and a handler as its number | 74 |
 | `libc.spawn` | `<spawn.h>` start a process without fork | 25 |
 | `libc.locale` | `<locale.h>` | 23 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1221 bindings are asked something, and the 3 that are not have a reason.
+1223 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -488,6 +488,11 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `unshare` and `setns`, with the `CLONE_FILES` and `CLONE_FS` flags that say
+  what to keep apart: the tables, the files and the desks the asking keeps
+  with the others, kept apart so what this one does from here is not what
+  the others see. The words are Linux's own.
+
 - `on_exit` says what the process is to do when it goes, and what to say then:
   the function said here is called with the number the process goes with and
   with what was said beside the saying. The word is GNU's own.

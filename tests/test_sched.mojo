@@ -11,6 +11,14 @@ from std.memory.alloc import unsafe_alloc
 from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
+from libc.constant import c_int
+from libc.errno import EINVAL, get_errno
+from libc.fcntl import O_RDONLY, open as c_open
+from libc.stdlib import exit
+from libc.sys.wait import WEXITSTATUS, WIFEXITED, waitpid
+from libc.unistd import chdir, close, fork, getcwd
+from libc.utils import char_ptr_to_string, string_to_char_ptr
+
 from libc.sched import (
     SCHED_FIFO,
     SCHED_OTHER,
@@ -24,7 +32,11 @@ from libc.sched import (
     sched_setscheduler,
     sched_setaffinity,
     sched_setparam,
+    CLONE_FILES,
+    CLONE_FS,
     getcpu,
+    setns,
+    unshare,
     sched_getcpu,
     sched_yield,
 )
@@ -205,12 +217,93 @@ def test_setting_the_policy_it_is_already_on() raises:
     param.unsafe_free()
 
 
+def test_what_this_one_keeps_of_its_own() raises:
+    """`unshare` -- the word that
+    takes what the asking keeps with
+    the others -- its tables, its
+    files, its desks -- and gives
+    this one a keeping of its own:
+    what it does with them from here
+    is not what the others see. The
+    desk the one that keeps apart
+    moves to is its own, and the one
+    it came from stays where it was.
+    """
+    # The word is Linux's own; Darwin's library has no call that
+    # says it, so there is nothing the asking can be said to prove.
+    comptime if not CompilationTarget.is_macos():
+        var where = unsafe_alloc[UInt8](512)
+        for i in range(512):
+            where.unsafe_offset(i)[] = 0
+        var said = Int(getcwd(where, 512))
+        assert_true(said > 0, "the asking knows where it is")
+        var parent_desk = char_ptr_to_string(where)
+
+        var child = fork()
+        assert_true(child >= 0, "the word is said by one of its own")
+        if child == 0:
+            var r = unshare(CLONE_FILES | CLONE_FS)
+            if r != 0:
+                _ = exit(9)
+            # the desk it keeps apart: a move here is its own, and
+            # the asking's desk is where it was
+            if chdir(string_to_char_ptr("/tmp")) != 0:
+                _ = exit(8)
+            _ = exit(0)
+
+        var status = unsafe_alloc[Int32](1)
+        status.unsafe_offset(0)[] = 0
+        assert_equal(
+            waitpid(child, status, 0),
+            child,
+            "the one that keeps apart is waited for",
+        )
+        assert_true(WIFEXITED(status.unsafe_load()), "and it went of its own accord")
+        assert_equal(
+            Int(WEXITSTATUS(status.unsafe_load())),
+            0,
+            "and the keeping apart was had",
+        )
+        status.unsafe_free()
+
+        # the desk the one that keeps apart moved to is not the desk
+        # the asking is still at
+        for i in range(512):
+            where.unsafe_offset(i)[] = 0
+        said = Int(getcwd(where, 512))
+        assert_true(said > 0, "the asking still knows where it is")
+        assert_true(
+            char_ptr_to_string(where) != "/tmp",
+            "the desk the one that keeps apart has is its own",
+        )
+        assert_equal(
+            char_ptr_to_string(where),
+            parent_desk,
+            "and the asking's desk is where it was",
+        )
+        where.unsafe_free()
+
+        # what the word refuses: a file that is no namespace cannot
+        # bring the asking anywhere
+        var fd = c_open(string_to_char_ptr("/tmp"), O_RDONLY)
+        assert_true(fd >= 0, "a desk that is not a keeping is opened")
+        var refused = setns(fd, 0)
+        assert_equal(Int(refused), -1, "a file that is no namespace is refused")
+        assert_equal(
+            Int(get_errno()),
+            EINVAL,
+            "and the saying of why is that it is no namespace",
+        )
+        _ = close(fd)
+
+
 def main() raises:
     test_what_the_scheduler_says()
     test_which_processors()
     test_the_slice_of_a_round_robin_turn()
     test_setting_the_policy_it_is_already_on()
     test_which_processor_and_which_node()
+    test_what_this_one_keeps_of_its_own()
     test_the_one_number_of_the_same_reading()
     print("test_sched: ok")
 

@@ -6,7 +6,7 @@
 from std.ffi import external_call
 from std.sys import CompilationTarget
 from std.memory import Pointer
-from libc.constant import c_ptr
+from libc.constant import c_int, c_ptr
 from std.sys import CompilationTarget
 from libc.time import timespec
 
@@ -20,6 +20,11 @@ from libc.time import timespec
 comptime SCHED_OTHER: Int32 = 1 if CompilationTarget.is_macos() else 0
 comptime SCHED_FIFO: Int32 = 4 if CompilationTarget.is_macos() else 1
 comptime SCHED_RR: Int32 = 2
+# What `unshare` and `clone` say by the flags: the tables and the files and
+# the desks that can be kept apart, the Linux way, and what Darwin's library
+# has no word for.
+comptime CLONE_FS: c_int = 0x00000200
+comptime CLONE_FILES: c_int = 0x00000400
 
 
 # Where the priority sits: first, on both platforms. Darwin's struct has a
@@ -440,3 +445,63 @@ def getcpu(cpu: c_ptr[UInt32], node: c_ptr[UInt32]) -> Int32:
     return external_call["getcpu", Int32, c_ptr[UInt32], c_ptr[UInt32]](
         cpu, node
     )
+
+
+def unshare(flags: c_int) -> c_int:
+    """C library `unshare` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man2/unshare.2.html
+
+    Description:
+        The word that takes what the
+        asking keeps with the others
+        -- its tables, its files, its
+        desks -- and gives this one a
+        keeping of its own, so what
+        it does with them from here
+        is not what the others see.
+        What is kept apart is said by
+        the flags; what cannot be
+        kept apart is refused.
+
+    Args:
+        flags: What to keep apart,
+            said the CLONE_ way.
+
+    Returns:
+        0 when the keeping apart was
+        had, or -1 with `errno` set.
+    """
+    return external_call["unshare", c_int, c_int](flags)
+
+
+def setns(fd: Int32, nstype: c_int) -> c_int:
+    """C library `setns` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man2/setns.2.html
+
+    Description:
+        The word that takes this one
+        into the keeping the file
+        said: the namespace file the
+        asking holds is the one the
+        asking is brought into, and
+        what it keeps from there is
+        what that keeping keeps. A
+        file that is no namespace
+        cannot bring it anywhere.
+
+    Args:
+        fd: The namespace file to be
+            brought into.
+        nstype: Which kind of keeping
+            the file must be of, or 0
+            to let the file say.
+
+    Returns:
+        0 when the bringing was had,
+        or -1 with `errno` set.
+    """
+    return external_call["setns", c_int, Int32, c_int](fd, nstype)
