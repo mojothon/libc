@@ -983,7 +983,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.regex</code></td>
 <td><code>&lt;regex.h&gt;</code> POSIX regular expressions</td>
-<td>29</td>
+<td>31</td>
 </tr>
 <tr>
 <td><code>libc.glob</code></td>
@@ -1272,7 +1272,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1223 bindings are asked something, and the 3 that are not have a reason.
+<p>1225 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1584,6 +1584,11 @@ other platform's C library has no such call.</p>
 <li><code>psiginfo</code> writes what a signal <em>said</em> happened, under a line of the caller's
   own: not what the signal's number means, which <code>psignal</code> writes, but what the
   information the signal carried says.</li>
+<li>
+<p><code>re_comp</code> and <code>re_exec</code> keep what is to be matched and ask after it: the
+  keeping is of the last pattern read, the asking of what was kept, and a
+  pattern that cannot be read is answered with the saying of why.</p>
+</li>
 <li>
 <p><code>unshare</code> and <code>setns</code>, with the <code>CLONE_FILES</code> and <code>CLONE_FS</code> flags that say
   what to keep apart: the tables, the files and the desks the asking keeps
