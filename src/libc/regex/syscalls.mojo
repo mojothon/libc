@@ -7,6 +7,7 @@ from std.ffi import external_call
 from std.sys import CompilationTarget
 
 from libc.constant import c_char, c_ptr, c_size_t
+from libc.utils import null_ptr
 
 
 # What `regcomp` is asked for. `REG_EXTENDED` and `REG_ICASE` agree, and
@@ -321,8 +322,19 @@ def re_comp(pattern: c_ptr[UInt8]) -> c_ptr[c_char]:
         read, or the saying of why
         it was not, kept by the
         word itself.
+
+    Notes:
+        The word is the 4.2 bsd
+        compatibility pair, and
+        Darwin's library has no
+        call that keeps anything,
+        so there the saying is
+        that nothing was kept.
     """
-    return external_call["re_comp", c_ptr[c_char], c_ptr[UInt8]](pattern)
+    comptime if not CompilationTarget.is_macos():
+        return external_call["re_comp", c_ptr[c_char], c_ptr[UInt8]](pattern)
+    else:
+        return null_ptr[c_char]()
 
 
 def re_exec(text: c_ptr[UInt8]) -> Int32:
@@ -350,5 +362,18 @@ def re_exec(text: c_ptr[UInt8]) -> Int32:
         is not, and -1 when the
         keeping is nothing that
         can be asked after.
+
+    Notes:
+        The word is the 4.2 bsd
+        compatibility pair, and
+        Darwin's library has no
+        call that keeps anything,
+        so there the keeping is
+        nothing that can be asked
+        after, and the answer is
+        the one that cannot say.
     """
-    return external_call["re_exec", Int32, c_ptr[UInt8]](text)
+    comptime if not CompilationTarget.is_macos():
+        return external_call["re_exec", Int32, c_ptr[UInt8]](text)
+    else:
+        return -1

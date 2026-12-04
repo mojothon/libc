@@ -148,6 +148,8 @@ ASKED_ON_ONE_PLATFORM = {
     "aio_init": "how many hands the library may keep for its asks, said once before any of them; a word the asking's own library keeps and Darwin's does not",
     "getdirentries": "the raw room is read the way glibc lays it out, byte by byte; Darwin's own reading is proved by the stream tests, which is where the same room is read the way the platform says",
     "on_exit": "the word is GNU's own, and Darwin's library has no call that says it, so there the saying is refused with a number that is not 0",
+    "re_comp": "the words are the 4.2 bsd compatibility pair, and Darwin's library has no call that keeps anything, so there the keeping is of nothing and the asking cannot say",
+    "re_exec": "the words are the 4.2 bsd compatibility pair, and Darwin's library has no call that keeps anything, so there the keeping is of nothing and the asking cannot say",
     "strerrordesc_np": "the words an errno value means, said the same way",
     "finite": "whether the number can be counted, not the one without end and not the one that is no number at all",
     "finitef": "the same of the narrower kind of number",

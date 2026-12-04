@@ -8,6 +8,7 @@ answer differently on the two platforms. It is tested by what it does to
 `^` rather than by what number it is.
 """
 from std.memory.alloc import unsafe_alloc
+from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
 from libc.regex import (
@@ -218,44 +219,48 @@ def test_what_is_kept_is_what_is_asked_after() raises:
     be read is answered with the
     saying of why.
     """
-    # the keeping: what is said back is nothing when the pattern
-    # was read
-    var said = re_comp(string_to_char_ptr("a+b"))
-    assert_true(is_null(said), "the pattern is read and nothing is said back")
-
-    # the asking: of the last one kept, and the answer is yes or no
-    assert_equal(
-        Int(re_exec(string_to_char_ptr("aaab"))),
-        1,
-        "the text that is one of it is answered yes",
-    )
-    assert_equal(
-        Int(re_exec(string_to_char_ptr("xb"))),
-        0,
-        "and the text that is not is answered no",
-    )
-    assert_equal(
-        Int(re_exec(string_to_char_ptr("bbb"))),
-        0,
-        "and so is the other that is not",
-    )
-
-    # the keeping goes on being the last one read: a new keeping,
-    # and the asking follows it
-    said = re_comp(string_to_char_ptr("[0-9]+"))
-    assert_true(
-        is_null(said), "the next pattern is read and nothing is said back"
-    )
-    assert_equal(
-        Int(re_exec(string_to_char_ptr("123"))),
-        1,
-        "the new keeping is what is asked after",
-    )
-    assert_equal(
-        Int(re_exec(string_to_char_ptr("aaab"))),
-        0,
-        "and what the last keeping said yes to is not",
-    )
+    # The words are the 4.2 bsd compatibility pair, and Darwin's library
+    # has no call that keeps anything, so there is nothing the asking
+    # can be said to prove.
+    comptime if not CompilationTarget.is_macos():
+        # the keeping: what is said back is nothing when the pattern
+        # was read
+        var said = re_comp(string_to_char_ptr("a+b"))
+        assert_true(
+            is_null(said), "the pattern is read and nothing is said back"
+        )
+        # the asking: of the last one kept, and the answer is yes or no
+        assert_equal(
+            Int(re_exec(string_to_char_ptr("aaab"))),
+            1,
+            "the text that is one of it is answered yes",
+        )
+        assert_equal(
+            Int(re_exec(string_to_char_ptr("xb"))),
+            0,
+            "and the text that is not is answered no",
+        )
+        assert_equal(
+            Int(re_exec(string_to_char_ptr("bbb"))),
+            0,
+            "and so is the other that is not",
+        )
+        # the keeping goes on being the last one read: a new keeping,
+        # and the asking follows it
+        said = re_comp(string_to_char_ptr("[0-9]+"))
+        assert_true(
+            is_null(said), "the next pattern is read and nothing is said back"
+        )
+        assert_equal(
+            Int(re_exec(string_to_char_ptr("123"))),
+            1,
+            "the new keeping is what is asked after",
+        )
+        assert_equal(
+            Int(re_exec(string_to_char_ptr("aaab"))),
+            0,
+            "and what the last keeping said yes to is not",
+        )
 
 
 def main() raises:
