@@ -151,6 +151,7 @@ ASKED_ON_ONE_PLATFORM = {
     "re_comp": "the words are the 4.2 bsd compatibility pair, and Darwin's library has no call that keeps anything, so there the keeping is of nothing and the asking cannot say",
     "re_exec": "the words are the 4.2 bsd compatibility pair, and Darwin's library has no call that keeps anything, so there the keeping is of nothing and the asking cannot say",
     "memrchr": "the word is GNU's own, and Darwin's library has no call that looks this way, so there the answer is that nothing was found",
+    "ether_line": "the word answers a line that says nothing differently on Darwin, so the refusing is not a question both platforms answer the same way",
     "strerrordesc_np": "the words an errno value means, said the same way",
     "finite": "whether the number can be counted, not the one without end and not the one that is no number at all",
     "finitef": "the same of the narrower kind of number",
