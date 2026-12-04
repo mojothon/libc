@@ -733,6 +733,11 @@ All notable changes to this project are documented here. The format follows
   bsd compatibility pair, and Darwin's library has no call that keeps
   anything.
 
+- **`libc.string` gains `memrchr`.**
+  A byte looked for the way `memchr` looks, from the far end: what it hands
+  back is the last of what was asked for, not the first, and what is not
+  there is answered with nothing. The word is GNU's own.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
