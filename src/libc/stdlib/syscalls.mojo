@@ -1191,6 +1191,53 @@ def mkstemps(template: c_ptr[c_char], suffixlen: c_int) -> c_int:
     )
 
 
+def mkostemps(template: c_ptr[c_char], suffixlen: c_int, flags: c_int) -> c_int:
+    """C library <stdlib.h> function `mkostemps`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/mkstemp.3.html
+
+    Prototype:
+        int mkostemps(char *template, int suffixlen, int flags)
+
+    Description:
+        `mkstemps` with a way to say
+        more about the descriptor:
+        what the open is to carry --
+        the close-on-exec way, and
+        what else the open takes --
+        said with the same flags
+        `open` says them with. The
+        suffix is left as it was,
+        exactly as `mkstemps` leaves
+        it.
+
+    Args:
+        template: A mutable string
+            ending in `XXXXXX` with
+            `suffixlen` bytes after
+            it; modified in place.
+        suffixlen: How many bytes
+            at the end are the
+            suffix, not part of the
+            name.
+        flags: What the open is to
+            carry, said the way
+            `open` says it.
+
+    Returns:
+        The open file descriptor,
+        or -1 on failure with
+        `errno` set.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/mkostemps.3p.html).
+    """
+    return external_call["mkostemps", c_int, c_ptr[c_char], c_int, c_int](
+        template, suffixlen, flags
+    )
+
+
 def mkstemp(template: c_ptr[c_char]) -> c_int:
     """C library <stdlib.h> function `mkstemp`.
 

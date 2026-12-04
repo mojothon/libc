@@ -14,6 +14,7 @@ from libc.constant import (
     c_size_t,
 )
 from libc.fcntl import (
+    O_RDONLY,
     F_DUPFD,
     FD_CLOEXEC,
     F_GETFD,
@@ -30,6 +31,7 @@ from libc.stdio import remove
 from libc.unistd import dup2, pipe, read
 from libc.sys.wait import WEXITSTATUS, WIFEXITED, WIFSIGNALED, waitpid
 from libc.unistd import (
+    close,
     usleep,
     SC_PAGESIZE,
     dup2,
@@ -40,6 +42,7 @@ from libc.unistd import (
     sysconf,
     unlink,
 )
+
 from libc.signal import SIGABRT, signal
 from libc.stdlib import (
     a64l,
@@ -80,6 +83,7 @@ from libc.stdlib import (
     mkstemp,
     mkostemp,
     mkstemps,
+    mkostemps,
     mktemp,
     mrand48,
     nrand48,
@@ -1738,6 +1742,63 @@ def test_the_master_given_out_with_no_saying() raises:
         room.unsafe_free()
 
 
+def test_the_suffix_left_and_the_flags_said() raises:
+    """`mkostemps` is `mkstemps`
+    with a way to say more about
+    the descriptor: what the open
+    is to carry, said with the
+    same flags `open` says them
+    with. The suffix is left as
+    it was, exactly as `mkstemps`
+    leaves it, and what is written
+    through the descriptor is in
+    the file the name says; a
+    template that cannot make a
+    name is refused.
+    """
+    var template = string_to_char_ptr("/tmp/libc_mko_XXXXXX.txt")
+    var fd = mkostemps(template, 4, O_CLOEXEC)
+    assert_true(fd >= 0, "a file is made from the template")
+
+    # the suffix is left as it was, exactly as mkstemps leaves it
+    assert_equal(
+        char_ptr_to_string(template.unsafe_offset(20)),
+        ".txt",
+        "the last four bytes are the suffix, left as it was",
+    )
+
+    # what the open is to carry: the descriptor is close-on-exec
+    assert_equal(
+        Int(fcntl(fd, F_GETFD, 0)) & Int(FD_CLOEXEC),
+        Int(FD_CLOEXEC),
+        "and the open carries what was said",
+    )
+
+    # what is written through the descriptor is in the file the name says
+    var said = write(fd, string_to_char_ptr("kept"), UInt32(4))
+    assert_equal(Int(said), 4, "the byte goes out through the descriptor")
+    var back = open(template, O_RDONLY)
+    var room = unsafe_alloc[UInt8](8)
+    for i in range(8):
+        room.unsafe_offset(i)[] = 0
+    var got = read(back, room, 8)
+    assert_equal(Int(got), 4, "and the file the name says holds it")
+    assert_equal(char_ptr_to_string(room), "kept", "and it is what was said")
+    _ = close(back)
+    _ = close(fd)
+    _ = remove(template)
+    template.unsafe_free()
+    room.unsafe_free()
+
+    # a template that cannot make a name is refused
+    var bad = string_to_char_ptr("short")
+    var refused = mkostemps(bad, 0, O_CLOEXEC)
+    assert_equal(
+        Int(refused), -1, "a template that cannot make a name is refused"
+    )
+    bad.unsafe_free()
+
+
 def main() raises:
     test_malloc()
     test_the_untried_calls()
@@ -1761,6 +1822,7 @@ def main() raises:
     test_writing_a_number_out_as_digits()
     test_the_same_number_counted_from_the_other_end()
     test_writing_a_number_the_way_it_is_written()
+    test_the_suffix_left_and_the_flags_said()
     test_a_name_made_with_a_suffix_left_alone()
     test_a_pseudo_terminal_comes_in_pairs()
     test_the_number_the_rand48s_have_next()
