@@ -716,6 +716,11 @@ All notable changes to this project are documented here. The format follows
   out again, each keeping its own answer while the word is asked. A name that
   cannot be read is answered with nothing.
 
+- **`libc.stdlib` gains `on_exit`.**
+  What the process is to say when it goes: the function said here is called
+  with the number the process goes with and with what was said beside the
+  saying. The word is GNU's own.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
