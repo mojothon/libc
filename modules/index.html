@@ -803,7 +803,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.unistd</code></td>
 <td><code>&lt;unistd.h&gt;</code></td>
-<td>239</td>
+<td>240</td>
 </tr>
 <tr>
 <td><code>libc.file</code></td>
@@ -1272,7 +1272,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1228 bindings are asked something, and the 3 that are not have a reason.
+<p>1229 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1584,6 +1584,10 @@ other platform's C library has no such call.</p>
 <li><code>psiginfo</code> writes what a signal <em>said</em> happened, under a line of the caller's
   own: not what the signal's number means, which <code>psignal</code> writes, but what the
   information the signal carried says.</li>
+<li>
+<p><code>setpgrp</code> makes this one its own: the asking leaves the group it was put in
+  and leads the one that carries its number.</p>
+</li>
 <li>
 <p><code>mkostemps</code> is <code>mkstemps</code> with a way to say more about the descriptor: what
   the open is to carry, said with the same flags <code>open</code> says them with, the
