@@ -743,6 +743,11 @@ All notable changes to this project are documented here. The format follows
   name the file calls it by -- read, and what it read put where the asking
   points. A line that says nothing of either is refused.
 
+- **`libc.stdlib` gains `mkostemps`.**
+  `mkstemps` with a way to say more about the descriptor: what the open is
+  to carry, said with the same flags `open` says them with, the suffix left
+  as it was.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
