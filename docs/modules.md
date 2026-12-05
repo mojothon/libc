@@ -10,7 +10,7 @@ the bottom.
 | `libc.stdlib` | `<stdlib.h>` | 104 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
-| `libc.unistd` | `<unistd.h>` | 239 |
+| `libc.unistd` | `<unistd.h>` | 240 |
 | `libc.file` | `<stdio.h>` file operations | 41 |
 | `libc.ctype` | `<ctype.h>` | 30 |
 | `libc.sys.socket` | `<sys/socket.h>` | 53 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1228 bindings are asked something, and the 3 that are not have a reason.
+1229 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -488,6 +488,9 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `setpgrp` makes this one its own: the asking leaves the group it was put in
+  and leads the one that carries its number.
+
 - `mkostemps` is `mkstemps` with a way to say more about the descriptor: what
   the open is to carry, said with the same flags `open` says them with, the
   suffix left as it was.

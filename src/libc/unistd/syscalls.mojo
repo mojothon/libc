@@ -2570,6 +2570,34 @@ def getpgrp() -> c_int:
     return external_call["getpgrp", c_int]()
 
 
+def setpgrp() -> c_int:
+    """C library `setpgrp` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/setpgid.3.html
+
+    Description:
+        The word that makes this
+        one its own: the asking
+        leaves the group it was
+        put in and leads the one
+        that carries its number,
+        which is what `setpgid`
+        says with both numbers
+        being this one's.
+
+    Returns:
+        0 when the group was
+        made, or -1 with `errno`
+        set.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/setpgrp.3p.html).
+        Fn signature: `int setpgrp(void)`.
+    """
+    return external_call["setpgrp", c_int]()
+
+
 def getusershell() -> c_ptr[UInt8]:
     """Libc BSD `getusershell` function.
 

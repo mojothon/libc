@@ -105,6 +105,7 @@ from test_search import main as run_search
 from test_sem import main as run_sem
 from test_stdio import main as run_stdio
 from test_spawn import main as run_spawn
+from test_setpgrp import main as run_setpgrp
 from test_stat import main as run_stat
 from test_timerfd import main as run_timerfd
 from test_sys import main as run_sys
@@ -228,6 +229,7 @@ def main() raises:
     run_sem()
     run_stdio()
     run_spawn()
+    run_setpgrp()
     run_stat()
     run_timerfd()
     run_sys()
