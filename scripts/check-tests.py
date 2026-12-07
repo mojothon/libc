@@ -157,6 +157,7 @@ ASKED_ON_ONE_PLATFORM = {
     "mkostemps": "the word is answered differently on Darwin, where a template that cannot make a name is not refused the way the Linux library refuses it",
     "setpgrp": "the word is answered differently on Darwin, where the library keeps what the older saying of it was and the asking of it does not lead the group it should",
     "getgrouplist": "what a room that is not enough is answered with is said differently on Darwin, so the refusing is not a question both platforms answer the same way",
+    "getpwent_r": "the walk into the caller's room is glibc's own, and Darwin has no word that walks the password file that way",
     "scandirat": "the call is glibc's own, and Darwin's library has scancir and no word that reads a name at a number",
     "strerrordesc_np": "the words an errno value means, said the same way",
     "finite": "whether the number can be counted, not the one without end and not the one that is no number at all",

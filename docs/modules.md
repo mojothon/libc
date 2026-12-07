@@ -82,7 +82,7 @@ the bottom.
 | `libc.sys.auxv` | `<sys/auxv.h>` | 3 |
 | `libc.sys.io` | `<sys/io.h>` the ports of the machine | 2 |
 | `libc.errno` | `<errno.h>` | 6 |
-| `libc.pwd` | `<pwd.h>` | 18 |
+| `libc.pwd` | `<pwd.h>` | 19 |
 | `libc.termios` | `<termios.h>` how a terminal line is set | 59 |
 | `libc.tcp` | `<netinet/tcp.h>` the options a connection keeps | 4 |
 | `libc.sys.un` | `<sys/un.h>` an address that is a path | 4 |
@@ -173,7 +173,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1237 bindings are asked something, and the 3 that are not have a reason.
+1238 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -489,6 +489,10 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `getpwent_r` walks the password database into room the caller gives it,
+  the way `getpwnam_r` and `getpwuid_r` look one user up there; a room too
+  small is refused with `ERANGE`. This walk is glibc's own.
+
 - the `ttys` module, `<ttyent.h>`: `setttyent` opens the ttys database,
   `getttyent` walks it, `endttyent` ends the walk and `getttynam` asks it
   for a name; a machine that keeps no ttys file answers the walk with
@@ -596,7 +600,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 119 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 120 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

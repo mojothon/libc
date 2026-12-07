@@ -5,6 +5,7 @@ from std.testing import assert_equal, assert_false, assert_true
 from libc.pwd import (
     endpwent,
     getpwent,
+    getpwent_r,
     getpwnam,
     getpwnam_r,
     getpwuid,
@@ -14,6 +15,7 @@ from libc.pwd import (
 )
 from libc.unistd import getuid
 from libc.constant import c_ptr
+from libc.constant.errno import ERANGE
 from libc.utils import is_null, string_to_char_ptr
 
 
@@ -268,10 +270,47 @@ def test_the_fields_the_two_structs_do_not_share() raises:
         )
 
 
+def test_the_walk_puts_each_user_in_the_caller_s_room() raises:
+    """`getpwent_r` -- the next
+    row of the password database,
+    put in room the caller gives
+    it rather than in one of
+    libc's own. Asking again
+    walks on to the next row,
+    and a room too small is
+    refused with `ERANGE`.
+    """
+    # glibc walks into the caller's room; Darwin has no word for it
+    comptime if not CompilationTarget.is_macos():
+        setpwent()
+        var room = unsafe_alloc[UInt8](2048)
+        var store = unsafe_alloc[passwd](1)
+        var out = unsafe_alloc[c_ptr[passwd]](1)
+        var asked = getpwent_r(store, room, 2048, out)
+        assert_equal(Int(asked), 0, "the first row is read")
+        assert_false(is_null(out[0]), "and put where the asking pointed")
+        var name = out[0][].pw_name()
+        assert_true(name.byte_length() > 0, "and has a name")
+        var asked_again = getpwent_r(store, room, 2048, out)
+        assert_equal(Int(asked_again), 0, "and the next row is read")
+        assert_false(is_null(out[0]), "and put where the asking pointed")
+        var tiny = unsafe_alloc[UInt8](1)
+        var too_small = getpwent_r(store, tiny, 1, out)
+        assert_equal(
+            Int(too_small), ERANGE, "a room too small is refused with ERANGE"
+        )
+        endpwent()
+        tiny.unsafe_free()
+        out.unsafe_free()
+        room.unsafe_free()
+        store.unsafe_free()
+
+
 def main() raises:
     test_root_is_user_zero_whichever_way_it_is_asked()
     test_asking_for_a_user_that_is_not_there_answers_null()
     test_the_whole_database_can_be_walked()
+    test_the_walk_puts_each_user_in_the_caller_s_room()
     test_whoever_is_running_is_in_the_database()
     test_the_reentrant_pair_puts_the_user_in_the_caller_s_room()
     test_the_fields_the_two_structs_do_not_share()

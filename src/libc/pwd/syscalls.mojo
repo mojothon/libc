@@ -351,3 +351,55 @@ def getpwuid_r(
         c_size_t,
         c_ptr[c_ptr[passwd]],
     ](uid, pwd, buffer, buflen, result)
+
+
+def getpwent_r(
+    pwd: c_ptr[passwd],
+    buffer: c_ptr[UInt8],
+    buflen: c_size_t,
+    result: c_ptr[c_ptr[passwd]],
+) -> Int32:
+    """Libc `getpwent_r` function.
+
+    Description:
+        The next row of the password database, put in room the caller
+        gives it rather than in one of libc's own. Asking again walks
+        on to the row after, and `setpwent` winds the walk back to
+        the top.
+
+    Args:
+        pwd: The `passwd` to fill in, which is written to.
+        buffer: Room for the strings the row is made of, which is
+            written to and has to outlive the row.
+        buflen: How much room that is.
+        result: Where to put a pointer to `pwd` where a row was found,
+            and nothing where the walk has ended, which is written to.
+
+    Returns:
+        0 where a row was read: what is in `result` says whether there
+        was one. Anything else is the number that says what went wrong
+        and is not in `errno`. A room too small answers `ERANGE`.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/getpwent.3.html).
+        Fn signature: `int getpwent_r(struct passwd *restrict pwd,
+            char *restrict buffer, size_t buflen,
+            struct passwd **restrict result)`.
+
+        This is `getpwent` that puts what it finds in the caller's room
+        rather than in one of its own, so two callers can each hold a
+        row and a thread other than the first can ask. This form is
+        glibc's own; Darwin has no word that walks the password file
+        into a caller's room.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getpwent_r",
+            Int32,
+            c_ptr[passwd],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[passwd]],
+        ](pwd, buffer, buflen, result)
+    else:
+        return -1
