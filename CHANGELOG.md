@@ -748,6 +748,11 @@ All notable changes to this project are documented here. The format follows
   to carry, said with the same flags `open` says them with, the suffix left
   as it was.
 
+- **`libc.unistd` gains `setpgrp`.**
+  The word that makes this one its own: the asking leaves the group it was
+  put in and leads the one that carries its number. Darwin keeps what the
+  older saying of it was, so there the word is not asked.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
