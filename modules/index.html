@@ -978,7 +978,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.netif</code></td>
 <td><code>&lt;net/if.h&gt;</code> interface names and numbers</td>
-<td>13</td>
+<td>15</td>
 </tr>
 <tr>
 <td><code>libc.regex</code></td>
@@ -1272,7 +1272,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1231 bindings are asked something, and the 3 that are not have a reason.
+<p>1233 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1585,6 +1585,11 @@ other platform's C library has no such call.</p>
   own: not what the signal's number means, which <code>psignal</code> writes, but what the
   information the signal carried says.</li>
 <li>
+<p><code>ether_hostton</code> and <code>ether_ntohost</code> ask the ethers file for the card a
+  name stands for and for the name a card is called by; a name, and an
+  address, the file says nothing of are refused.</p>
+</li>
+<li>
 <p><code>scandirat</code> reads a whole directory at a number the asking names rather
   than at the one the process stands at: an absolute path is read as such,
   and a name that is not needs the number. glibc's own.</p>
@@ -1700,7 +1705,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 117 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 119 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
