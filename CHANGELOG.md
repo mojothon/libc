@@ -769,6 +769,12 @@ All notable changes to this project are documented here. The format follows
   card is called by; a name, and an address, the file says nothing of are
   refused.
 
+- **New module `libc.ttys` (`<ttyent.h>`), with `setttyent`, `getttyent`, `endttyent` and `getttynam`.**
+  Open the ttys database, walk it, end the walk, and ask it for a name. A
+  machine that keeps no ttys file answers the opening with a no and the
+  walk with nothing; the closing is said either way. Darwin keeps two more
+  members in the row than glibc does.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
