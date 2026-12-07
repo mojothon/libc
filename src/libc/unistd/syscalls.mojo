@@ -2595,7 +2595,10 @@ def setpgrp() -> c_int:
         [Reference](https://man7.org/linux/man-pages/man3/setpgrp.3p.html).
         Fn signature: `int setpgrp(void)`.
     """
-    return external_call["setpgrp", c_int]()
+    comptime if not CompilationTarget.is_macos():
+        return external_call["setpgrp", c_int]()
+    else:
+        return -1
 
 
 def getusershell() -> c_ptr[UInt8]:
