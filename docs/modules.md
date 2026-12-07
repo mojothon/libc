@@ -49,7 +49,7 @@ the bottom.
 | `libc.regex` | `<regex.h>` POSIX regular expressions | 31 |
 | `libc.glob` | `<glob.h>` pathname matching | 23 |
 | `libc.grp` | `<grp.h>` the group database | 14 |
-| `libc.ttys` | `<ttyent.h>` the ttys database | 11 |
+| `libc.ttys` | `<ttyent.h>` the ttys database | 13 |
 | `libc.iconv` | `<iconv.h>` character encoding conversion | 4 |
 | `libc.ifaddrs` | `<ifaddrs.h>` network interfaces | 16 |
 | `libc.langinfo` | `<langinfo.h>` strings the locale decides | 64 |

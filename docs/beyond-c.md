@@ -231,7 +231,7 @@ member on every `_set_string`, into whatever the struct holds next.
 
 | what a struct does with its members | how many |
 | --- | --- |
-| places one by hand, at an offset listed in `OFFSETS` | 166 |
+| places one by hand, at an offset listed in `OFFSETS` | 168 |
 | declares them in order and leaves the layout to Mojo | 218 |
 | reads none of them, and claims only a size | 22 |
 | has a struct only Linux has | 37 |

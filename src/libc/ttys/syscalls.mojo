@@ -17,32 +17,40 @@ comptime TTYS_GETTY_OFFSET: Int = 8
 comptime TTYS_TYPE_OFFSET: Int = 16
 comptime TTYS_STATUS_OFFSET: Int = 24
 comptime TTYS_WINDOW_OFFSET: Int = 32
-comptime TTYS_COMMENT_OFFSET: Int = 40
+# glibc ends the row with `ty_comment`; Darwin has two more members
+# first -- `ty_class`, then `ty_group` -- and `ty_comment` last of all.
+comptime TTYS_CLASS_OFFSET: Int = 40
+comptime TTYS_GROUP_OFFSET: Int = 48
+comptime TTYS_COMMENT_OFFSET: Int = 56 if CompilationTarget.is_macos() else 40
 
 
 struct ttyent:
     """A C `struct ttyent`: one row of the ttys database.
 
-    Six members at 0, 8, 16, 24, 32 and 40, forty-eight bytes and
-    eight-aligned on glibc and on Darwin both. Five of them are where
-    both platforms put them: `ty_name`, `ty_getty`, `ty_type`,
-    `ty_window`, and the last one, which glibc calls `ty_comment` and
-    Darwin calls `ty_class`. The one the platforms do not say the same
-    way is `ty_status`: glibc keeps an `int` of flags there and Darwin
+    Both platforms keep the first five members in the same places:
+    `ty_name`, `ty_getty`, `ty_type`, `ty_status` and `ty_window` at
+    0, 8, 16, 24 and 32. The one the platforms do not say the same way
+    is `ty_status`: glibc keeps an `int` of flags there and Darwin
     keeps a pointer to the words the file says, and this package says
     nothing that would read it, because what is true of it depends on
-    whoever is compiling.
+    whoever is compiling. What follows differs too: glibc ends the row
+    with `ty_comment` at 40, forty-eight bytes in all; Darwin has two
+    more members first, `ty_class` and `ty_group`, and `ty_comment`
+    last of all at 56, sixty-four bytes in all. The buffer holds the
+    bigger of the two, and the offsets above say where each member is
+    for whoever is compiling, which `scripts/check-layouts.py` checks
+    against the headers both ways round.
 
     libc owns the object this points at, and may hand every caller the
     same one: two calls overwrite each other's answer, and nothing here
     frees it.
     """
 
-    var _bytes: Array[UInt64, 6]
+    var _bytes: Array[UInt64, 8]
 
     def __init__(out self):
         """Zeroes the block, which is the state of one nothing has filled."""
-        self._bytes = Array[UInt64, 6](fill=0)
+        self._bytes = Array[UInt64, 8](fill=0)
 
     def _member(self, offset: Int) -> UInt64:
         """The eight bytes at `offset`, where each of these members begins."""

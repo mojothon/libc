@@ -194,6 +194,8 @@ OFFSETS: dict[tuple[str, str], tuple[str, str]] = {
     ("libc.ttys", "TTYS_STATUS_OFFSET"): ("ttyent", "ty_status"),
     ("libc.ttys", "TTYS_WINDOW_OFFSET"): ("ttyent", "ty_window"),
     ("libc.ttys", "TTYS_COMMENT_OFFSET"): ("ttyent", "ty_comment"),
+    ("libc.ttys", "TTYS_CLASS_OFFSET"): ("ttyent", "ty_class"),
+    ("libc.ttys", "TTYS_GROUP_OFFSET"): ("ttyent", "ty_group"),
     ("libc.pwd", "PASSWD_NAME_OFFSET"): ("passwd", "pw_name"),
     ("libc.pwd", "PASSWD_PASSWD_OFFSET"): ("passwd", "pw_passwd"),
     ("libc.pwd", "PASSWD_UID_OFFSET"): ("passwd", "pw_uid"),
