@@ -775,6 +775,11 @@ All notable changes to this project are documented here. The format follows
   walk with nothing; the closing is said either way. Darwin keeps two more
   members in the row than glibc does.
 
+- **`libc.pwd` gains `getpwent_r`.**
+  Walk the password database into room the caller gives it; asking again
+  walks on to the next row, and a room too small is refused with `ERANGE`.
+  This walk is glibc's own.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
