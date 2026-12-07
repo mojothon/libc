@@ -492,7 +492,8 @@ other platform's C library has no such call.
 - the `ttys` module, `<ttyent.h>`: `setttyent` opens the ttys database,
   `getttyent` walks it, `endttyent` ends the walk and `getttynam` asks it
   for a name; a machine that keeps no ttys file answers the walk with
-  nothing and the closing even so.
+  nothing and the closing even so. Darwin keeps two more members in the
+  row than glibc does, and starts a fresh walk when asked after the close.
 
 - `ether_hostton` and `ether_ntohost` ask the ethers file for the card a
   name stands for and for the name a card is called by; a name, and an
