@@ -1163,7 +1163,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.pwd</code></td>
 <td><code>&lt;pwd.h&gt;</code></td>
-<td>18</td>
+<td>19</td>
 </tr>
 <tr>
 <td><code>libc.termios</code></td>
@@ -1277,7 +1277,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1237 bindings are asked something, and the 3 that are not have a reason.
+<p>1238 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1590,6 +1590,11 @@ other platform's C library has no such call.</p>
   own: not what the signal's number means, which <code>psignal</code> writes, but what the
   information the signal carried says.</li>
 <li>
+<p><code>getpwent_r</code> walks the password database into room the caller gives it,
+  the way <code>getpwnam_r</code> and <code>getpwuid_r</code> look one user up there; a room too
+  small is refused with <code>ERANGE</code>. This walk is glibc's own.</p>
+</li>
+<li>
 <p>the <code>ttys</code> module, <code>&lt;ttyent.h&gt;</code>: <code>setttyent</code> opens the ttys database,
   <code>getttyent</code> walks it, <code>endttyent</code> ends the walk and <code>getttynam</code> asks it
   for a name; a machine that keeps no ttys file answers the walk with
@@ -1717,7 +1722,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 119 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 120 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
