@@ -993,7 +993,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.grp</code></td>
 <td><code>&lt;grp.h&gt;</code> the group database</td>
-<td>13</td>
+<td>14</td>
 </tr>
 <tr>
 <td><code>libc.iconv</code></td>
@@ -1272,7 +1272,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1229 bindings are asked something, and the 3 that are not have a reason.
+<p>1230 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1584,6 +1584,11 @@ other platform's C library has no such call.</p>
 <li><code>psiginfo</code> writes what a signal <em>said</em> happened, under a line of the caller's
   own: not what the signal's number means, which <code>psignal</code> writes, but what the
   information the signal carried says.</li>
+<li>
+<p><code>getgrouplist</code> reads the list of the groups a user is one of, the one the
+  asking names put first whether the file said so or not; a room that is not
+  enough is refused, with what is wanted said where the room was.</p>
+</li>
 <li>
 <p><code>setpgrp</code> makes this one its own: the asking leaves the group it was put in
   and leads the one that carries its number.</p>
