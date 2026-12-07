@@ -764,6 +764,11 @@ All notable changes to this project are documented here. The format follows
   such, and a name that is not needs the number, so a number that is no file
   is refused. The call is glibc's own.
 
+- **`libc.netif` gains `ether_hostton` and `ether_ntohost`.**
+  The ethers file asked for the card a name stands for, and for the name a
+  card is called by; a name, and an address, the file says nothing of are
+  refused.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
