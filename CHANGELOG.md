@@ -758,6 +758,12 @@ All notable changes to this project are documented here. The format follows
   the one the asking names put first whether the file said so or not; a room
   that is not enough is refused, with what is wanted said where the room was.
 
+- **`libc.dirent` gains `scandirat`.**
+  The reading `scandir` does, done at a directory the asking names by number
+  rather than at the one the process stands at: an absolute path is read as
+  such, and a name that is not needs the number, so a number that is no file
+  is refused. The call is glibc's own.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
