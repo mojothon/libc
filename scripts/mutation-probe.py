@@ -491,6 +491,11 @@ SAME_ORDER = {
         "both are callbacks, and this FFI has no way to hand C a function "
         "address, so both are NULL here and the swap is the same two zeroes"
     ),
+    "scandirat:selector <-> compar": (
+        "both are callbacks, and this FFI has no way to hand C a function "
+        "address, so both are NULL here and the swap is the same two zeroes,"
+        "the way it is for `scandir`"
+    ),
     "fchownat:owner <-> group": (
         "the call this suite can make is refused before the two ids are read: "
         "a path that is not there with `AT_FDCWD`, which answers ENOENT "

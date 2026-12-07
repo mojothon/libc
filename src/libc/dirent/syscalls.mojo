@@ -366,6 +366,71 @@ def scandir(
     ](dirp, namelist, selector, compar)
 
 
+def scandirat(
+    dirfd: Int32,
+    dirp: c_ptr[c_char],
+    namelist: c_ptr[c_ptr[c_ptr[dirent]]],
+    selector: c_ptr[UInt8],
+    compar: c_ptr[UInt8],
+) -> Int32:
+    """C library <dirent.h> function `scandirat`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/scandir.3.html
+
+    Description:
+        The reading `scandir` does, done at a desk the asking names
+        rather than at the one the process stands at. The name is read
+        from the number the asking holds, so that what it reads is a
+        directory the asking reached by a way it opened itself, and a
+        name that is an absolute path is read as such and the number is
+        not looked at, the way `openat` says it.
+
+    Args:
+        dirfd: The number of the directory to read the name at, or
+            `AT_FDCWD` for the one the process stands at -- looked at
+            only when the name is not an absolute path.
+        dirp: The directory to read, NUL terminated.
+        namelist: Where the vector is written: room for one pointer,
+            which this call fills with the address of an array of
+            `dirent` pointers that many long. Zeroed before the call,
+            untouched if the answer is -1.
+        selector: Which entries to keep, called once for each, a
+            non-zero answer meaning keep. Give it `null_ptr[UInt8]()` to
+            keep them all.
+        compar: How the kept entries are to be ordered, called with two
+            of them at a time. Give it `null_ptr[UInt8]()` to leave
+            them as the reading found them.
+
+    Returns:
+        How many entries were kept, or -1 with `errno` set. What it
+        allocates is the caller's to release: `free` on each entry and
+        then on the vector.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/scandirat.3.html).
+        Fn signature: `int scandirat(int dirfd, const char *dirp,
+        struct dirent ***namelist, int (*filter)(const struct dirent *),
+        int (*compar)(const struct dirent **, const struct dirent **))`.
+
+        The call is glibc's own; Darwin's library has `scandir` and no
+        word that reads a name at a number, so there the asking is
+        answered with the one that cannot say.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "scandirat",
+            Int32,
+            Int32,
+            c_ptr[c_char],
+            c_ptr[c_ptr[c_ptr[dirent]]],
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+        ](dirfd, dirp, namelist, selector, compar)
+    else:
+        return -1
+
+
 def alphasort(a: c_ptr[c_ptr[dirent]], b: c_ptr[c_ptr[dirent]]) -> Int32:
     """C library <dirent.h> function `alphasort`.
 

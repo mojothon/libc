@@ -3,8 +3,8 @@ from std.memory.alloc import unsafe_alloc
 from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
-from libc.constant import c_long, c_ptr, c_void, ENOTDIR
-from libc.errno import get_errno, set_errno
+from libc.constant import AT_FDCWD, c_long, c_ptr, c_void, ENOTDIR
+from libc.errno import EBADF, get_errno, set_errno
 from libc.fcntl import O_CREAT, O_RDONLY, O_TRUNC, O_WRONLY, O_RDWR, O_DIRECTORY
 from libc.dirent import (
     DT_DIR,
@@ -30,6 +30,7 @@ from libc.dirent import (
     readdir_r,
     rewinddir,
     scandir,
+    scandirat,
     seekdir,
     telldir,
 )
@@ -667,6 +668,72 @@ def test_the_wide_room_walk() raises:
         _ = unlink(string_to_char_ptr("/tmp/mojo_ftw64/sub/beta"))
         _ = rmdir(string_to_char_ptr("/tmp/mojo_ftw64/sub"))
         _ = rmdir(string_to_char_ptr("/tmp/mojo_ftw64"))
+def test_the_reading_done_at_a_number() raises:
+    """`scandirat` -- the reading
+    `scandir` does, done at a desk
+    the asking names rather than at
+    the one the process stands at:
+    a name that is an absolute path
+    is read as such and the number
+    is not looked at, and a name
+    that is not needs the number,
+    so a number that is no file is
+    refused.
+    """
+    # The call is glibc's own; Darwin's library has `scandir` and no word
+    # that reads a name at a number, so there the asking is answered with
+    # the one that cannot say.
+    comptime if not CompilationTarget.is_macos():
+        var list = unsafe_alloc[c_ptr[c_ptr[dirent]]](1)
+        list.unsafe_offset(0)[] = null_ptr[c_ptr[dirent]]()
+        var path = string_to_char_ptr("/tmp")
+        # an absolute path is read as such: the number is not looked at
+        var n = scandirat(Int32(-1), path, list, null_ptr[UInt8](), null_ptr[UInt8]())
+        assert_true(Int(n) > 0, "an absolute path is read whoever the number is")
+        var vector = list.unsafe_offset(0)[]
+        for i in range(Int(n)):
+            assert_true(
+                vector.unsafe_offset(i)[][].name().byte_length() > 0,
+                "and each one is named",
+            )
+        for i in range(Int(n)):
+            _ = free(vector.unsafe_offset(i)[].unsafe_bitcast[c_void]())
+        _ = free(vector.unsafe_bitcast[c_void]())
+        # a name that is not an absolute path needs the number, and a
+        # number that is no file is refused, saying why
+        var dot = string_to_char_ptr(".")
+        list.unsafe_offset(0)[] = null_ptr[c_ptr[dirent]]()
+        set_errno(0)
+        assert_equal(
+            Int(scandirat(Int32(-1), dot, list, null_ptr[UInt8](), null_ptr[UInt8]())),
+            -1,
+            "a name that needs the number is refused when there is no number",
+        )
+        assert_equal(Int(get_errno()), EBADF, "and the saying of why is that there is no file")
+        # the number's own directory, by ".": what `scandir` reads from
+        # the way the process stands at, read from the number instead
+        var fd = open(string_to_char_ptr("/tmp"), O_RDONLY | O_DIRECTORY)
+        assert_true(fd >= 0, "the asking holds a desk of its own")
+        list.unsafe_offset(0)[] = null_ptr[c_ptr[dirent]]()
+        var m = scandirat(fd, dot, list, null_ptr[UInt8](), null_ptr[UInt8]())
+        assert_true(Int(m) > 0, "and the desk's own directory is read at the number")
+        vector = list.unsafe_offset(0)[]
+        for i in range(Int(m)):
+            _ = free(vector.unsafe_offset(i)[].unsafe_bitcast[c_void]())
+        _ = free(vector.unsafe_bitcast[c_void]())
+        _ = close(fd)
+        # AT_FDCWD is the desk the process stands at, said as a number
+        list.unsafe_offset(0)[] = null_ptr[c_ptr[dirent]]()
+        var k = scandirat(AT_FDCWD, dot, list, null_ptr[UInt8](), null_ptr[UInt8]())
+        assert_true(Int(k) > 0, "the desk the process stands at is said by its number")
+        vector = list.unsafe_offset(0)[]
+        for i in range(Int(k)):
+            _ = free(vector.unsafe_offset(i)[].unsafe_bitcast[c_void]())
+        _ = free(vector.unsafe_bitcast[c_void]())
+        list.unsafe_free()
+        path.unsafe_free()
+        dot.unsafe_free()
+
 
 def main() raises:
     test_opendir_readdir()
@@ -675,6 +742,7 @@ def main() raises:
     test_fdopendir()
     test_scandir()
     test_scandir_on_something_that_is_not_a_directory()
+    test_the_reading_done_at_a_number()
     test_alphasort_puts_two_names_where_strcmp_puts_them()
     test_readdir_r_reads_what_readdir_reads()
     test_the_type_of_each_entry_and_the_room_its_record_takes()
