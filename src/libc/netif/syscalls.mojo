@@ -277,3 +277,78 @@ def ether_line(
     return external_call[
         "ether_line", c_int, c_ptr[UInt8], c_ptr[EtherAddr], c_ptr[UInt8]
     ](line, addr, hostname)
+
+
+def ether_hostton(name: c_ptr[UInt8], addr: c_ptr[EtherAddr]) -> c_int:
+    """C library `ether_hostton` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/ether.3.html
+
+    Description:
+        The word that asks the
+        ethers file for the card a
+        name stands for, and puts
+        the six bytes where the
+        asking points. A name the
+        file has nothing to say
+        about is refused, and
+        nothing is put anywhere.
+
+    Args:
+        name: The name the file
+            calls the card by.
+        addr: Where the six bytes
+            are to be put.
+
+    Returns:
+        0 when the file knew the
+        name, or -1 when it has
+        nothing to say about it.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/ether.3.html).
+        Fn signature: `int ether_hostton(const char *hostname,
+        struct ether_addr *addr)`.
+    """
+    return external_call[
+        "ether_hostton", c_int, c_ptr[UInt8], c_ptr[EtherAddr]
+    ](name, addr)
+
+
+def ether_ntohost(addr: c_ptr[EtherAddr], name: c_ptr[UInt8]) -> c_int:
+    """C library `ether_ntohost` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/ether.3.html
+
+    Description:
+        The word that asks the
+        ethers file for the name a
+        card is called by, and
+        puts it where the asking
+        points. An address the
+        file has nothing to say
+        about is refused, and
+        nothing is put anywhere.
+
+    Args:
+        addr: The six bytes that
+            say the card.
+        name: Where the name is to
+            be put, with room for
+            it.
+
+    Returns:
+        0 when the file knew the
+        card, or -1 when it has
+        nothing to say about it.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/ether.3.html).
+        Fn signature: `int ether_ntohost(const struct ether_addr *addr,
+        char *hostname)`.
+    """
+    return external_call[
+        "ether_ntohost", c_int, c_ptr[EtherAddr], c_ptr[UInt8]
+    ](addr, name)

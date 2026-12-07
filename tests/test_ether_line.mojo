@@ -6,7 +6,14 @@ from std.memory.alloc import unsafe_alloc
 from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
-from libc.netif import EtherAddr, ether_aton, ether_line, ether_ntoa
+from libc.netif import (
+    EtherAddr,
+    ether_aton,
+    ether_hostton,
+    ether_line,
+    ether_ntoa,
+    ether_ntohost,
+)
 from libc.utils import char_ptr_to_string, is_null, string_to_char_ptr
 
 
@@ -80,6 +87,54 @@ def test_the_line_the_ethers_file_says() raises:
         _ = is_null(back)
 
 
+def test_the_file_knows_the_name_and_the_card() raises:
+    """`ether_hostton` and
+    `ether_ntohost` -- the words
+    that ask the ethers file for
+    the card a name stands for,
+    and for the name a card is
+    called by, each putting what
+    it found where the asking
+    points. A name, and an
+    address, that the file has
+    nothing to say about are
+    refused, and nothing is put
+    anywhere.
+    """
+    # The words ask a file this environment does not keep: what the
+    # refusal is said by is what both words answer when the file has
+    # nothing to say about what was asked.
+    comptime if not CompilationTarget.is_macos():
+        var card = unsafe_alloc[EtherAddr](1)
+        var room = unsafe_alloc[UInt8](128)
+        for i in range(128):
+            room.unsafe_offset(i)[] = 0
+        # a name the file has nothing to say about is refused, and
+        # nothing is put anywhere
+        var asked = ether_hostton(string_to_char_ptr("no_such_host_here"), card)
+        assert_equal(
+            Int(asked), -1, "a name the file says nothing of is refused"
+        )
+        # an address the file has nothing to say about is refused too,
+        # and the name is not put anywhere
+        var zero = unsafe_alloc[EtherAddr](1)
+        for i in range(6):
+            zero[0].ether_addr_octet[i] = 0
+        var said = ether_ntohost(zero, room)
+        assert_equal(
+            Int(said), -1, "an address the file says nothing of is refused"
+        )
+        assert_equal(
+            char_ptr_to_string(room),
+            "",
+            "and nothing was put where the name goes",
+        )
+        zero.unsafe_free()
+        room.unsafe_free()
+        card.unsafe_free()
+
+
 def main() raises:
     test_the_line_the_ethers_file_says()
+    test_the_file_knows_the_name_and_the_card()
     print("test_ether_line: ok")

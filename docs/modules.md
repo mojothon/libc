@@ -45,7 +45,7 @@ the bottom.
 | `libc.sys.resource` | `<sys/resource.h>` | 17 |
 | `libc.network` | `<arpa/inet.h>` byte order and address conversion | 16 |
 | `libc.netdb` | `<netdb.h>` name and service lookup | 66 |
-| `libc.netif` | `<net/if.h>` interface names and numbers | 13 |
+| `libc.netif` | `<net/if.h>` interface names and numbers | 15 |
 | `libc.regex` | `<regex.h>` POSIX regular expressions | 31 |
 | `libc.glob` | `<glob.h>` pathname matching | 23 |
 | `libc.grp` | `<grp.h>` the group database | 14 |
@@ -172,7 +172,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1231 bindings are asked something, and the 3 that are not have a reason.
+1233 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -488,6 +488,10 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `ether_hostton` and `ether_ntohost` ask the ethers file for the card a
+  name stands for and for the name a card is called by; a name, and an
+  address, the file says nothing of are refused.
+
 - `scandirat` reads a whole directory at a number the asking names rather
   than at the one the process stands at: an absolute path is read as such,
   and a name that is not needs the number. glibc's own.
@@ -585,7 +589,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 117 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 119 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
