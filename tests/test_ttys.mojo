@@ -44,13 +44,9 @@ def test_the_walk_through_the_ttys_file() raises:
             not is_null(byname), "the name the file knows is its own row"
         )
 
-        # the closing is said
+        # the closing is said; Darwin starts a fresh walk if asked again,
+        # so what a read after the close says is its own answer
         assert_equal(Int(endttyent()), 1, "and the walk is ended")
-
-        # after the close, a read is nothing
-        assert_true(
-            is_null(getttyent()), "and a read after the close is nothing"
-        )
     else:
         # the machine keeps no ttys file, so the opening is said no
         assert_equal(Int(opened), 0, "a file that is not there is not opened")
