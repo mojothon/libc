@@ -1593,7 +1593,8 @@ other platform's C library has no such call.</p>
 <p>the <code>ttys</code> module, <code>&lt;ttyent.h&gt;</code>: <code>setttyent</code> opens the ttys database,
   <code>getttyent</code> walks it, <code>endttyent</code> ends the walk and <code>getttynam</code> asks it
   for a name; a machine that keeps no ttys file answers the walk with
-  nothing and the closing even so.</p>
+  nothing and the closing even so. Darwin keeps two more members in the
+  row than glibc does, and starts a fresh walk when asked after the close.</p>
 </li>
 <li>
 <p><code>ether_hostton</code> and <code>ether_ntohost</code> ask the ethers file for the card a
