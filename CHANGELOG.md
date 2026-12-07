@@ -753,6 +753,11 @@ All notable changes to this project are documented here. The format follows
   put in and leads the one that carries its number. Darwin keeps what the
   older saying of it was, so there the word is not asked.
 
+- **`libc.grp` gains `getgrouplist`.**
+  The list of the groups a user is one of, read to where the asking points,
+  the one the asking names put first whether the file said so or not; a room
+  that is not enough is refused, with what is wanted said where the room was.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
