@@ -113,6 +113,7 @@ from test_sys import main as run_sys
 from test_stdlib import main as run_stdlib
 from test_string import main as run_string
 from test_time import main as run_time
+from test_ttys import main as run_ttys
 from test_times import main as run_times
 from test_unistd import main as run_unistd
 from test_utils import main as run_utils
@@ -238,6 +239,7 @@ def main() raises:
     run_stdlib()
     run_string()
     run_time()
+    run_ttys()
     run_times()
     run_unistd()
     run_uchar()
