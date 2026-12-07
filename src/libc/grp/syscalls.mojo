@@ -6,7 +6,7 @@
 from std.sys import CompilationTarget
 from std.ffi import external_call
 
-from libc.constant import c_ptr, c_size_t
+from libc.constant import c_int, c_ptr, c_size_t
 from libc.utils import char_ptr_to_string
 
 
@@ -335,3 +335,62 @@ def getgrnam_r(
         c_size_t,
         c_ptr[c_ptr[group]],
     ](name, resultbuf, buffer, buflen, result)
+
+
+def getgrouplist(
+    user: c_ptr[UInt8],
+    gid: UInt32,
+    groups: c_ptr[UInt32],
+    ngroups: c_ptr[Int32],
+) -> c_int:
+    """C library `getgrouplist` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/getgrouplist.3.html
+
+    Description:
+        The word that reads the
+        list of the groups a user
+        is one of, and puts them
+        where the asking points:
+        the one the asking names
+        comes first, whether the
+        file said so or not. The
+        room the asking gives is
+        said by what it points to,
+        and when the room is not
+        enough the list is not
+        put anywhere -- what it
+        points to says how much
+        room the whole list
+        wants.
+
+    Args:
+        user: The name of the
+            user whose groups are
+            read.
+        gid: The group the user
+            is put in first, with
+            the file saying so or
+            not.
+        groups: Where the list is
+            to be put.
+        ngroups: Said how much
+            room the asking gives,
+            and answered how much
+            the whole list wants.
+
+    Returns:
+        How many the list holds,
+        or -1 when the room was
+        not enough and nothing
+        was put anywhere.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/getgrouplist.3p.html).
+        Fn signature: `int getgrouplist(const char *user, gid_t gid,
+        gid_t *groups, int *ngroups)`.
+    """
+    return external_call[
+        "getgrouplist", c_int, c_ptr[UInt8], UInt32, c_ptr[UInt32], c_ptr[Int32]
+    ](user, gid, groups, ngroups)

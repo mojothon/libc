@@ -51,6 +51,7 @@ from test_float import main as run_float
 from test_fnmatch import main as run_fnmatch
 from test_glob import main as run_glob
 from test_getopt import main as run_getopt
+from test_getgrouplist import main as run_getgrouplist
 from test_grp import main as run_grp
 from test_tcp import main as run_tcp
 from test_unix import main as run_unix
@@ -175,6 +176,7 @@ def main() raises:
     run_fnmatch()
     run_glob()
     run_getopt()
+    run_getgrouplist()
     run_grp()
     run_tcp()
     run_unix()
