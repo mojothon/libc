@@ -918,6 +918,42 @@ def strerror(errnum: c_int) -> c_ptr[UInt8]:
 
 
 @inline(.nodebug)
+def strerror_r(
+    errnum: c_int, buf: c_ptr[UInt8], buflen: c_size_t
+) -> c_ptr[UInt8]:
+    """Libc POSIX `strerror_r` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/strerror_r.3.html
+
+    Description:
+        The message for an `errno` number, asked with a room the
+        caller owns. The answer is a pointer to the words: on some
+        machines the room given is filled and returned, and on
+        others a message in static storage is returned and the room
+        is left alone. Reading what is returned works on both.
+
+    Args:
+        errnum: An `errno` value.
+        buf: Room the caller owns, which may or may not be used.
+        buflen: How much room there is.
+
+    Returns:
+        A pointer to the message for `errnum`.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/strerror_r.3.html).
+        Fn signature: `char *strerror_r(int errnum, char *buf, size_t buflen)`.
+
+        Unlike `strerror`, the message a caller gets here is not
+        overwritten by the next asking on every machine.
+    """
+    return external_call[
+        "strerror_r", c_ptr[UInt8], c_int, c_ptr[UInt8], c_size_t
+    ](errnum, buf, buflen)
+
+
+@inline(.nodebug)
 def strerrorname_np(errnum: c_int) -> c_ptr[UInt8]:
     """Libc GNU `strerrorname_np` function.
 

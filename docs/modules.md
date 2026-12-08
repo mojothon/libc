@@ -30,7 +30,7 @@ the bottom.
 | `libc.sys.timer` | `<time.h>` the timers Darwin does not have | 12 |
 | `libc.pthread` | `<pthread.h>` | 123 |
 | `libc.threads` | `<threads.h>` Linux only, the C11 threads | 40 |
-| `libc.string` | `<string.h>` | 57 |
+| `libc.string` | `<string.h>` | 58 |
 | `libc.stdio` | `<stdio.h>` output, buffering, pipes | 47 |
 | `libc.complex` | `<complex.h>` | 46 |
 | `libc.sched` | `<sched.h>` | 21 |
@@ -173,7 +173,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1241 bindings are asked something, and the 3 that are not have a reason.
+1242 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -489,6 +489,10 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `strerror_r` says what an `errno` number means with a room the
+  caller owns: the answer is a pointer to the words, whether the
+  room was filled or a message of the library's own was returned.
+
 - `readahead` tells the system to bring a file's pages in before
   an asking needs them: a hint answered with zero, while a number
   that names no file is refused. It is Linux's own word.

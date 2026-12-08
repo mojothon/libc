@@ -9,6 +9,11 @@ All notable changes to this project are documented here. The format follows
   names no file is refused. It is Linux's own word, and where the C
   library has no symbol the asking is answered with -1.
 
+- **`libc.string` gains `strerror_r`.**
+  Say what an `errno` number means with a room the caller owns: the
+  answer is a pointer to the words, whether the room was filled or
+  a message of the library's own was returned.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
