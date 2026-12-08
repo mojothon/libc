@@ -57,7 +57,7 @@ the bottom.
 | `libc.libgen` | `<libgen.h>` cutting a path in two | 2 |
 | `libc.logging` | `<syslog.h>` | 6 |
 | `libc.pty` | `<pty.h>` a terminal a program can hold | 4 |
-| `libc.fcntl` | `<fcntl.h>` | 66 |
+| `libc.fcntl` | `<fcntl.h>` | 73 |
 | `libc.getopt` | `<getopt.h>` taking a command line apart | 12 |
 | `libc.dlfcn` | `<dlfcn.h>` | 9 |
 | `libc.wchar` | `<wchar.h>` | 99 |
@@ -173,7 +173,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1238 bindings are asked something, and the 3 that are not have a reason.
+1239 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -489,6 +489,11 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `posix_fadvise` says how a file will be read -- one piece after
+  another, at random, all of it soon, or not again -- and the six
+  `POSIX_FADV_*` numbers it is said with; the answer is zero when the
+  saying was taken.
+
 - `getpwent_r` walks the password database into room the caller gives it,
   the way `getpwnam_r` and `getpwuid_r` look one user up there; a room too
   small is refused with `ERANGE`. This walk is glibc's own.

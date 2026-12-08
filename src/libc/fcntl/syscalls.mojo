@@ -173,6 +173,17 @@ def fallocate(fd: Int32, mode: Int32, offset: Int, len: Int) -> Int32:
         return -1
 
 
+# The six sayings of what a file will be read as. Both platforms give the
+# same numbers, so these need no reading at the offset of whoever is
+# compiling.
+comptime POSIX_FADV_NORMAL: Int32 = 0
+comptime POSIX_FADV_RANDOM: Int32 = 1
+comptime POSIX_FADV_SEQUENTIAL: Int32 = 2
+comptime POSIX_FADV_WILLNEED: Int32 = 3
+comptime POSIX_FADV_DONTNEED: Int32 = 4
+comptime POSIX_FADV_NOREUSE: Int32 = 5
+
+
 def posix_fallocate(fd: Int32, offset: Int, len: Int) -> Int32:
     """Libc POSIX `posix_fallocate` function.
 
@@ -206,6 +217,40 @@ def posix_fallocate(fd: Int32, offset: Int, len: Int) -> Int32:
     """
     return external_call["posix_fallocate", Int32, Int32, Int, Int](
         fd, offset, len
+    )
+
+
+def posix_fadvise(fd: Int32, offset: Int, len: Int, advice: Int32) -> Int32:
+    """Libc POSIX `posix_fadvise` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/posix_fadvise.3.html
+
+    Prototype:
+        int posix_fadvise(int fd, off_t offset, off_t len, int advice)
+
+    Description:
+        The word that tells the system how the file at the descriptor
+        will be read: one piece after another, at random, all of it
+        soon, or none of it again. It is a saying, not a command: the
+        file is read the same whatever is said, and the answer says
+        whether the saying was taken.
+
+    Args:
+        fd: The descriptor the saying is about.
+        offset: Where the saying begins.
+        len: How much of the file the saying covers; zero says all of
+            it from the offset.
+        advice: One of the six numbers above.
+
+    Returns:
+        0 when the saying was taken. Unlike most of the sayings, this
+        one does not put why in `errno` -- the number it returns is
+        the saying itself, which is a wrong descriptor or a advice
+        the system does not know when it is not zero.
+    """
+    return external_call["posix_fadvise", Int32, Int32, Int, Int, Int32](
+        fd, offset, len, advice
     )
 
 

@@ -2,7 +2,14 @@ from std.memory.alloc import unsafe_alloc
 from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
-from libc.fcntl import creat, posix_fallocate
+from libc.fcntl import (
+    POSIX_FADV_NORMAL,
+    POSIX_FADV_SEQUENTIAL,
+    POSIX_FADV_WILLNEED,
+    creat,
+    posix_fadvise,
+    posix_fallocate,
+)
 from libc.sys.stat import Stat, stat
 from libc.unistd import close, unlink
 
@@ -71,5 +78,66 @@ def test_the_room_of_a_file_kept() raises:
         nothing.unsafe_free()
 
 
+def test_what_a_file_will_be_read_as() raises:
+    """`posix_fadvise` -- the
+    word that tells the system
+    how a file will be read:
+    one piece after another,
+    all of it soon, or in the
+    ordinary way. It is a
+    saying, not a command: the
+    file reads the same whatever
+    is said, and the answer is
+    zero when the saying was
+    taken.
+    """
+    var laid = unsafe_alloc[UInt8](21)
+    # the name "/tmp/libc_pf_advise", laid in bytes
+    var bytes = [
+        0x2F,
+        0x74,
+        0x6D,
+        0x70,
+        0x2F,
+        0x6C,
+        0x69,
+        0x62,
+        0x63,
+        0x5F,
+        0x70,
+        0x66,
+        0x5F,
+        0x61,
+        0x64,
+        0x76,
+        0x69,
+        0x73,
+        0x65,
+    ]
+    for i in range(len(bytes)):
+        laid.unsafe_offset(i)[] = UInt8(bytes[i])
+    var fd = creat(laid, 0o600)
+    assert_true(fd >= 0, "the file is made")
+    assert_equal(
+        posix_fadvise(fd, 0, 0, POSIX_FADV_NORMAL),
+        0,
+        "the ordinary saying is taken",
+    )
+    assert_equal(
+        posix_fadvise(fd, 0, 0, POSIX_FADV_SEQUENTIAL),
+        0,
+        "and so is one piece after another",
+    )
+    assert_equal(
+        posix_fadvise(fd, 0, 0, POSIX_FADV_WILLNEED),
+        0,
+        "and so is all of it soon",
+    )
+    assert_equal(close(fd), 0, "and the descriptor is taken away")
+    assert_equal(unlink(laid), 0, "and the name is taken away")
+    laid.unsafe_free()
+
+
 def main() raises:
+    test_what_a_file_will_be_read_as()
     test_the_room_of_a_file_kept()
