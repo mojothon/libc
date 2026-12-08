@@ -780,6 +780,11 @@ All notable changes to this project are documented here. The format follows
   walks on to the next row, and a room too small is refused with `ERANGE`.
   This walk is glibc's own.
 
+- **`libc.fcntl` gains `posix_fadvise` and the six `POSIX_FADV_*` sayings.**
+  Tell the system how a file will be read -- one piece after another, at
+  random, all of it soon, or not again -- and the answer is zero when the
+  saying was taken. Darwin's library has no symbol behind this one.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added
