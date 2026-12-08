@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows
   Say what an `errno` number means with a room the caller owns: the
   answer is a pointer to the words, whether the room was filled or
   a message of the library's own was returned.
+  Reading the pointer works whichever way the machine answers.
 
 ## [0.14.5] - 2026-12-08
 
