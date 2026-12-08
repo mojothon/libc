@@ -3,6 +3,8 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.14.5] - 2026-12-08
+
 - **`libc.sys.uio` gains the carrying between address spaces --
   `process_vm_readv` and `process_vm_writev`.** C's `<sys/uio.h>`
   reads and writes another process's memory, an iovec on each side,

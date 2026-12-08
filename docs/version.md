@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| `libc.__version__` | `0.14.4` |
+| `libc.__version__` | `0.14.5` |
 | Mojo | `>=1.2.0,<2` |
 | Platforms | `linux-64`, `linux-aarch64`, `osx-arm64` |
 
