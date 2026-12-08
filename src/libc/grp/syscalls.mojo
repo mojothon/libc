@@ -394,3 +394,35 @@ def getgrouplist(
     return external_call[
         "getgrouplist", c_int, c_ptr[UInt8], UInt32, c_ptr[UInt32], c_ptr[Int32]
     ](user, gid, groups, ngroups)
+
+
+def initgroups(user: c_ptr[UInt8], gid: UInt32) -> c_int:
+    """C library `initgroups` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/initgroups.3.html
+
+    Description:
+        Sets the groups the process answers to: the group the asking
+        names, together with every group the named user belongs to in
+        the group database. It is a privilege to set the groups of a
+        process, so an asking without that privilege is refused --
+        and one that names a user nothing knows is refused too.
+
+    Args:
+        user: The login name whose groups are to be taken.
+        gid: The group the process is to answer to first, whether or
+            not the user belongs to it.
+
+    Returns:
+        0 when the groups were set, or -1 when they were not.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/initgroups.3.html).
+        Fn signature: `int initgroups(const char *user, gid_t group)`.
+
+        This changes the groups of the whole process, so what is asked
+        here is a name nothing knows: the asking is refused and the
+        groups of the runner are left as they were.
+    """
+    return external_call["initgroups", c_int, c_ptr[UInt8], UInt32](user, gid)

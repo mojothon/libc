@@ -785,6 +785,12 @@ All notable changes to this project are documented here. The format follows
   random, all of it soon, or not again -- and the answer is zero when the
   saying was taken. Darwin's library has no symbol behind this one.
 
+- **`libc.grp` gains `initgroups`.**
+  Set the groups a process answers to: the group the asking names, together
+  with every group the named user belongs to in the group database. Naming
+  a user nothing knows, or lacking the privilege, is refused, so the groups
+  of the runner are left as they were.
+
 ## [0.14.4] - 2026-11-20
 
 ### Added

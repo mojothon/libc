@@ -48,7 +48,7 @@ the bottom.
 | `libc.netif` | `<net/if.h>` interface names and numbers | 15 |
 | `libc.regex` | `<regex.h>` POSIX regular expressions | 31 |
 | `libc.glob` | `<glob.h>` pathname matching | 23 |
-| `libc.grp` | `<grp.h>` the group database | 14 |
+| `libc.grp` | `<grp.h>` the group database | 15 |
 | `libc.ttys` | `<ttyent.h>` the ttys database | 13 |
 | `libc.iconv` | `<iconv.h>` character encoding conversion | 4 |
 | `libc.ifaddrs` | `<ifaddrs.h>` network interfaces | 16 |
@@ -173,7 +173,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1239 bindings are asked something, and the 3 that are not have a reason.
+1240 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -489,6 +489,10 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `initgroups` sets the groups a process answers to, taking those of a
+  named user along with the one the asking gives; naming a user nothing
+  knows, or lacking the privilege, is refused.
+
 - `posix_fadvise` says how a file will be read -- one piece after
   another, at random, all of it soon, or not again -- and the six
   `POSIX_FADV_*` numbers it is said with; the answer is zero when the

@@ -5,7 +5,7 @@ from std.memory.alloc import unsafe_alloc
 from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
-from libc.grp import getgrouplist
+from libc.grp import getgrouplist, initgroups
 from libc.utils import string_to_char_ptr
 
 
@@ -59,6 +59,23 @@ def test_the_list_of_the_groups_the_user_is_one_of() raises:
         howmany.unsafe_free()
 
 
+def test_a_name_nothing_knows_cannot_set_the_groups() raises:
+    """`initgroups` -- the word that
+    sets the groups a process answers
+    to: the group the asking names,
+    and all the groups a named user
+    belongs to. Setting the groups of
+    a process is a privilege, and
+    naming a user nothing knows is
+    refused as well, so the asking
+    leaves the groups of the runner
+    as they were.
+    """
+    var refused = initgroups(string_to_char_ptr("no_such_user_here_xyz"), 0)
+    assert_equal(Int(refused), -1, "a name nothing knows is refused")
+
+
 def main() raises:
+    test_a_name_nothing_knows_cannot_set_the_groups()
     test_the_list_of_the_groups_the_user_is_one_of()
     print("test_getgrouplist: ok")
