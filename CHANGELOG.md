@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+- **`libc.unistd` gains `readahead`.**
+  Tell the system to bring a file's pages in before an asking needs
+  them: the telling is a hint answered with zero, and a number that
+  names no file is refused. It is Linux's own word, and where the C
+  library has no symbol the asking is answered with -1.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

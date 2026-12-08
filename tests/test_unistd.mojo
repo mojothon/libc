@@ -13,6 +13,7 @@ from libc.fcntl import (
     O_RDONLY,
     O_DIRECTORY,
     O_RDWR,
+    O_TRUNC,
     fcntl,
     open as open_with_mode,
 )
@@ -179,6 +180,7 @@ from libc.unistd import (
     unlinkat,
     usleep,
     write,
+    readahead,
     writev,
     getresgid,
     getresuid,
@@ -2495,7 +2497,29 @@ def test_what_the_saying_wrote_said_down() raises:
     _ = unlink(path)
 
 
+def test_the_page_brought_before_it_is_asked() raises:
+    """`readahead` -- the word that tells the system to bring a file's
+    pages in before an asking needs them. It answers zero when the
+    telling was taken, even when the system brought nothing at all,
+    and -1 when the number names no file.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var path = string_to_char_ptr("/tmp/libc-readahead-probe.txt")
+        var fd = open_with_mode(path, O_CREAT | O_RDWR | O_TRUNC, 0o600)
+        assert_true(Int(fd) >= 0, "a file to speak of is opened")
+        assert_equal(
+            write(fd, string_to_char_ptr("hello world"), 11),
+            11,
+            "and there is something in it to bring in",
+        )
+        assert_equal(readahead(fd, 0, 11), 0, "the telling is taken")
+        assert_equal(readahead(-1, 0, 1), -1, "no file is refused")
+        assert_equal(close(fd), 0, "the file is given back")
+        assert_equal(unlink(path), 0, "and its name is gone")
+
+
 def main() raises:
+    test_the_page_brought_before_it_is_asked()
     test_getcwd()
     test_descriptors_and_offsets()
     test_truncate_takes_a_path()

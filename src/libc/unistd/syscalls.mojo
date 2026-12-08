@@ -1142,6 +1142,42 @@ def pipe(fds: c_ptr[Int32]) -> Int32:
     return external_call["pipe", Int32, c_ptr[Int32]](fds)
 
 
+def readahead(fd: Int32, offset: Int64, count: UInt64) -> Int:
+    """Libc `readahead` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man2/readahead.2.html
+
+    Description:
+        Tells the system to bring pages of a file into memory before
+        an asking needs them. The telling is only a hint: the system
+        may bring nothing at all, and answers zero either way when
+        the number names a file. A number that names no file is
+        refused with -1 and an errno.
+
+    Args:
+        fd: The number of the file whose pages are spoken of.
+        offset: Where in the file the telling begins.
+        count: How much of the file the telling covers.
+
+    Returns:
+        0 when the telling was taken, or -1 when it was refused.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man2/readahead.2.html).
+        Fn signature: `ssize_t readahead(int fd, off64_t offset, size_t count)`.
+
+        This is a Linux word: where the C library has no symbol behind
+        it, the asking is answered with -1 rather than calling it.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["readahead", Int, Int32, Int64, UInt64](
+            fd, offset, count
+        )
+    else:
+        return -1
+
+
 def pread(fd: Int32, buf: c_ptr[UInt8], count: UInt64, offset: Int64) -> Int:
     """Libc POSIX `pread` function.
 
