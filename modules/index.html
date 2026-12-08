@@ -1038,7 +1038,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.fcntl</code></td>
 <td><code>&lt;fcntl.h&gt;</code></td>
-<td>66</td>
+<td>73</td>
 </tr>
 <tr>
 <td><code>libc.getopt</code></td>
@@ -1277,7 +1277,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1238 bindings are asked something, and the 3 that are not have a reason.
+<p>1239 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1589,6 +1589,12 @@ other platform's C library has no such call.</p>
 <li><code>psiginfo</code> writes what a signal <em>said</em> happened, under a line of the caller's
   own: not what the signal's number means, which <code>psignal</code> writes, but what the
   information the signal carried says.</li>
+<li>
+<p><code>posix_fadvise</code> says how a file will be read -- one piece after
+  another, at random, all of it soon, or not again -- and the six
+  <code>POSIX_FADV_*</code> numbers it is said with; the answer is zero when the
+  saying was taken.</p>
+</li>
 <li>
 <p><code>getpwent_r</code> walks the password database into room the caller gives it,
   the way <code>getpwnam_r</code> and <code>getpwuid_r</code> look one user up there; a room too
