@@ -903,7 +903,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.string</code></td>
 <td><code>&lt;string.h&gt;</code></td>
-<td>57</td>
+<td>58</td>
 </tr>
 <tr>
 <td><code>libc.stdio</code></td>
@@ -1277,7 +1277,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1241 bindings are asked something, and the 3 that are not have a reason.
+<p>1242 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1589,6 +1589,11 @@ other platform's C library has no such call.</p>
 <li><code>psiginfo</code> writes what a signal <em>said</em> happened, under a line of the caller's
   own: not what the signal's number means, which <code>psignal</code> writes, but what the
   information the signal carried says.</li>
+<li>
+<p><code>strerror_r</code> says what an <code>errno</code> number means with a room the
+  caller owns: the answer is a pointer to the words, whether the
+  room was filled or a message of the library's own was returned.</p>
+</li>
 <li>
 <p><code>readahead</code> tells the system to bring a file's pages in before
   an asking needs them: a hint answered with zero, while a number
