@@ -246,12 +246,18 @@ def posix_fadvise(fd: Int32, offset: Int, len: Int, advice: Int32) -> Int32:
     Returns:
         0 when the saying was taken. Unlike most of the sayings, this
         one does not put why in `errno` -- the number it returns is
-        the saying itself, which is a wrong descriptor or a advice
+        the saying itself, which is a wrong descriptor or an advice
         the system does not know when it is not zero.
+
+        This saying is glibc's own: Darwin's library has no symbol
+        behind it, and the answer there is -1 for every asking.
     """
-    return external_call["posix_fadvise", Int32, Int32, Int, Int, Int32](
-        fd, offset, len, advice
-    )
+    comptime if not CompilationTarget.is_macos():
+        return external_call["posix_fadvise", Int32, Int32, Int, Int, Int32](
+            fd, offset, len, advice
+        )
+    else:
+        return -1
 
 
 def creat(path: c_ptr[UInt8], mode: UInt32) -> Int32:

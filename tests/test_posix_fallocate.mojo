@@ -89,53 +89,56 @@ def test_what_a_file_will_be_read_as() raises:
     file reads the same whatever
     is said, and the answer is
     zero when the saying was
-    taken.
+    taken. Darwin has no symbol
+    behind the word.
     """
-    var laid = unsafe_alloc[UInt8](21)
-    # the name "/tmp/libc_pf_advise", laid in bytes
-    var bytes = [
-        0x2F,
-        0x74,
-        0x6D,
-        0x70,
-        0x2F,
-        0x6C,
-        0x69,
-        0x62,
-        0x63,
-        0x5F,
-        0x70,
-        0x66,
-        0x5F,
-        0x61,
-        0x64,
-        0x76,
-        0x69,
-        0x73,
-        0x65,
-    ]
-    for i in range(len(bytes)):
-        laid.unsafe_offset(i)[] = UInt8(bytes[i])
-    var fd = creat(laid, 0o600)
-    assert_true(fd >= 0, "the file is made")
-    assert_equal(
-        posix_fadvise(fd, 0, 0, POSIX_FADV_NORMAL),
-        0,
-        "the ordinary saying is taken",
-    )
-    assert_equal(
-        posix_fadvise(fd, 0, 0, POSIX_FADV_SEQUENTIAL),
-        0,
-        "and so is one piece after another",
-    )
-    assert_equal(
-        posix_fadvise(fd, 0, 0, POSIX_FADV_WILLNEED),
-        0,
-        "and so is all of it soon",
-    )
-    assert_equal(close(fd), 0, "and the descriptor is taken away")
-    assert_equal(unlink(laid), 0, "and the name is taken away")
-    laid.unsafe_free()
+    # glibc says how a file will be read; Darwin has no word for it
+    comptime if not CompilationTarget.is_macos():
+        var laid = unsafe_alloc[UInt8](21)
+        # the name "/tmp/libc_pf_advise", laid in bytes
+        var bytes = [
+            0x2F,
+            0x74,
+            0x6D,
+            0x70,
+            0x2F,
+            0x6C,
+            0x69,
+            0x62,
+            0x63,
+            0x5F,
+            0x70,
+            0x66,
+            0x5F,
+            0x61,
+            0x64,
+            0x76,
+            0x69,
+            0x73,
+            0x65,
+        ]
+        for i in range(len(bytes)):
+            laid.unsafe_offset(i)[] = UInt8(bytes[i])
+        var fd = creat(laid, 0o600)
+        assert_true(fd >= 0, "the file is made")
+        assert_equal(
+            posix_fadvise(fd, 0, 0, POSIX_FADV_NORMAL),
+            0,
+            "the ordinary saying is taken",
+        )
+        assert_equal(
+            posix_fadvise(fd, 0, 0, POSIX_FADV_SEQUENTIAL),
+            0,
+            "and so is one piece after another",
+        )
+        assert_equal(
+            posix_fadvise(fd, 0, 0, POSIX_FADV_WILLNEED),
+            0,
+            "and so is all of it soon",
+        )
+        assert_equal(close(fd), 0, "and the descriptor is taken away")
+        assert_equal(unlink(laid), 0, "and the name is taken away")
+        laid.unsafe_free()
 
 
 def main() raises:
