@@ -490,8 +490,10 @@ other platform's C library has no such call.
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
 - `strerror_r` says what an `errno` number means with a room the
-  caller owns: the answer is a pointer to the words, whether the
-  room was filled or a message of the library's own was returned.
+  caller owns: the answer is a pointer to the words, which is the
+  GNU library's answer. Darwin answers the name with the XSI word,
+  which returns a number, so the asking is made only where the
+  pointer is the answer.
 
 - `readahead` tells the system to bring a file's pages in before
   an asking needs them: a hint answered with zero, while a number
@@ -617,7 +619,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 122 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 123 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

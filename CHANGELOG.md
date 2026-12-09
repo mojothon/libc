@@ -11,9 +11,9 @@ All notable changes to this project are documented here. The format follows
 
 - **`libc.string` gains `strerror_r`.**
   Say what an `errno` number means with a room the caller owns: the
-  answer is a pointer to the words, whether the room was filled or
-  a message of the library's own was returned.
-  Reading the pointer works whichever way the machine answers.
+  answer is the GNU library's pointer to the words. Darwin answers
+  the name with the XSI word, which returns a number rather than a
+  pointer, so the asking is made only where the pointer is the answer.
 
 ## [0.14.5] - 2026-12-08
 

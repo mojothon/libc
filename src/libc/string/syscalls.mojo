@@ -928,10 +928,9 @@ def strerror_r(
 
     Description:
         The message for an `errno` number, asked with a room the
-        caller owns. The answer is a pointer to the words: on some
-        machines the room given is filled and returned, and on
-        others a message in static storage is returned and the room
-        is left alone. Reading what is returned works on both.
+        caller owns. The answer is a pointer to the words: this is
+        the GNU library's answer, which returns a message in static
+        storage and may or may not use the room.
 
     Args:
         errnum: An `errno` value.
@@ -947,10 +946,19 @@ def strerror_r(
 
         Unlike `strerror`, the message a caller gets here is not
         overwritten by the next asking on every machine.
+
+        Darwin's library answers this name with the XSI word, which
+        returns a number and fills the room, so the two machines do
+        not agree about what comes back. Where the library is
+        Darwin's the asking is answered with a null pointer and
+        nothing is written.
     """
-    return external_call[
-        "strerror_r", c_ptr[UInt8], c_int, c_ptr[UInt8], c_size_t
-    ](errnum, buf, buflen)
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "strerror_r", c_ptr[UInt8], c_int, c_ptr[UInt8], c_size_t
+        ](errnum, buf, buflen)
+    else:
+        return null_ptr[UInt8]()
 
 
 @inline(.nodebug)

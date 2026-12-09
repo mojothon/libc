@@ -248,6 +248,17 @@ def test_strtok() raises:
 def test_messages() raises:
     assert_true(strlen(strerror(0)) > 0, "every errno has a message")
     assert_true(strlen(strerror(2)) > 0, "ENOENT has a message")
+    # The word is the GNU library's answer, and Darwin answers the name
+    # with the XSI word, so the asking is made where that answer is the
+    # one given.
+    comptime if not CompilationTarget.is_macos():
+        var room = unsafe_alloc[UInt8](128)
+        assert_equal(
+            char_ptr_to_string(strerror_r(9, room, 128)),
+            "Bad file descriptor",
+            "the message is said through the caller's own room",
+        )
+        room.unsafe_free()
     assert_true(strlen(strsignal(9)) > 0, "SIGKILL has a description")
     # And it is a description of a signal: the same number read as an error is
     # a different message, which is what tells this from `strerror`.
