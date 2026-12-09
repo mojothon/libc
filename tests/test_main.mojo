@@ -116,6 +116,7 @@ from test_time import main as run_time
 from test_ttys import main as run_ttys
 from test_times import main as run_times
 from test_unistd import main as run_unistd
+from test_utmp import main as run_utmp
 from test_utils import main as run_utils
 from test_wchar import main as run_wchar
 from test_utmpx import main as run_utmpx
@@ -242,6 +243,7 @@ def main() raises:
     run_ttys()
     run_times()
     run_unistd()
+    run_utmp()
     run_uchar()
     run_utils()
     run_wchar()

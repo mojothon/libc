@@ -30,6 +30,10 @@ All notable changes to this project are documented here. The format follows
   and the bracketing words `strsignal` writes. A number that names
   no signal is answered with nothing. Both are GNU words.
 
+- **`libc.utmp` opens the older login records with `setutent` and
+  `endutent`.** A walk of the machine's own file is opened and ended;
+  a file that is not there is an empty database, not an error.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
