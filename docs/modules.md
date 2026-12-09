@@ -91,6 +91,7 @@ the bottom.
 | `libc.utmpx` | `<utmpx.h>` who is logged in, and where | 29 |
 | `libc.utmp` | `<utmp.h>` the older login records | 2 |
 | `libc.fstab` | `<fstab.h>` the file system table | 2 |
+| `libc.gnu` | `<gnu/libc-version.h>` the GNU library naming itself | 2 |
 | `libc.constant` | C type aliases and constants | — |
 | `libc.utils` | String/pointer helpers | — |
 
@@ -175,7 +176,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1252 bindings are asked something, and the 3 that are not have a reason.
+1254 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -507,6 +508,11 @@ other platform's C library has no such call.
   words a person reads. Both are GNU words, and a number that
   names no signal is answered with nothing.
 
+- `gnu_get_libc_version` and `gnu_get_libc_release` say which
+  version of the GNU C library the program is linked against,
+  and whether that version is a released one. Both are GNU
+  words, and neither takes an argument.
+
 - `setfsent` and `endfsent` open and close the walk of the
   machine's file system table, in `<fstab.h>`. The opening
   answers 1 when the table was opened and 0 when it was not.
@@ -650,7 +656,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 129 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 131 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

@@ -50,6 +50,7 @@ from test_fenv import main as run_fenv
 from test_float import main as run_float
 from test_fnmatch import main as run_fnmatch
 from test_glob import main as run_glob
+from test_gnu import main as run_gnu
 from test_getopt import main as run_getopt
 from test_getgrouplist import main as run_getgrouplist
 from test_grp import main as run_grp
@@ -178,6 +179,7 @@ def main() raises:
     run_float()
     run_fnmatch()
     run_glob()
+    run_gnu()
     run_getopt()
     run_getgrouplist()
     run_grp()

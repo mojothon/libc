@@ -47,6 +47,12 @@ All notable changes to this project are documented here. The format follows
   and ended; the opening answers 1 when the table was opened and 0
   when it was not.
 
+- **`libc.gnu` adds `gnu_get_libc_version` and
+  `gnu_get_libc_release`.** Say which version of the GNU C library
+  the program is linked against, and whether that version is a
+  released one. Both are GNU words; where the C library has no
+  symbol the asking answers with nothing.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
