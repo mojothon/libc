@@ -33,6 +33,8 @@ All notable changes to this project are documented here. The format follows
 - **`libc.utmp` opens the older login records with `setutent` and
   `endutent`.** A walk of the machine's own file is opened and ended;
   a file that is not there is an empty database, not an error.
+  Darwin has no such call: its login walk begins and ends with
+  the `utxent` words instead.
 
 ## [0.14.5] - 2026-12-08
 

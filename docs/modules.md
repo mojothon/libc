@@ -493,6 +493,10 @@ other platform's C library has no such call.
 - `fts_open` and `fts_close` start a walk of a directory and end it.
   The stream is opaque: the caller owns it, and says when the walk
   is over.
+- `setutent` and `endutent` open and close the walk of the older
+  login records, in `<utmp.h>`. Darwin has no such call: its login
+  walk begins and ends with `setutxent` and `endutxent`, which
+  are the words of `<utmpx.h>`.
 
 - `sigabbrev_np` and `sigdescr_np` say what a signal is called
   and what it means: the short name the headers spell, and the
@@ -633,7 +637,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 126 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 128 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

@@ -11,6 +11,7 @@
 # not the same on the two machines. Only the opening and the closing
 # are the same, and those are what this module says.
 from std.ffi import external_call
+from std.sys import CompilationTarget
 
 
 def setutent() -> None:
@@ -30,8 +31,12 @@ def setutent() -> None:
 
         What is opened is the machine's own file; this says nothing
         about what is in it, and asks for no record.
+
+        Darwin has no such call: its login walk begins with
+        `setutxent`, which is a different word in <utmpx.h>.
     """
-    external_call["setutent", NoneType]()
+    comptime if not CompilationTarget.is_macos():
+        external_call["setutent", NoneType]()
 
 
 def endutent() -> None:
@@ -48,4 +53,5 @@ def endutent() -> None:
     Notes:
         Fn signature: `void endutent(void)`.
     """
-    external_call["endutent", NoneType]()
+    comptime if not CompilationTarget.is_macos():
+        external_call["endutent", NoneType]()
