@@ -918,6 +918,40 @@ def strerror(errnum: c_int) -> c_ptr[UInt8]:
 
 
 @inline(.nodebug)
+def strerror_l(errnum: c_int, loc: locale_t) -> c_ptr[UInt8]:
+    """Libc POSIX `strerror_l` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/strerror_l.3.html
+
+    Description:
+        The message for an `errno` number, said in the language a
+        locale object names. The answer is a pointer to the words,
+        in storage the library keeps, and a later asking may
+        overwrite them.
+
+    Args:
+        errnum: An `errno` value.
+        loc: The locale whose language the message is said in, made
+            with `newlocale` or copied with `duplocale`.
+
+    Returns:
+        A pointer to the message for `errnum` in that locale.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/strerror_l.3.html).
+        Fn signature: `char *strerror_l(int errnum, locale_t loc)`.
+
+        Unlike `strerror`, this says the number in the language of
+        the locale handed to it. The object belongs to the caller,
+        who gives it back with `freelocale` when done.
+    """
+    return external_call["strerror_l", c_ptr[UInt8], c_int, locale_t](
+        errnum, loc
+    )
+
+
+@inline(.nodebug)
 def strerror_r(
     errnum: c_int, buf: c_ptr[UInt8], buflen: c_size_t
 ) -> c_ptr[UInt8]:

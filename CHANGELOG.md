@@ -36,6 +36,11 @@ All notable changes to this project are documented here. The format follows
   Darwin has no such call: its login walk begins and ends with
   the `utxent` words instead.
 
+- **`libc.string` gains `strerror_l`.**
+  Say what an `errno` number means in the language of a locale
+  handed to it, where `strerror` says it in the one language the
+  library has. Both are POSIX words.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
