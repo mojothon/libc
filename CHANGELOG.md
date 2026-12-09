@@ -42,6 +42,11 @@ All notable changes to this project are documented here. The format follows
   library has. Darwin's library has no symbol for it, so the
   asking is made where the symbol is there.
 
+- **`libc.fstab` opens the file system table with `setfsent` and
+  `endfsent`.** A walk of the machine's own `/etc/fstab` is opened
+  and ended; the opening answers 1 when the table was opened and 0
+  when it was not.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
