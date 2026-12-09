@@ -1597,11 +1597,14 @@ other platform's C library has no such call.</p>
 <li><code>fts_open</code> and <code>fts_close</code> start a walk of a directory and end it.
   The stream is opaque: the caller owns it, and says when the walk
   is over.</li>
-<li>
-<p><code>setutent</code> and <code>endutent</code> open and close the walk of the older
+<li><code>setutent</code> and <code>endutent</code> open and close the walk of the older
   login records, in <code>&lt;utmp.h&gt;</code>. Darwin has no such call: its login
   walk begins and ends with <code>setutxent</code> and <code>endutxent</code>, which
-  are the words of <code>&lt;utmpx.h&gt;</code>.</p>
+  are the words of <code>&lt;utmpx.h&gt;</code>.</li>
+<li>
+<p><code>strerror_l</code> says an <code>errno</code> in the language of a locale object.
+  Darwin's library has no such symbol, so where it is the library
+  the asking is answered with nothing.</p>
 </li>
 <li>
 <p><code>sigabbrev_np</code> and <code>sigdescr_np</code> say what a signal is called
@@ -1612,7 +1615,8 @@ other platform's C library has no such call.</p>
 <li>
 <p><code>strerror_l</code> says what an <code>errno</code> number means in the language
   of a locale handed to it, where <code>strerror</code> says it in the one
-  language the library has. Both are POSIX words.</p>
+  language the library has. Darwin's library has no symbol for it,
+  so the asking is made where the symbol is there.</p>
 </li>
 <li>
 <p><code>sincos</code> writes the sine and the cosine of an angle at one asking,
@@ -1775,7 +1779,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 128 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 129 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
