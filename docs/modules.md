@@ -497,6 +497,9 @@ other platform's C library has no such call.
   login records, in `<utmp.h>`. Darwin has no such call: its login
   walk begins and ends with `setutxent` and `endutxent`, which
   are the words of `<utmpx.h>`.
+- `strerror_l` says an `errno` in the language of a locale object.
+  Darwin's library has no such symbol, so where it is the library
+  the asking is answered with nothing.
 
 - `sigabbrev_np` and `sigdescr_np` say what a signal is called
   and what it means: the short name the headers spell, and the
@@ -505,7 +508,8 @@ other platform's C library has no such call.
 
 - `strerror_l` says what an `errno` number means in the language
   of a locale handed to it, where `strerror` says it in the one
-  language the library has. Both are POSIX words.
+  language the library has. Darwin's library has no symbol for it,
+  so the asking is made where the symbol is there.
 
 - `sincos` writes the sine and the cosine of an angle at one asking,
   through the two pointers given. It is a GNU word, and Darwin's
@@ -641,7 +645,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 128 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 129 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

@@ -39,7 +39,8 @@ All notable changes to this project are documented here. The format follows
 - **`libc.string` gains `strerror_l`.**
   Say what an `errno` number means in the language of a locale
   handed to it, where `strerror` says it in the one language the
-  library has. Both are POSIX words.
+  library has. Darwin's library has no symbol for it, so the
+  asking is made where the symbol is there.
 
 ## [0.14.5] - 2026-12-08
 

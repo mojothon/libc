@@ -249,16 +249,19 @@ def test_strtok() raises:
 def test_messages() raises:
     assert_true(strlen(strerror(0)) > 0, "every errno has a message")
     assert_true(strlen(strerror(2)) > 0, "ENOENT has a message")
-    var loc = newlocale(
-        LC_ALL_MASK, string_to_char_ptr("C"), null_ptr[Locale]()
-    )
-    assert_true(not is_null(loc), "a locale for the saying is made")
-    assert_equal(
-        char_ptr_to_string(strerror_l(9, loc)),
-        "Bad file descriptor",
-        "the number is said in the language of the locale",
-    )
-    freelocale(loc)
+    # Darwin has no such symbol; where it is the library, nothing
+    # is said and the asking is not made.
+    comptime if not CompilationTarget.is_macos():
+        var loc = newlocale(
+            LC_ALL_MASK, string_to_char_ptr("C"), null_ptr[Locale]()
+        )
+        assert_true(not is_null(loc), "a locale for the saying is made")
+        assert_equal(
+            char_ptr_to_string(strerror_l(9, loc)),
+            "Bad file descriptor",
+            "the number is said in the language of the locale",
+        )
+        freelocale(loc)
     # The word is the GNU library's answer, and Darwin answers the name
     # with the XSI word, so the asking is made where that answer is the
     # one given.

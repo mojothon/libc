@@ -945,10 +945,16 @@ def strerror_l(errnum: c_int, loc: locale_t) -> c_ptr[UInt8]:
         Unlike `strerror`, this says the number in the language of
         the locale handed to it. The object belongs to the caller,
         who gives it back with `freelocale` when done.
+
+        Darwin has no `strerror_l` symbol in its library, so where
+        that is the library the asking is answered with nothing.
     """
-    return external_call["strerror_l", c_ptr[UInt8], c_int, locale_t](
-        errnum, loc
-    )
+    comptime if not CompilationTarget.is_macos():
+        return external_call["strerror_l", c_ptr[UInt8], c_int, locale_t](
+            errnum, loc
+        )
+    else:
+        return null_ptr[UInt8]()
 
 
 @inline(.nodebug)

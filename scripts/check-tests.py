@@ -162,6 +162,7 @@ ASKED_ON_ONE_PLATFORM = {
     "readahead": "the telling of the pages to bring in is Linux's own, and Darwin's library has no symbol behind it",
     "strerror_r": "Darwin answers the name with the XSI word, which returns a number rather than a pointer, so what is bound here is the GNU library's answer and the asking is made only where that answer is given",
     "sincos": "the sine and cosine written at one asking is a GNU word, and Darwin's library has no symbol behind it",
+    "strerror_l": "the errno said in a locale's language is a POSIX word, but Darwin's library has no symbol for it",
     "setutent": "the older login records' opening is Linux's own word; Darwin's login walk begins with setutxent from <utmpx.h>",
     "endutent": "the older login records' closing is Linux's own word; Darwin's login walk ends with endutxent from <utmpx.h>",
     "sigabbrev_np": "the short name a signal is called is a GNU word, and Darwin's library has no symbol behind it",
