@@ -903,7 +903,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.string</code></td>
 <td><code>&lt;string.h&gt;</code></td>
-<td>60</td>
+<td>61</td>
 </tr>
 <tr>
 <td><code>libc.stdio</code></td>
@@ -1282,7 +1282,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1249 bindings are asked something, and the 3 that are not have a reason.
+<p>1250 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1608,6 +1608,11 @@ other platform's C library has no such call.</p>
   and what it means: the short name the headers spell, and the
   words a person reads. Both are GNU words, and a number that
   names no signal is answered with nothing.</p>
+</li>
+<li>
+<p><code>strerror_l</code> says what an <code>errno</code> number means in the language
+  of a locale handed to it, where <code>strerror</code> says it in the one
+  language the library has. Both are POSIX words.</p>
 </li>
 <li>
 <p><code>sincos</code> writes the sine and the cosine of an angle at one asking,
