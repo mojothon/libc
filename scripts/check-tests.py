@@ -162,6 +162,8 @@ ASKED_ON_ONE_PLATFORM = {
     "readahead": "the telling of the pages to bring in is Linux's own, and Darwin's library has no symbol behind it",
     "strerror_r": "Darwin answers the name with the XSI word, which returns a number rather than a pointer, so what is bound here is the GNU library's answer and the asking is made only where that answer is given",
     "sincos": "the sine and cosine written at one asking is a GNU word, and Darwin's library has no symbol behind it",
+    "sigabbrev_np": "the short name a signal is called is a GNU word, and Darwin's library has no symbol behind it",
+    "sigdescr_np": "the words a signal means are a GNU word, and Darwin's library has no symbol behind it",
     "scandirat": "the call is glibc's own, and Darwin's library has scancir and no word that reads a name at a number",
     "strerrordesc_np": "the words an errno value means, said the same way",
     "finite": "whether the number can be counted, not the one without end and not the one that is no number at all",

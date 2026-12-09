@@ -24,6 +24,12 @@ All notable changes to this project are documented here. The format follows
   Start a walk of a directory and end it again. The stream is opaque:
   the caller owns it and says when the walk is over.
 
+- **`libc.string` gains `sigabbrev_np` and `sigdescr_np`.**
+  Say what a signal is called and what it means: the short name the
+  headers spell, and the words a person reads, without the number
+  and the bracketing words `strsignal` writes. A number that names
+  no signal is answered with nothing. Both are GNU words.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

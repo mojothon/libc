@@ -30,7 +30,7 @@ the bottom.
 | `libc.sys.timer` | `<time.h>` the timers Darwin does not have | 12 |
 | `libc.pthread` | `<pthread.h>` | 123 |
 | `libc.threads` | `<threads.h>` Linux only, the C11 threads | 40 |
-| `libc.string` | `<string.h>` | 58 |
+| `libc.string` | `<string.h>` | 60 |
 | `libc.stdio` | `<stdio.h>` output, buffering, pipes | 47 |
 | `libc.complex` | `<complex.h>` | 46 |
 | `libc.sched` | `<sched.h>` | 21 |
@@ -173,7 +173,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1245 bindings are asked something, and the 3 that are not have a reason.
+1247 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -493,6 +493,11 @@ other platform's C library has no such call.
   The stream is opaque: the caller owns it, and says when the walk
   is over.
 
+- `sigabbrev_np` and `sigdescr_np` say what a signal is called
+  and what it means: the short name the headers spell, and the
+  words a person reads. Both are GNU words, and a number that
+  names no signal is answered with nothing.
+
 - `sincos` writes the sine and the cosine of an angle at one asking,
   through the two pointers given. It is a GNU word, and Darwin's
   library has no symbol behind it.
@@ -627,7 +632,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 124 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 126 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

@@ -962,6 +962,72 @@ def strerror_r(
 
 
 @inline(.nodebug)
+@inline(.nodebug)
+def sigabbrev_np(sig: c_int) -> c_ptr[UInt8]:
+    """Libc GNU `sigabbrev_np` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/sigabbrev_np.3.html
+
+    Description:
+        The short name a signal is called, spelled the way the
+        headers spell it -- not the words a person reads, which
+        `sigdescr_np` says. A number that names no signal is called
+        by nothing: the word hands back nothing for it.
+
+    Args:
+        sig: A signal number.
+
+    Returns:
+        The name, in static storage; nothing for a number that is
+        not a signal.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/sigabbrev_np.3.html).
+        Fn signature: `const char *sigabbrev_np(int sig)`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["sigabbrev_np", c_ptr[UInt8], c_int](sig)
+    else:
+        return null_ptr[UInt8]()
+
+
+@inline(.nodebug)
+def sigdescr_np(sig: c_int) -> c_ptr[UInt8]:
+    """Libc GNU `sigdescr_np` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/sigdescr_np.3.html
+
+    Description:
+        The words a person reads for a signal, without the number
+        and the bracketing words `strsignal` writes around them.
+        A number that names no signal is described by nothing: the
+        word hands back nothing for it.
+
+    Args:
+        sig: A signal number.
+
+    Returns:
+        The description, in static storage; nothing for a number
+        that is not a signal.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/sigdescr_np.3.html).
+        Fn signature: `const char *sigdescr_np(int sig)`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["sigdescr_np", c_ptr[UInt8], c_int](sig)
+    else:
+        return null_ptr[UInt8]()
+
+
 def strerrorname_np(errnum: c_int) -> c_ptr[UInt8]:
     """Libc GNU `strerrorname_np` function.
 
