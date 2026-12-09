@@ -1196,6 +1196,11 @@ the bottom.</p>
 <td>29</td>
 </tr>
 <tr>
+<td><code>libc.utmp</code></td>
+<td><code>&lt;utmp.h&gt;</code> the older login records</td>
+<td>2</td>
+</tr>
+<tr>
 <td><code>libc.constant</code></td>
 <td>C type aliases and constants</td>
 <td>—</td>
@@ -1277,7 +1282,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1247 bindings are asked something, and the 3 that are not have a reason.
+<p>1249 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
