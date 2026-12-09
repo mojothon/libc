@@ -1315,6 +1315,36 @@ def sinf(x: Float32) -> Float32:
     return external_call["sinf", Float32, Float32](x)
 
 
+def sincos(x: Float64, s: c_ptr[Float64], c: c_ptr[Float64]) -> None:
+    """Libc GNU `sincos` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/sincos.3.html
+
+    Description:
+        Computes the sine and the cosine of an angle in radians,
+        writing both answers through the pointers the caller gives.
+        One asking answers what two askings would, and the pair is
+        certain to belong to the same angle.
+
+    Args:
+        x: The angle in radians.
+        s: Where the sine is written.
+        c: Where the cosine is written.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/sincos.3.html).
+        Fn signature: `void sincos(double x, double *sin, double *cos)`.
+
+        This is a GNU word: Darwin's library has no symbol behind it,
+        so an asking there writes nothing at all.
+    """
+    comptime if not CompilationTarget.is_macos():
+        external_call[
+            "sincos", NoneType, Float64, c_ptr[Float64], c_ptr[Float64]
+        ](x, s, c)
+
+
 def cos(x: Float64) -> Float64:
     """C library <math.h> function `cos`.
 

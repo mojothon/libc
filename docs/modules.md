@@ -6,7 +6,7 @@ the bottom.
 
 | Module | C header | Symbols |
 | --- | --- | --- |
-| `libc.math` | `<math.h>` | 126 |
+| `libc.math` | `<math.h>` | 127 |
 | `libc.stdlib` | `<stdlib.h>` | 104 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
@@ -173,7 +173,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1242 bindings are asked something, and the 3 that are not have a reason.
+1243 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -489,6 +489,10 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `sincos` writes the sine and the cosine of an angle at one asking,
+  through the two pointers given. It is a GNU word, and Darwin's
+  library has no symbol behind it.
+
 - `strerror_r` says what an `errno` number means with a room the
   caller owns: the answer is a pointer to the words, which is the
   GNU library's answer. Darwin answers the name with the XSI word,
@@ -619,7 +623,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 123 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 124 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

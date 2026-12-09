@@ -1,4 +1,5 @@
 from std.memory.alloc import unsafe_alloc
+from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
 from libc.utils import string_to_char_ptr
@@ -113,6 +114,7 @@ from libc.math import (
     scalbn,
     scalbnf,
     sin,
+    sincos,
     sinf,
     sinh,
     sinhf,
@@ -685,7 +687,28 @@ def test_the_other_half_of_the_error_function() raises:
     assert_true(erfc(3.0) < 1e-4, "and it is nearly nothing at three")
 
 
+def test_the_sine_and_cosine_together() raises:
+    """`sincos` -- one asking writes both the sine and the cosine of
+    an angle through the two pointers the caller gives.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var sine = unsafe_alloc[Float64](1)
+        var cosine = unsafe_alloc[Float64](1)
+        sine.unsafe_offset(0)[] = 0.0
+        cosine.unsafe_offset(0)[] = 0.0
+        sincos(1.5707963267948966, sine, cosine)
+        assert_true(
+            fabs(sine.unsafe_offset(0)[] - 1.0) < 1e-12,
+            "the sine of a half turn is written out",
+        )
+        assert_true(
+            fabs(cosine.unsafe_offset(0)[]) < 1e-12,
+            "and the cosine of the same angle is written out",
+        )
+
+
 def main() raises:
+    test_the_sine_and_cosine_together()
     test_abs()
     test_sqrt_and_rounding()
     test_pow()

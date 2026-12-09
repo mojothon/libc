@@ -15,6 +15,11 @@ All notable changes to this project are documented here. The format follows
   the name with the XSI word, which returns a number rather than a
   pointer, so the asking is made only where the pointer is the answer.
 
+- **`libc.math` gains `sincos`.**
+  Write the sine and the cosine of an angle at one asking, through
+  the two pointers given. It is a GNU word, and Darwin's library
+  has no symbol behind it.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
