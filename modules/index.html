@@ -1201,6 +1201,11 @@ the bottom.</p>
 <td>2</td>
 </tr>
 <tr>
+<td><code>libc.fstab</code></td>
+<td><code>&lt;fstab.h&gt;</code> the file system table</td>
+<td>2</td>
+</tr>
+<tr>
 <td><code>libc.constant</code></td>
 <td>C type aliases and constants</td>
 <td>—</td>
@@ -1282,7 +1287,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1250 bindings are asked something, and the 3 that are not have a reason.
+<p>1252 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1611,6 +1616,11 @@ other platform's C library has no such call.</p>
   and what it means: the short name the headers spell, and the
   words a person reads. Both are GNU words, and a number that
   names no signal is answered with nothing.</p>
+</li>
+<li>
+<p><code>setfsent</code> and <code>endfsent</code> open and close the walk of the
+  machine's file system table, in <code>&lt;fstab.h&gt;</code>. The opening
+  answers 1 when the table was opened and 0 when it was not.</p>
 </li>
 <li>
 <p><code>strerror_l</code> says what an <code>errno</code> number means in the language
