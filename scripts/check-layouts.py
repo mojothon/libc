@@ -110,6 +110,7 @@ NOT_A_C_STRUCT = {
         "place is checked as EPOLL_DATA_AT"
     ),
     "DIR": "an opaque handle; C never says what is inside it",
+    "FTS": "an opaque handle; C never says what is inside it",
     "FILE": "an opaque handle; C never says what is inside it",
     "Locale": "this package's own handle, not a C struct",
     "CString": "this package's own handle, not a C struct",

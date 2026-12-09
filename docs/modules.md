@@ -39,7 +39,7 @@ the bottom.
 | `libc.locale` | `<locale.h>` | 23 |
 | `libc.sys.epoll` | `<sys/epoll.h>` | 9 |
 | `libc.search` | `<search.h>` | 21 |
-| `libc.dirent` | `<dirent.h>` | 33 |
+| `libc.dirent` | `<dirent.h>` | 36 |
 | `libc.sys.wait` | `<sys/wait.h>` | 25 |
 | `libc.inttypes` | `<inttypes.h>` | 7 |
 | `libc.sys.resource` | `<sys/resource.h>` | 17 |
@@ -173,7 +173,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1243 bindings are asked something, and the 3 that are not have a reason.
+1245 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -489,6 +489,10 @@ other platform's C library has no such call.
 - `psiginfo` writes what a signal *said* happened, under a line of the caller's
   own: not what the signal's number means, which `psignal` writes, but what the
   information the signal carried says.
+- `fts_open` and `fts_close` start a walk of a directory and end it.
+  The stream is opaque: the caller owns it, and says when the walk
+  is over.
+
 - `sincos` writes the sine and the cosine of an angle at one asking,
   through the two pointers given. It is a GNU word, and Darwin's
   library has no symbol behind it.

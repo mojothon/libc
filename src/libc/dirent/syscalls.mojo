@@ -46,6 +46,16 @@ comptime DIRENT_TYPE_OFFSET = 20 if CompilationTarget.is_macos() else 18
 comptime DIRENT_RECLEN_OFFSET = 16
 
 
+struct FTS(TrivialRegisterPassable):
+    """An opaque C `FTS`, the walk `fts_open` starts.
+
+    Empty on purpose: libc owns these and gives out a pointer to one,
+    and nothing here allocates an `FTS` or looks inside it.
+    """
+
+    pass
+
+
 struct DIR(TrivialRegisterPassable):
     """An opaque C `DIR`, the directory stream `opendir` hands back.
 
@@ -804,3 +814,62 @@ def getdirentries(
         c_ulong,
         c_ptr[c_long],
     ](fd, buf, nbytes, basep)
+
+
+def fts_open(
+    paths: c_ptr[c_ptr[UInt8]], options: Int32, compar: c_ptr[NoneType]
+) -> c_ptr[FTS]:
+    """Libc `fts_open` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/fts.3.html
+
+    Description:
+        Starts a walk of the files named in a null-ended list of paths.
+        The order in which they are visited, and whether links are
+        followed, are the caller's to choose in the options. Nothing
+        is read yet: the walk begins when the stream is asked.
+
+    Args:
+        paths: A null-ended list of path names.
+        options: The flags describing the walk.
+        compar: How to order the names within a directory, or nothing
+            to take the order the directory gives.
+
+    Returns:
+        A stream to ask for entries, or nothing when the walk cannot
+        be started.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/fts.3.html).
+        Fn signature: `FTS *fts_open(char *const *path_argv, int options,
+        int (*compar)(const FTSENT **, const FTSENT **))`.
+
+        The stream belongs to the caller, who must close it.
+    """
+    return external_call[
+        "fts_open", c_ptr[FTS], c_ptr[c_ptr[UInt8]], Int32, c_ptr[NoneType]
+    ](paths, options, compar)
+
+
+def fts_close(ftsp: c_ptr[FTS]) -> Int32:
+    """Libc `fts_close` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/fts.3.html
+
+    Description:
+        Ends a walk that was started with `fts_open` and gives back
+        what it held. No entry from that stream may be read after it.
+
+    Args:
+        ftsp: The stream to end.
+
+    Returns:
+        0 when the stream was closed, or -1 when it was not.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/fts.3.html).
+        Fn signature: `int fts_close(FTS *ftsp)`.
+    """
+    return external_call["fts_close", Int32, c_ptr[FTS]](ftsp)

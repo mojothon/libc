@@ -20,6 +20,10 @@ All notable changes to this project are documented here. The format follows
   the two pointers given. It is a GNU word, and Darwin's library
   has no symbol behind it.
 
+- **`libc.dirent` gains `fts_open` and `fts_close`.**
+  Start a walk of a directory and end it again. The stream is opaque:
+  the caller owns it and says when the walk is over.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

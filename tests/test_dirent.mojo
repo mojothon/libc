@@ -8,6 +8,8 @@ from libc.errno import EBADF, get_errno, set_errno
 from libc.fcntl import O_CREAT, O_RDONLY, O_TRUNC, O_WRONLY, O_RDWR, O_DIRECTORY
 from libc.dirent import (
     DT_DIR,
+    fts_close,
+    fts_open,
     getdirentries,
     getdents64,
     ftw64,
@@ -735,7 +737,24 @@ def test_the_reading_done_at_a_number() raises:
         dot.unsafe_free()
 
 
+def test_a_walk_opened_and_closed() raises:
+    """`fts_open` starts a walk and `fts_close` ends it.
+
+    A walk of a directory that is there is opened, and closed again
+    without asking for an entry: the stream belongs to the caller,
+    and closing an opened one is nothing done wrong.
+    """
+    var paths = unsafe_alloc[c_ptr[UInt8]](2)
+    paths.unsafe_offset(0)[] = string_to_char_ptr("/tmp")
+    paths.unsafe_offset(1)[] = null_ptr[UInt8]()
+    var stream = fts_open(paths, 0, null_ptr[NoneType]())
+    assert_true(not is_null(stream), "a walk of a directory is opened")
+    assert_equal(fts_close(stream), 0, "and the opened walk is closed")
+    paths.unsafe_free()
+
+
 def main() raises:
+    test_a_walk_opened_and_closed()
     test_opendir_readdir()
     test_dirfd()
     test_telldir_and_seekdir()
