@@ -1058,7 +1058,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.wchar</code></td>
 <td><code>&lt;wchar.h&gt;</code></td>
-<td>99</td>
+<td>100</td>
 </tr>
 <tr>
 <td><code>libc.wordexp</code></td>
@@ -1297,7 +1297,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1258 bindings are asked something, and the 3 that are not have a reason.
+<p>1259 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1635,10 +1635,15 @@ other platform's C library has no such call.</p>
   them back together. All three are GNU words behind the macros
   of <code>&lt;sys/sysmacros.h&gt;</code>, and Darwin's library has none of them.</p>
 </li>
-<li>
-<p><code>euidaccess</code> asks the same question as <code>access</code>, but against the
+<li><code>euidaccess</code> asks the same question as <code>access</code>, but against the
   effective user rather than the real one. Darwin has no such
-  symbol, so the asking is made only where the symbol is there.</p>
+  symbol, so the asking is made only where the symbol is there.</li>
+<li>
+<p><code>swprintf</code> writes wide text into a room the caller owns, said the
+  way <code>snprintf</code> says narrow text. It is a variadic call, and Mojo
+  cannot pass a variadic argument, so only the format is handed
+  over: a format with nothing to convert writes the text as it
+  stands, and anything with a <code>%</code> in it is not asked.</p>
 </li>
 <li>
 <p><code>gnu_get_libc_version</code> and <code>gnu_get_libc_release</code> say which
