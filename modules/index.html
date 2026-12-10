@@ -881,6 +881,11 @@ the bottom.</p>
 <td>26</td>
 </tr>
 <tr>
+<td><code>libc.argz</code></td>
+<td><code>&lt;argz.h&gt;</code> strings held in one room</td>
+<td>3</td>
+</tr>
+<tr>
 <td><code>libc.sys.sysinfo</code></td>
 <td><code>&lt;sys/sysinfo.h&gt;</code></td>
 <td>18</td>
@@ -1297,7 +1302,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1260 bindings are asked something, and the 3 that are not have a reason.
+<p>1263 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1560,6 +1565,8 @@ other platform's C library has no such call.</p>
   but against what the asking runs as.</li>
 <li><code>euidaccess</code> asks the same thing of the effective user, and Darwin has no
   such symbol: the asking is made only where the symbol is there.</li>
+<li><code>argz_create_sep</code>, <code>argz_count</code> and <code>argz_stringify</code> are GNU words of
+  <code>&lt;argz.h&gt;</code>, and Darwin's library has no symbols for them.</li>
 <li><code>explicit_bzero</code> is the word <code>bzero</code> says, said again where the saying will not
   be taken back: the room is said to nothing, and the saying stands even when
   nothing reads the room again.</li>
@@ -1638,6 +1645,10 @@ other platform's C library has no such call.</p>
 <li><code>euidaccess</code> asks the same question as <code>access</code>, but against the
   effective user rather than the real one. Darwin has no such
   symbol, so the asking is made only where the symbol is there.</li>
+<li><code>argz_create_sep</code>, <code>argz_count</code> and <code>argz_stringify</code> make a room
+  of strings laid end to end out of a string with a separator
+  in it, count what is in one, and put the separators back.
+  All three are GNU words, and Darwin's library has none.</li>
 <li><code>swprintf</code> writes wide text into a room the caller owns, said the
   way <code>snprintf</code> says narrow text. It is a variadic call, and Mojo
   cannot pass a variadic argument, so only the format is handed
@@ -1827,7 +1838,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 135 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 138 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
