@@ -82,6 +82,11 @@ All notable changes to this project are documented here. The format follows
   three are GNU words of `<argz.h>`; Darwin's library has no symbol
   for any of them.
 
+- **`libc.envz` adds `envz_entry` and `envz_get`.**
+  Find a name in a room of `NAME=value` strings, and the value
+  inside its entry. Both are GNU words of `<envz.h>`; Darwin's
+  library has no symbol for either.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
