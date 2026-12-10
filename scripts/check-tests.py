@@ -131,6 +131,8 @@ ASKED_ON_ONE_PLATFORM = {
     "argz_create_sep": "cutting a string into a room of strings is a GNU word of argz.h, and Darwin's library has no symbol for it",
     "argz_count": "counting the strings in an argz room is a GNU word of argz.h, and Darwin's library has no symbol for it",
     "argz_stringify": "putting separators back into an argz room is a GNU word of argz.h, and Darwin's library has no symbol for it",
+    "argz_create": "laying an array of strings into a room the library makes is a GNU word of argz.h, and Darwin's library has no symbol for it",
+    "argz_extract": "writing a pointer to each string in such a room back into an array is a GNU word of argz.h, and Darwin's library has no symbol for it",
     "envz_entry": "finding a name in a room of NAME=value strings is a GNU word of envz.h, and Darwin's library has no symbol for it",
     "envz_get": "reading the value of a name in such a room is a GNU word of envz.h, and Darwin's library has no symbol for it",
     "envz_add": "putting a name and its value into an environment room is a GNU word of envz.h, and Darwin's library has no symbol for it",

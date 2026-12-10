@@ -119,3 +119,87 @@ def argz_stringify(argz: c_ptr[c_char], argz_len: c_size_t, sep: c_int):
         ](argz, argz_len, sep)
     else:
         _ = null_ptr[c_char]()
+
+
+def argz_create(
+    argv: c_ptr[c_ptr[c_char]],
+    argz: c_ptr[c_ptr[c_char]],
+    argz_len: c_ptr[c_size_t],
+) -> c_int:
+    """GNU libc `argz_create` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/argz_create.3.html
+
+    Description:
+        Makes an argz out of an array of pointers to strings that
+        ends with a null pointer. The strings are laid end to end in
+        a room the library makes, and the room and its length are
+        handed back through `argz` and `argz_len`.
+
+    Args:
+        argv: The array of pointers to strings, ended by a null
+            pointer.
+        argz: Where the room is written.
+        argz_len: Where the length of the room is written.
+
+    Returns:
+        0 when the room was made, or the number of the failure.
+
+    Notes:
+        The room belongs to the caller from then on and is given
+        back with `free`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with a failure and nothing is
+        written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "argz_create",
+            c_int,
+            c_ptr[c_ptr[c_char]],
+            c_ptr[c_ptr[c_char]],
+            c_ptr[c_size_t],
+        ](argv, argz, argz_len)
+    else:
+        return c_int(12)
+
+
+def argz_extract(
+    argz: c_ptr[c_char], argz_len: c_size_t, argv: c_ptr[c_ptr[c_char]]
+):
+    """GNU libc `argz_extract` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/argz_extract.3.html
+
+    Description:
+        Writes a pointer to each string in an argz into an array the
+        caller owns, and ends the array with a null pointer. The room
+        itself is not changed.
+
+    Args:
+        argz: The room of strings.
+        argz_len: The length of the room.
+        argv: The array the pointers are written into, which has to
+            have room for one more pointer than there are strings.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/argz_extract.3.html).
+        Fn signature: `void argz_extract(const char *argz, size_t
+        len, char **argv)`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking writes nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        external_call[
+            "argz_extract",
+            NoneType,
+            c_ptr[c_char],
+            c_size_t,
+            c_ptr[c_ptr[c_char]],
+        ](argz, argz_len, argv)
+    else:
+        _ = null_ptr[c_char]()

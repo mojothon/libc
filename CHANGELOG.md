@@ -93,6 +93,12 @@ All notable changes to this project are documented here. The format follows
   again. Both are GNU words of `<envz.h>`; Darwin's library has
   no symbol for either.
 
+- **`libc.argz` adds `argz_create` and `argz_extract`.**
+  Lay an array of strings end to end in a room the library
+  makes, and write a pointer to each one back into an array
+  the caller owns. Both are GNU words of `<argz.h>`; Darwin's
+  library has no symbol for either.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
