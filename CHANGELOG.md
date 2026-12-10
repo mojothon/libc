@@ -70,6 +70,12 @@ All notable changes to this project are documented here. The format follows
   format is handed over; a format with nothing to convert writes
   the text as it stands.
 
+- **`libc.stdio` gains `asprintf`.**
+  Write text into a room the library makes and hand that room
+  back through a pointer to a pointer. The call is variadic, so
+  only the format is handed over; the caller gives the room
+  back with `free`.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

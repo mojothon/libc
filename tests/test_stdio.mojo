@@ -30,6 +30,7 @@ from libc.file import (
 )
 from libc.stdio import (
     BUFSIZ,
+    asprintf,
     IOFBF,
     clearerr_unlocked,
     ctermid,
@@ -776,7 +777,30 @@ def test_getchar_reads_what_stdin_is_made_of() raises:
         status.unsafe_free()
 
 
+def test_text_written_into_a_room_the_library_makes() raises:
+    """`asprintf` writes text into a room the library makes and
+    hands that room back through a pointer to a pointer. The
+    count is how many characters were written, and the room
+    belongs to the caller, who gives it back with `free`.
+    """
+    var room = unsafe_alloc[c_ptr[c_char]](1)
+    room.unsafe_offset(0)[] = null_ptr[c_char]()
+    assert_equal(
+        asprintf(room, string_to_char_ptr("hello")),
+        5,
+        "the count is how many characters were written",
+    )
+    assert_equal(
+        char_ptr_to_string(room.unsafe_offset(0)[]),
+        "hello",
+        "and the room the library made holds the text",
+    )
+    _ = free(room.unsafe_offset(0)[])
+    room.unsafe_free()
+
+
 def main() raises:
+    test_text_written_into_a_room_the_library_makes()
     test_tmpfile_roundtrip()
     test_rename_and_remove()
     test_popen()

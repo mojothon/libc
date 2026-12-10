@@ -1115,3 +1115,38 @@ def renameat2(
         c_ptr[c_char],
         UInt32,
     ](olddirfd, oldpath, newdirfd, newpath, flags)
+
+
+def asprintf(ret: c_ptr[c_ptr[c_char]], format: c_ptr[c_char]) -> c_int:
+    """Libc GNU `asprintf` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/asprintf.3.html
+
+    Description:
+        Writes text into a room the library makes for the asking,
+        and hands the room back through `ret`. The room belongs to
+        the caller from then on.
+
+    Args:
+        ret: Where the pointer to the new room is written.
+        format: What to write, which goes to `asprintf` exactly as it
+            stands.
+
+    Returns:
+        How many characters were written without the null that ends
+        them, or a negative number on failure.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/asprintf.3.html).
+        Fn signature: `int asprintf(char **ret, const char *format, ...)`.
+
+        C's is a variadic call, and Mojo cannot pass a variadic
+        argument, so only what is listed here is handed over. A format
+        asking for more -- anything with a `%` in it -- is answered by
+        libc reading whatever sits next to the arguments, which is not
+        a value anybody put there.
+    """
+    return external_call[
+        "asprintf", c_int, c_ptr[c_ptr[c_char]], c_ptr[c_char]
+    ](ret, format)

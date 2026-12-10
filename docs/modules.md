@@ -32,7 +32,7 @@ the bottom.
 | `libc.pthread` | `<pthread.h>` | 123 |
 | `libc.threads` | `<threads.h>` Linux only, the C11 threads | 40 |
 | `libc.string` | `<string.h>` | 61 |
-| `libc.stdio` | `<stdio.h>` output, buffering, pipes | 47 |
+| `libc.stdio` | `<stdio.h>` output, buffering, pipes | 48 |
 | `libc.complex` | `<complex.h>` | 46 |
 | `libc.sched` | `<sched.h>` | 21 |
 | `libc.signal` | `<signal.h>` an action, and a handler as its number | 74 |
@@ -177,7 +177,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1259 bindings are asked something, and the 3 that are not have a reason.
+1260 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -523,6 +523,10 @@ other platform's C library has no such call.
   cannot pass a variadic argument, so only the format is handed
   over: a format with nothing to convert writes the text as it
   stands, and anything with a `%` in it is not asked.
+- `asprintf` writes text into a room the library makes and hands
+  that room back through a pointer to a pointer. It is a GNU
+  variadic call, and only the format is handed over; the caller
+  gives the room back with `free`.
 
 - `gnu_get_libc_version` and `gnu_get_libc_release` say which
   version of the GNU C library the program is linked against,
