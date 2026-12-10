@@ -203,3 +203,134 @@ def argz_extract(
         ](argz, argz_len, argv)
     else:
         _ = null_ptr[c_char]()
+
+
+def argz_add(
+    argz: c_ptr[c_ptr[c_char]], argz_len: c_ptr[c_size_t], string: c_ptr[c_char]
+) -> c_int:
+    """GNU libc `argz_add` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/argz_add.3.html
+
+    Description:
+        Puts one string at the end of an argz room, growing the room
+        where it stands. The room and its length are handed back
+        through `argz` and `argz_len`.
+
+    Args:
+        argz: Where the room is, and where a grown room is written.
+        argz_len: Where the length of the room is written.
+        string: The string to put at the end, ended by a null.
+
+    Returns:
+        0 when the string was put in, or the number of the failure.
+
+    Notes:
+        The room belongs to the caller from then on and is given
+        back with `free`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with a failure and nothing is
+        written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "argz_add",
+            c_int,
+            c_ptr[c_ptr[c_char]],
+            c_ptr[c_size_t],
+            c_ptr[c_char],
+        ](argz, argz_len, string)
+    else:
+        return c_int(12)
+
+
+def argz_append(
+    argz: c_ptr[c_ptr[c_char]],
+    argz_len: c_ptr[c_size_t],
+    buf: c_ptr[c_char],
+    buf_len: c_size_t,
+) -> c_int:
+    """GNU libc `argz_append` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/argz_append.3.html
+
+    Description:
+        Puts a whole argz room at the end of another, growing the
+        room where it stands. The strings in the room handed over
+        keep their order.
+
+    Args:
+        argz: Where the room is, and where a grown room is written.
+        argz_len: Where the length of the room is written.
+        buf: The room whose strings are put at the end.
+        buf_len: The length of that room.
+
+    Returns:
+        0 when the strings were put in, or the number of the
+        failure.
+
+    Notes:
+        The room belongs to the caller from then on and is given
+        back with `free`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with a failure and nothing is
+        written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "argz_append",
+            c_int,
+            c_ptr[c_ptr[c_char]],
+            c_ptr[c_size_t],
+            c_ptr[c_char],
+            c_size_t,
+        ](argz, argz_len, buf, buf_len)
+    else:
+        return c_int(12)
+
+
+def argz_next(
+    argz: c_ptr[c_char], argz_len: c_size_t, entry: c_ptr[c_char]
+) -> c_ptr[c_char]:
+    """GNU libc `argz_next` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/argz_next.3.html
+
+    Description:
+        The string in an argz room after the one given, or the first
+        string when the one given is nothing. When the one given is
+        the last, the asking is answered with nothing.
+
+    Args:
+        argz: The room of strings.
+        argz_len: The length of the room.
+        entry: The string to start after, or nothing to start at the
+            first one.
+
+    Returns:
+        A pointer into the room at the next string, or nothing when
+        there is none.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/argz_next.3.html).
+        Fn signature: `char *argz_next(const char *argz, size_t
+        argz_len, const char *entry)`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "argz_next",
+            c_ptr[c_char],
+            c_ptr[c_char],
+            c_size_t,
+            c_ptr[c_char],
+        ](argz, argz_len, entry)
+    else:
+        return null_ptr[c_char]()

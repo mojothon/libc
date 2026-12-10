@@ -14,10 +14,13 @@ from libc.utils import (
 )
 
 from libc.argz import (
+    argz_add,
+    argz_append,
     argz_count,
     argz_create,
     argz_create_sep,
     argz_extract,
+    argz_next,
     argz_stringify,
 )
 
@@ -119,7 +122,102 @@ def test_an_array_of_strings_round_trips() raises:
         back.unsafe_free()
 
 
+def test_strings_put_at_the_end_and_walked() raises:
+    """`argz_add` puts strings at the end of a room, `argz_append`
+    puts a whole room there, and `argz_next` walks what is in
+    one. What was put in comes back in the order it went in.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var room = unsafe_alloc[c_ptr[c_char]](1)
+        var length = unsafe_alloc[c_size_t](1)
+        room.unsafe_offset(0)[] = null_ptr[c_char]()
+        length.unsafe_offset(0)[] = 0
+        assert_equal(
+            argz_add(room, length, string_to_char_ptr("a")),
+            0,
+            "the first string is put in",
+        )
+        assert_equal(
+            argz_add(room, length, string_to_char_ptr("b")),
+            0,
+            "and the second string after it",
+        )
+        assert_equal(
+            Int(length.unsafe_offset(0)[]),
+            4,
+            "the room grew by the two strings",
+        )
+        var first = argz_next(
+            room.unsafe_offset(0)[],
+            length.unsafe_offset(0)[],
+            null_ptr[c_char](),
+        )
+        assert_equal(
+            char_ptr_to_string(first),
+            "a",
+            "and the walk starts at the first one",
+        )
+        var second = argz_next(
+            room.unsafe_offset(0)[], length.unsafe_offset(0)[], first
+        )
+        assert_equal(
+            char_ptr_to_string(second),
+            "b",
+            "then goes to the second one",
+        )
+        assert_true(
+            is_null(
+                argz_next(
+                    room.unsafe_offset(0)[], length.unsafe_offset(0)[], second
+                )
+            ),
+            "and answers with nothing after the last one",
+        )
+        var more = unsafe_alloc[c_ptr[c_char]](1)
+        var more_len = unsafe_alloc[c_size_t](1)
+        more.unsafe_offset(0)[] = null_ptr[c_char]()
+        more_len.unsafe_offset(0)[] = 0
+        assert_equal(
+            argz_create_sep(string_to_char_ptr("c:d"), 58, more, more_len),
+            0,
+            "a second room is made from a string with a separator",
+        )
+        assert_equal(
+            argz_append(
+                room,
+                length,
+                more.unsafe_offset(0)[],
+                more_len.unsafe_offset(0)[],
+            ),
+            0,
+            "and the second room is put at the end",
+        )
+        assert_equal(
+            Int(length.unsafe_offset(0)[]),
+            8,
+            "the room grew by the two strings again",
+        )
+        assert_equal(
+            Int(argz_count(room.unsafe_offset(0)[], length.unsafe_offset(0)[])),
+            4,
+            "and now holds four strings",
+        )
+        argz_stringify(room.unsafe_offset(0)[], length.unsafe_offset(0)[], 58)
+        assert_equal(
+            char_ptr_to_string(room.unsafe_offset(0)[]),
+            "a:b:c:d",
+            "in the order they were put in",
+        )
+        _ = free(room.unsafe_offset(0)[])
+        _ = free(more.unsafe_offset(0)[])
+        room.unsafe_free()
+        length.unsafe_free()
+        more.unsafe_free()
+        more_len.unsafe_free()
+
+
 def main() raises:
+    test_strings_put_at_the_end_and_walked()
     test_an_array_of_strings_round_trips()
     test_strings_held_in_one_room()
     print("test_argz: ok")

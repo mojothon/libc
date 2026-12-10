@@ -99,6 +99,11 @@ All notable changes to this project are documented here. The format follows
   the caller owns. Both are GNU words of `<argz.h>`; Darwin's
   library has no symbol for either.
 
+- **`libc.argz` adds `argz_add`, `argz_append` and `argz_next`.**
+  Put a string or a whole room at the end of a room, and walk
+  from one string in it to the next. All three are GNU words of
+  `<argz.h>`; Darwin's library has no symbol for any of them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
