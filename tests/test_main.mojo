@@ -7,6 +7,7 @@ Run every suite with:
 or simply `pixi run test`.
 """
 from test_aio import main as run_aio
+from test_argz import main as run_argz
 from test_complex import main as run_complex
 from test_inotify import main as run_inotify
 from test_import_all import main as run_import_all
@@ -131,6 +132,7 @@ from test_version import main as run_version
 
 def main() raises:
     run_aio()
+    run_argz()
     run_complex()
     run_inotify()
     run_import_all()

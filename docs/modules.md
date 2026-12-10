@@ -26,6 +26,7 @@ the bottom.
 | `libc.sys.eventfd` | `<sys/eventfd.h>` a counter behind a descriptor | 6 |
 | `libc.sys.timerfd` | `<sys/timerfd.h>` a timer behind a descriptor | 6 |
 | `libc.aio` | `<aio.h>` I/O handed over rather than waited for | 26 |
+| `libc.argz` | `<argz.h>` strings held in one room | 3 |
 | `libc.sys.sysinfo` | `<sys/sysinfo.h>` | 18 |
 | `libc.sys.sysmacros` | `<sys/sysmacros.h>` the two numbers inside a device number | 3 |
 | `libc.sys.timer` | `<time.h>` the timers Darwin does not have | 12 |
@@ -177,7 +178,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1260 bindings are asked something, and the 3 that are not have a reason.
+1263 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -444,6 +445,8 @@ other platform's C library has no such call.
   but against what the asking runs as.
 - `euidaccess` asks the same thing of the effective user, and Darwin has no
   such symbol: the asking is made only where the symbol is there.
+- `argz_create_sep`, `argz_count` and `argz_stringify` are GNU words of
+  `<argz.h>`, and Darwin's library has no symbols for them.
 - `explicit_bzero` is the word `bzero` says, said again where the saying will not
   be taken back: the room is said to nothing, and the saying stands even when
   nothing reads the room again.
@@ -518,6 +521,10 @@ other platform's C library has no such call.
 - `euidaccess` asks the same question as `access`, but against the
   effective user rather than the real one. Darwin has no such
   symbol, so the asking is made only where the symbol is there.
+- `argz_create_sep`, `argz_count` and `argz_stringify` make a room
+  of strings laid end to end out of a string with a separator
+  in it, count what is in one, and put the separators back.
+  All three are GNU words, and Darwin's library has none.
 - `swprintf` writes wide text into a room the caller owns, said the
   way `snprintf` says narrow text. It is a variadic call, and Mojo
   cannot pass a variadic argument, so only the format is handed
@@ -676,7 +683,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 135 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 138 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

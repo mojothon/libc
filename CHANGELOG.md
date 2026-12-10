@@ -76,6 +76,12 @@ All notable changes to this project are documented here. The format follows
   only the format is handed over; the caller gives the room
   back with `free`.
 
+- **`libc.argz` adds `argz_create_sep`, `argz_count` and
+  `argz_stringify`.** Cut a string into a room of strings laid end
+  to end, count what is in one, and put the separators back. All
+  three are GNU words of `<argz.h>`; Darwin's library has no symbol
+  for any of them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

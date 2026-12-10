@@ -1,0 +1,121 @@
+# -----------------------------------
+# author: llango
+# email: rontomai@gmail.com
+# github: github.com/llango
+# ----------------------------------
+# GNU libc <argz.h>, the strings held in one room.
+#
+# An argz is a room of strings laid end to end, each ending where the
+# next begins: what a list of words looks like when it is carried as
+# one buffer and a length. The words here make such a room out of a
+# string with a separator in it, count what is in one, and put the
+# separators back. Darwin's library has none of them.
+from std.ffi import external_call
+from std.sys import CompilationTarget
+
+from libc.constant import c_char, c_int, c_ptr, c_size_t
+from libc.utils import null_ptr
+
+
+def argz_create_sep(
+    string: c_ptr[c_char],
+    sep: c_int,
+    argz: c_ptr[c_ptr[c_char]],
+    argz_len: c_ptr[c_size_t],
+) -> c_int:
+    """GNU libc `argz_create_sep` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/argz_create_sep.3.html
+
+    Description:
+        Makes an argz out of a string by cutting it where the
+        separator stands: the pieces are laid end to end, each
+        ending where the next begins, and the whole room is handed
+        back through `argz` with its length through `argz_len`.
+
+    Args:
+        string: The string to cut, ended by a null.
+        sep: The byte that cuts it.
+        argz: Where the room is written, or where the room already
+            there is written when it grows.
+        argz_len: Where the length of the room is written.
+
+    Returns:
+        0 when the room was made, or the number of the failure.
+
+    Notes:
+        The room belongs to the caller from then on and is given
+        back with `free`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with a failure and nothing is
+        written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "argz_create_sep",
+            c_int,
+            c_ptr[c_char],
+            c_int,
+            c_ptr[c_ptr[c_char]],
+            c_ptr[c_size_t],
+        ](string, sep, argz, argz_len)
+    else:
+        return c_int(12)
+
+
+def argz_count(argz: c_ptr[c_char], argz_len: c_size_t) -> c_size_t:
+    """GNU libc `argz_count` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/argz_count.3.html
+
+    Description:
+        How many strings an argz holds, which is how many ends of a
+        string are in it.
+
+    Args:
+        argz: The room of strings.
+        argz_len: The length of the room.
+
+    Returns:
+        The number of strings in it.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["argz_count", c_size_t, c_ptr[c_char], c_size_t](
+            argz, argz_len
+        )
+    else:
+        return c_size_t(0)
+
+
+def argz_stringify(argz: c_ptr[c_char], argz_len: c_size_t, sep: c_int):
+    """GNU libc `argz_stringify` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/argz_stringify.3.html
+
+    Description:
+        Puts a separator where each string in an argz ends, so that
+        the room reads as one string again.
+
+    Args:
+        argz: The room of strings, changed in place.
+        argz_len: The length of the room.
+        sep: The byte put where each string ended.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking does nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        external_call[
+            "argz_stringify", NoneType, c_ptr[c_char], c_size_t, c_int
+        ](argz, argz_len, sep)
+    else:
+        _ = null_ptr[c_char]()
