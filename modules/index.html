@@ -886,6 +886,11 @@ the bottom.</p>
 <td>18</td>
 </tr>
 <tr>
+<td><code>libc.sys.sysmacros</code></td>
+<td><code>&lt;sys/sysmacros.h&gt;</code> the two numbers inside a device number</td>
+<td>3</td>
+</tr>
+<tr>
 <td><code>libc.sys.timer</code></td>
 <td><code>&lt;time.h&gt;</code> the timers Darwin does not have</td>
 <td>12</td>
@@ -1292,7 +1297,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1254 bindings are asked something, and the 3 that are not have a reason.
+<p>1257 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1623,6 +1628,12 @@ other platform's C library has no such call.</p>
   names no signal is answered with nothing.</p>
 </li>
 <li>
+<p><code>gnu_dev_major</code>, <code>gnu_dev_minor</code> and <code>gnu_dev_makedev</code> take a
+  device number apart into the two numbers inside it and pack
+  them back together. All three are GNU words behind the macros
+  of <code>&lt;sys/sysmacros.h&gt;</code>, and Darwin's library has none of them.</p>
+</li>
+<li>
 <p><code>gnu_get_libc_version</code> and <code>gnu_get_libc_release</code> say which
   version of the GNU C library the program is linked against,
   and whether that version is a released one. Both are GNU
@@ -1800,7 +1811,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 131 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 134 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
