@@ -87,6 +87,12 @@ All notable changes to this project are documented here. The format follows
   inside its entry. Both are GNU words of `<envz.h>`; Darwin's
   library has no symbol for either.
 
+- **`libc.envz` adds `envz_add` and `envz_remove`.**
+  Put a name and its value into a room of name=value strings,
+  taking out an entry of the same name first, and take one out
+  again. Both are GNU words of `<envz.h>`; Darwin's library has
+  no symbol for either.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

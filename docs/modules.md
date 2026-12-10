@@ -27,7 +27,7 @@ the bottom.
 | `libc.sys.timerfd` | `<sys/timerfd.h>` a timer behind a descriptor | 6 |
 | `libc.aio` | `<aio.h>` I/O handed over rather than waited for | 26 |
 | `libc.argz` | `<argz.h>` strings held in one room | 3 |
-| `libc.envz` | `<envz.h>` names and values held in a room | 2 |
+| `libc.envz` | `<envz.h>` names and values held in a room | 4 |
 | `libc.sys.sysinfo` | `<sys/sysinfo.h>` | 18 |
 | `libc.sys.sysmacros` | `<sys/sysmacros.h>` the two numbers inside a device number | 3 |
 | `libc.sys.timer` | `<time.h>` the timers Darwin does not have | 12 |
@@ -179,7 +179,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1265 bindings are asked something, and the 3 that are not have a reason.
+1267 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -450,6 +450,8 @@ other platform's C library has no such call.
   `<argz.h>`, and Darwin's library has no symbols for them.
 - `envz_entry` and `envz_get` are GNU words of `<envz.h>`,
   and Darwin's library has no symbols for either.
+- `envz_add` and `envz_remove` are GNU words of `<envz.h>`,
+  and Darwin's library has no symbols for either.
 - `explicit_bzero` is the word `bzero` says, said again where the saying will not
   be taken back: the room is said to nothing, and the saying stands even when
   nothing reads the room again.
@@ -531,6 +533,9 @@ other platform's C library has no such call.
 - `envz_entry` and `envz_get` find a name in a room of
   `NAME=value` strings, and the value inside its entry.
   Both are GNU words; Darwin's library has neither.
+- `envz_add` puts a name and its value into such a room, taking
+  out an entry of the same name first; `envz_remove` takes one
+  out. Both are GNU words, and Darwin's library has neither.
 - `swprintf` writes wide text into a room the caller owns, said the
   way `snprintf` says narrow text. It is a variadic call, and Mojo
   cannot pass a variadic argument, so only the format is handed
@@ -689,7 +694,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 140 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 142 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
