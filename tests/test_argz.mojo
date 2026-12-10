@@ -19,8 +19,11 @@ from libc.argz import (
     argz_count,
     argz_create,
     argz_create_sep,
+    argz_delete,
     argz_extract,
+    argz_insert,
     argz_next,
+    argz_replace,
     argz_stringify,
 )
 
@@ -216,7 +219,99 @@ def test_strings_put_at_the_end_and_walked() raises:
         more_len.unsafe_free()
 
 
+def test_strings_taken_out_put_in_and_changed() raises:
+    """`argz_delete` takes a string out of a room, `argz_insert`
+    puts one in at a chosen place, and `argz_replace` puts one
+    string in the place of another everywhere it stands. The
+    room stays a room of strings through all three.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var room = unsafe_alloc[c_ptr[c_char]](1)
+        var length = unsafe_alloc[c_size_t](1)
+        room.unsafe_offset(0)[] = null_ptr[c_char]()
+        length.unsafe_offset(0)[] = 0
+        assert_equal(
+            argz_create_sep(string_to_char_ptr("a:b:c"), 58, room, length),
+            0,
+            "the room starts with three strings",
+        )
+        var second = argz_next(
+            room.unsafe_offset(0)[],
+            length.unsafe_offset(0)[],
+            argz_next(
+                room.unsafe_offset(0)[],
+                length.unsafe_offset(0)[],
+                null_ptr[c_char](),
+            ),
+        )
+        assert_equal(
+            char_ptr_to_string(second),
+            "b",
+            "and the pointer found is the second string",
+        )
+        assert_equal(
+            argz_insert(room, length, second, string_to_char_ptr("X")),
+            0,
+            "a string is put in before it",
+        )
+        assert_equal(
+            Int(length.unsafe_offset(0)[]),
+            8,
+            "and the room grew by that string",
+        )
+        assert_equal(
+            Int(argz_count(room.unsafe_offset(0)[], length.unsafe_offset(0)[])),
+            4,
+            "which is now four strings",
+        )
+        var first = argz_next(
+            room.unsafe_offset(0)[],
+            length.unsafe_offset(0)[],
+            null_ptr[c_char](),
+        )
+        argz_delete(room, length, first)
+        assert_equal(
+            Int(length.unsafe_offset(0)[]),
+            6,
+            "and taking the first out shrinks the room again",
+        )
+        assert_equal(
+            Int(argz_count(room.unsafe_offset(0)[], length.unsafe_offset(0)[])),
+            3,
+            "back to three strings",
+        )
+        var changed = unsafe_alloc[UInt32](1)
+        changed.unsafe_offset(0)[] = 0
+        assert_equal(
+            argz_replace(
+                room,
+                length,
+                string_to_char_ptr("X"),
+                string_to_char_ptr("Y"),
+                changed,
+            ),
+            0,
+            "and the string put in is changed for another",
+        )
+        assert_equal(
+            Int(changed.unsafe_offset(0)[]),
+            1,
+            "one string was changed",
+        )
+        argz_stringify(room.unsafe_offset(0)[], length.unsafe_offset(0)[], 58)
+        assert_equal(
+            char_ptr_to_string(room.unsafe_offset(0)[]),
+            "Y:b:c",
+            "and the room reads as the strings now in it",
+        )
+        _ = free(room.unsafe_offset(0)[])
+        room.unsafe_free()
+        length.unsafe_free()
+        changed.unsafe_free()
+
+
 def main() raises:
+    test_strings_taken_out_put_in_and_changed()
     test_strings_put_at_the_end_and_walked()
     test_an_array_of_strings_round_trips()
     test_strings_held_in_one_room()

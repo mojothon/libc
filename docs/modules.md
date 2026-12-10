@@ -26,7 +26,7 @@ the bottom.
 | `libc.sys.eventfd` | `<sys/eventfd.h>` a counter behind a descriptor | 6 |
 | `libc.sys.timerfd` | `<sys/timerfd.h>` a timer behind a descriptor | 6 |
 | `libc.aio` | `<aio.h>` I/O handed over rather than waited for | 26 |
-| `libc.argz` | `<argz.h>` strings held in one room | 8 |
+| `libc.argz` | `<argz.h>` strings held in one room | 11 |
 | `libc.envz` | `<envz.h>` names and values held in a room | 4 |
 | `libc.sys.sysinfo` | `<sys/sysinfo.h>` | 18 |
 | `libc.sys.sysmacros` | `<sys/sysmacros.h>` the two numbers inside a device number | 3 |
@@ -179,7 +179,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1272 bindings are asked something, and the 3 that are not have a reason.
+1275 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -452,6 +452,8 @@ other platform's C library has no such call.
   and Darwin's library has no symbols for either.
 - `argz_add`, `argz_append` and `argz_next` are GNU words of
   `<argz.h>`, and Darwin's library has no symbols for them.
+- `argz_delete`, `argz_insert` and `argz_replace` are GNU words
+  of `<argz.h>`, and Darwin's library has no symbols for them.
 - `envz_entry` and `envz_get` are GNU words of `<envz.h>`,
   and Darwin's library has no symbols for either.
 - `envz_add` and `envz_remove` are GNU words of `<envz.h>`,
@@ -541,6 +543,10 @@ other platform's C library has no such call.
 - `argz_add` puts a string at the end of a room, `argz_append`
   puts a whole room there, and `argz_next` walks what is in one.
   All three are GNU words, and Darwin's library has none.
+- `argz_delete` takes a string out of a room, `argz_insert`
+  puts one in at a chosen place, and `argz_replace` puts one
+  string in the place of another. All three are GNU words, and
+  Darwin's library has none.
 - `envz_entry` and `envz_get` find a name in a room of
   `NAME=value` strings, and the value inside its entry.
   Both are GNU words; Darwin's library has neither.
@@ -705,7 +711,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 147 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 150 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

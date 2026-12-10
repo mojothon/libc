@@ -104,6 +104,12 @@ All notable changes to this project are documented here. The format follows
   from one string in it to the next. All three are GNU words of
   `<argz.h>`; Darwin's library has no symbol for any of them.
 
+- **`libc.argz` adds `argz_delete`, `argz_insert` and
+  `argz_replace`.** Take a string out of a room, put one in at
+  a chosen place, and put one string in the place of another.
+  All three are GNU words of `<argz.h>`; Darwin's library has
+  no symbol for any of them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

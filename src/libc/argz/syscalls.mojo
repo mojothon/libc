@@ -334,3 +334,136 @@ def argz_next(
         ](argz, argz_len, entry)
     else:
         return null_ptr[c_char]()
+
+
+def argz_delete(
+    argz: c_ptr[c_ptr[c_char]], argz_len: c_ptr[c_size_t], entry: c_ptr[c_char]
+):
+    """GNU libc `argz_delete` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/argz_delete.3.html
+
+    Description:
+        Takes one string out of an argz room, the one the pointer
+        given stands at. The room is shrunk where it stands.
+
+    Args:
+        argz: Where the room is, and where a shrunk room is written.
+        argz_len: Where the length of the room is written.
+        entry: A pointer into the room at the string to take out.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/argz_delete.3.html).
+        Fn signature: `void argz_delete(char **argz, size_t
+        *argz_len, char *entry)`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking does nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        external_call[
+            "argz_delete",
+            NoneType,
+            c_ptr[c_ptr[c_char]],
+            c_ptr[c_size_t],
+            c_ptr[c_char],
+        ](argz, argz_len, entry)
+    else:
+        _ = null_ptr[c_char]()
+
+
+def argz_insert(
+    argz: c_ptr[c_ptr[c_char]],
+    argz_len: c_ptr[c_size_t],
+    before: c_ptr[c_char],
+    entry: c_ptr[c_char],
+) -> c_int:
+    """GNU libc `argz_insert` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/argz_insert.3.html
+
+    Description:
+        Puts one string into an argz room just before the string the
+        pointer given stands at, growing the room where it stands.
+        When that pointer is nothing, the string goes at the end.
+
+    Args:
+        argz: Where the room is, and where a grown room is written.
+        argz_len: Where the length of the room is written.
+        before: A pointer into the room at the string to go before,
+            or nothing to go at the end.
+        entry: The string to put in, ended by a null.
+
+    Returns:
+        0 when the string was put in, or the number of the failure.
+
+    Notes:
+        The room belongs to the caller from then on and is given
+        back with `free`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with a failure and nothing is
+        written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "argz_insert",
+            c_int,
+            c_ptr[c_ptr[c_char]],
+            c_ptr[c_size_t],
+            c_ptr[c_char],
+            c_ptr[c_char],
+        ](argz, argz_len, before, entry)
+    else:
+        return c_int(12)
+
+
+def argz_replace(
+    argz: c_ptr[c_ptr[c_char]],
+    argz_len: c_ptr[c_size_t],
+    string: c_ptr[c_char],
+    with_: c_ptr[c_char],
+    replace_count: c_ptr[UInt32],
+) -> c_int:
+    """GNU libc `argz_replace` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/argz_replace.3.html
+
+    Description:
+        Puts one string in the place of another everywhere in an
+        argz room, growing or shrinking the room where it stands,
+        and writes how many were put in.
+
+    Args:
+        argz: Where the room is, and where a changed room is written.
+        argz_len: Where the length of the room is written.
+        string: The string to be put out.
+        with_: The string to put in its place.
+        replace_count: Where the number of changes is written.
+
+    Returns:
+        0 when the changes were made, or the number of the failure.
+
+    Notes:
+        The room belongs to the caller from then on and is given
+        back with `free`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with a failure and nothing is
+        written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "argz_replace",
+            c_int,
+            c_ptr[c_ptr[c_char]],
+            c_ptr[c_size_t],
+            c_ptr[c_char],
+            c_ptr[c_char],
+            c_ptr[UInt32],
+        ](argz, argz_len, string, with_, replace_count)
+    else:
+        return c_int(12)
