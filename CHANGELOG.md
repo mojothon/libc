@@ -64,6 +64,12 @@ All notable changes to this project are documented here. The format follows
   rather than the real one. Darwin has no such symbol, so the
   asking is made only where the symbol is there.
 
+- **`libc.wchar` gains `swprintf`.**
+  Write wide text into a room the caller owns, said the way
+  `snprintf` says narrow text. The call is variadic, so only the
+  format is handed over; a format with nothing to convert writes
+  the text as it stands.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

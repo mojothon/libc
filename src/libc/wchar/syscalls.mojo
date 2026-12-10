@@ -2656,3 +2656,43 @@ def wcswidth(pwcs: c_ptr[c_wchar], n: c_size_t) -> c_int:
         -1 rather than a width.
     """
     return external_call["wcswidth", c_int, c_ptr[c_wchar], c_size_t](pwcs, n)
+
+
+def swprintf(
+    wcs: c_ptr[c_wchar], maxlen: c_size_t, format: c_ptr[c_wchar]
+) -> c_int:
+    """Libc POSIX `swprintf` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/swprintf.3.html
+
+    Description:
+        Writes wide text into a room the caller owns, said the way
+        `snprintf` says narrow text: no more than `maxlen` wide
+        characters, the last of them the null that ends it.
+
+    Args:
+        wcs: The room the text is written into.
+        maxlen: How many wide characters the room holds, the null that
+            ends the text among them.
+        format: What to write, which goes to `swprintf` exactly as it
+            stands.
+
+    Returns:
+        How many wide characters were written without the null, or a
+        negative number when the room was too small.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/swprintf.3.html).
+        Fn signature: `int swprintf(wchar_t *wcs, size_t maxlen,
+        const wchar_t *format, ...)`.
+
+        C's is a variadic call, and Mojo cannot pass a variadic
+        argument, so only what is listed here is handed over. A format
+        asking for more -- anything with a `%` in it -- is answered by
+        libc reading whatever sits next to the arguments, which is not
+        a value anybody put there.
+    """
+    return external_call[
+        "swprintf", c_int, c_ptr[c_wchar], c_size_t, c_ptr[c_wchar]
+    ](wcs, maxlen, format)

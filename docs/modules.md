@@ -61,7 +61,7 @@ the bottom.
 | `libc.fcntl` | `<fcntl.h>` | 73 |
 | `libc.getopt` | `<getopt.h>` taking a command line apart | 12 |
 | `libc.dlfcn` | `<dlfcn.h>` | 9 |
-| `libc.wchar` | `<wchar.h>` | 99 |
+| `libc.wchar` | `<wchar.h>` | 100 |
 | `libc.wordexp` | `<wordexp.h>` shell-style word splitting | 6 |
 | `libc.wctype` | `<wctype.h>` | 5 |
 | `libc.uchar` | `<uchar.h>` the UTF-16 and UTF-32 conversions | 4 |
@@ -177,7 +177,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1258 bindings are asked something, and the 3 that are not have a reason.
+1259 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -518,6 +518,11 @@ other platform's C library has no such call.
 - `euidaccess` asks the same question as `access`, but against the
   effective user rather than the real one. Darwin has no such
   symbol, so the asking is made only where the symbol is there.
+- `swprintf` writes wide text into a room the caller owns, said the
+  way `snprintf` says narrow text. It is a variadic call, and Mojo
+  cannot pass a variadic argument, so only the format is handed
+  over: a format with nothing to convert writes the text as it
+  stands, and anything with a `%` in it is not asked.
 
 - `gnu_get_libc_version` and `gnu_get_libc_release` say which
   version of the GNU C library the program is linked against,

@@ -66,6 +66,7 @@ from libc.wchar import (
     iswxdigit,
     iswxdigit_l,
     mbrlen,
+    swprintf,
     mbrtowc,
     mbsinit,
     putwchar,
@@ -1606,7 +1607,30 @@ def test_putwchar_writes_to_a_stdout_made_wide() raises:
     fds.unsafe_free()
 
 
+def test_wide_text_written_out() raises:
+    """`wprintf` and `swprintf` -- wide text written out, said the
+    way `printf` and `snprintf` say narrow text. A format with
+    nothing to convert writes the text as it stands: the room
+    holds it and the count is how many wide characters it is.
+    """
+    var room = unsafe_alloc[c_wchar](16)
+    assert_equal(
+        swprintf(room, 16, wide("hello")),
+        5,
+        "the count is how many wide characters were written",
+    )
+    assert_equal(wide_to_string(room), "hello", "and the room holds them")
+    assert_equal(
+        swprintf(room, 16, wide("")),
+        0,
+        "an empty format writes nothing and says nothing",
+    )
+    assert_equal(wide_to_string(room), "", "and leaves the room empty")
+    room.unsafe_free()
+
+
 def main() raises:
+    test_wide_text_written_out()
     test_length_and_compare()
     test_search()
     test_copy()
