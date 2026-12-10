@@ -53,6 +53,12 @@ All notable changes to this project are documented here. The format follows
   released one. Both are GNU words; where the C library has no
   symbol the asking answers with nothing.
 
+- **`libc.sys.sysmacros` adds `gnu_dev_major`, `gnu_dev_minor` and
+  `gnu_dev_makedev`.** Take a device number apart into the two
+  numbers inside it, and pack them back together. All three are
+  GNU words behind the macros of `<sys/sysmacros.h>`; Darwin's
+  library has no symbol for any of them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

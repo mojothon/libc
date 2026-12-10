@@ -65,7 +65,7 @@ HEADERS = [
     "locale.h", "math.h", "monetary.h", "mqueue.h", "netdb.h",
     "net/if.h", "netinet/ether.h", "netinet/in.h", "netinet/tcp.h", "nl_types.h", "poll.h",
     "pthread.h", "pwd.h",
-    "sys/personality.h", "pty.h",
+    "sys/personality.h", "sys/sysmacros.h", "pty.h",
     "re_comp.h", "regex.h", "sched.h", "search.h", "semaphore.h", "setjmp.h", "signal.h",
     "spawn.h", "stdarg.h", "stdbool.h", "stddef.h", "stdint.h", "stdio.h",
     "stdio_ext.h",

@@ -25,6 +25,7 @@ from test_eventfd import main as run_eventfd
 from test_epoll import main as run_epoll
 from test_limits import main as run_limits
 from test_sysinfo import main as run_sysinfo
+from test_sysmacros import main as run_sysmacros
 from test_uchar import main as run_uchar
 from test_socket import main as run_socket
 from test_sigqueue import main as run_sigqueue
@@ -147,6 +148,7 @@ def main() raises:
     run_eventfd()
     run_epoll()
     run_sysinfo()
+    run_sysmacros()
     run_socket()
     run_sigqueue()
     run_threads()
