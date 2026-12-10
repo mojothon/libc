@@ -10,7 +10,7 @@ the bottom.
 | `libc.stdlib` | `<stdlib.h>` | 104 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
-| `libc.unistd` | `<unistd.h>` | 241 |
+| `libc.unistd` | `<unistd.h>` | 242 |
 | `libc.file` | `<stdio.h>` file operations | 41 |
 | `libc.ctype` | `<ctype.h>` | 30 |
 | `libc.sys.socket` | `<sys/socket.h>` | 53 |
@@ -177,7 +177,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1257 bindings are asked something, and the 3 that are not have a reason.
+1258 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -442,6 +442,8 @@ other platform's C library has no such call.
 - `eaccess` is what the asking may do, asked again of what it may do rather
   than what the one behind it may: the permission bits are read the same way,
   but against what the asking runs as.
+- `euidaccess` asks the same thing of the effective user, and Darwin has no
+  such symbol: the asking is made only where the symbol is there.
 - `explicit_bzero` is the word `bzero` says, said again where the saying will not
   be taken back: the room is said to nothing, and the saying stands even when
   nothing reads the room again.
@@ -513,6 +515,9 @@ other platform's C library has no such call.
   device number apart into the two numbers inside it and pack
   them back together. All three are GNU words behind the macros
   of `<sys/sysmacros.h>`, and Darwin's library has none of them.
+- `euidaccess` asks the same question as `access`, but against the
+  effective user rather than the real one. Darwin has no such
+  symbol, so the asking is made only where the symbol is there.
 
 - `gnu_get_libc_version` and `gnu_get_libc_release` say which
   version of the GNU C library the program is linked against,
@@ -662,7 +667,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 134 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 135 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

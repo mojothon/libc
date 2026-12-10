@@ -1266,6 +1266,45 @@ def read(fd: Int32, buf: c_ptr[UInt8], count: UInt32) -> Int:
     )
 
 
+def euidaccess(path: c_ptr[UInt8], mode: Int32) -> Int32:
+    """Libc POSIX `euidaccess` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/euidaccess.3.html
+
+    Prototype:
+        int euidaccess(const char *path, int mode)
+
+    Description:
+        The asking `access` says, asked against the effective user
+        rather than the real one. The bits are read the same way;
+        what changes is whose leave is asked for. A name that is
+        not there answers -1 with `errno` saying why.
+
+    Args:
+        path: The path asked about.
+        mode: 4 to ask whether it may be read, 2 to ask whether it
+            may be written, 1 to ask whether it may be run, or the
+            ones among them the asking wants.
+
+    Returns:
+        0 when the effective user may, -1 when it may not.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/euidaccess.3.html).
+        Fn signature: `int euidaccess(const char *path, int mode)`.
+
+        Darwin has no such symbol; where it is the library the
+        asking is answered with -1 and is not made at all.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["euidaccess", Int32, c_ptr[UInt8], Int32](
+            path, mode
+        )
+    else:
+        return -1
+
+
 def eaccess(path: c_ptr[UInt8], mode: Int32) -> Int32:
     """Libc POSIX `eaccess` function.
 

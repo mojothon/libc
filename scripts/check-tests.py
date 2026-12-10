@@ -127,6 +127,7 @@ ASKED_ON_ONE_PLATFORM = {
     "clearenv": "the table the sayings read their names from, emptied of every name the asking inherited; the word the saying keeps, which Darwin's library has no call to say",
     "cuserid": "who is at the line, said the way the old sayings say it; the word the saying keeps, which Darwin's library has no call to say, and one the old sayings have laid down",
     "eaccess": "what the asking may do, asked again of what it may do rather than what the one behind it may; the word the saying keeps, which Darwin's library has no call to say",
+    "euidaccess": "the same asking of the effective user is a GNU word, and Darwin's library has no symbol for it",
     "explicit_bzero": "the word bzero says, said again where the saying will not be taken back; the word the saying keeps, which Darwin's library has no call to say",
     "posix_fallocate": "the room of a file kept; POSIX both say it, but the asking here asks it only where the guard says, since what the file's room reads as is the machine's own word",
     "fallocate": "the room of a file kept with a word of how, the word the kernel's own, which Darwin's library has no call to say",

@@ -171,6 +171,11 @@ SAME_ANSWER = {
         "permission bits read out the same by either saying -- and a name that "
         "says nothing answers nothing, and errno says why, by either"
     ),
+    "euidaccess->access": (
+        "the effective user is the real one on this machine, so the "
+        "permission bits read out the same by either saying -- and a name "
+        "that says nothing answers nothing, and errno says why, by either"
+    ),
     "access->eaccess": (
         "the same permission bits, read against what the asking runs as, which "
         "is what called for it here -- either saying answers what either says"

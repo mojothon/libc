@@ -77,6 +77,7 @@ from libc.unistd import (
     SC_PAGESIZE,
     SYS_getpid,
     access,
+    euidaccess,
     alarm,
     chdir,
     CLOSE_RANGE_CLOEXEC,
@@ -2518,7 +2519,27 @@ def test_the_page_brought_before_it_is_asked() raises:
         assert_equal(unlink(path), 0, "and its name is gone")
 
 
+def test_the_effective_user_may_ask() raises:
+    """`euidaccess` asks the same question as `access`, but against
+    the effective user: a path that is there may be read, and a
+    path that is not answers -1. Darwin has no such word, so the
+    asking is made only where the symbol is there.
+    """
+    comptime if not CompilationTarget.is_macos():
+        assert_equal(
+            euidaccess(string_to_char_ptr("/etc/passwd"), 4),
+            0,
+            "the effective user may read a file that is there",
+        )
+        assert_equal(
+            euidaccess(string_to_char_ptr("/no/such/libc/file/xyz"), 4),
+            -1,
+            "and a path that is not there is not read",
+        )
+
+
 def main() raises:
+    test_the_effective_user_may_ask()
     test_the_page_brought_before_it_is_asked()
     test_getcwd()
     test_descriptors_and_offsets()

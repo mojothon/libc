@@ -59,6 +59,11 @@ All notable changes to this project are documented here. The format follows
   GNU words behind the macros of `<sys/sysmacros.h>`; Darwin's
   library has no symbol for any of them.
 
+- **`libc.unistd` gains `euidaccess`.**
+  Ask the same question as `access` against the effective user
+  rather than the real one. Darwin has no such symbol, so the
+  asking is made only where the symbol is there.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
