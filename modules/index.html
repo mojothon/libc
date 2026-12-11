@@ -1063,7 +1063,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.dlfcn</code></td>
 <td><code>&lt;dlfcn.h&gt;</code></td>
-<td>9</td>
+<td>10</td>
 </tr>
 <tr>
 <td><code>libc.wchar</code></td>
@@ -1198,7 +1198,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1280 bindings are asked something, and the 3 that are not have a reason.
+<p>1281 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1479,6 +1479,8 @@ other platform's C library has no such call.</p>
   and Darwin's library has no symbols for either.</li>
 <li><code>ecvt_r</code> and <code>fcvt_r</code> are GNU words of <code>&lt;stdlib.h&gt;</code>, and Darwin's
   library has no symbols for either.</li>
+<li><code>dlmopen</code> is a GNU word of <code>&lt;dlfcn.h&gt;</code>, and Darwin's library
+  has no symbol for it.</li>
 <li><code>explicit_bzero</code> is the word <code>bzero</code> says, said again where the saying will not
   be taken back: the room is said to nothing, and the saying stands even when
   nothing reads the room again.</li>
@@ -1773,7 +1775,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 155 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 156 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
