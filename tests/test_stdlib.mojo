@@ -65,7 +65,9 @@ from libc.stdlib import (
     getenv,
     getloadavg,
     ecvt,
+    ecvt_r,
     fcvt,
+    fcvt_r,
     gcvt,
     getsubopt,
     grantpt,
@@ -1801,7 +1803,68 @@ def test_the_suffix_left_and_the_flags_said() raises:
         bad.unsafe_free()
 
 
+def test_numbers_written_into_a_room_the_caller_owns() raises:
+    """`ecvt_r` and `fcvt_r` write a number out as digits into a
+    room the caller owns, along with where the point stands and
+    whether the number was negative. No shared room is used, so
+    each asking can be read straight back.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var buf = unsafe_alloc[c_char](64)
+        var decpt = unsafe_alloc[Int32](1)
+        var sign = unsafe_alloc[Int32](1)
+        assert_equal(
+            ecvt_r(123.456, 6, decpt, sign, buf, 64),
+            0,
+            "the first number is written out",
+        )
+        assert_equal(
+            char_ptr_to_string(buf),
+            "123456",
+            "and only its digits stand in the room",
+        )
+        assert_equal(
+            Int(decpt.unsafe_offset(0)[]),
+            3,
+            "the decimal point stands after three digits",
+        )
+        assert_equal(
+            Int(sign.unsafe_offset(0)[]),
+            0,
+            "and the number is not negative",
+        )
+        assert_equal(
+            fcvt_r(123.456, 3, decpt, sign, buf, 64),
+            0,
+            "the second number is written out too",
+        )
+        assert_equal(
+            char_ptr_to_string(buf),
+            "123456",
+            "with digits counted from the point",
+        )
+        assert_equal(
+            Int(decpt.unsafe_offset(0)[]),
+            3,
+            "the point stands after three digits",
+        )
+        assert_equal(
+            fcvt_r(-0.125, 4, decpt, sign, buf, 64),
+            0,
+            "and a negative number is written out as well",
+        )
+        assert_equal(
+            Int(sign.unsafe_offset(0)[]),
+            1,
+            "and the sign says so",
+        )
+        buf.unsafe_free()
+        decpt.unsafe_free()
+        sign.unsafe_free()
+
+
 def main() raises:
+    test_numbers_written_into_a_room_the_caller_owns()
     test_malloc()
     test_the_untried_calls()
     test_calloc()

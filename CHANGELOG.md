@@ -120,6 +120,12 @@ All notable changes to this project are documented here. The format follows
   end of a room. It is a GNU word of `<argz.h>`; Darwin's
   library has no symbol for it.
 
+- **`libc.stdlib` adds `ecvt_r` and `fcvt_r`.**
+  Write a number out as digits into a room the caller owns,
+  alongside where the point stands and the sign. Both are
+  GNU words of `<stdlib.h>`; Darwin's library has no symbol
+  for either.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

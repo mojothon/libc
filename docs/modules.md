@@ -7,7 +7,7 @@ the bottom.
 | Module | C header | Symbols |
 | --- | --- | --- |
 | `libc.math` | `<math.h>` | 127 |
-| `libc.stdlib` | `<stdlib.h>` | 104 |
+| `libc.stdlib` | `<stdlib.h>` | 106 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
 | `libc.unistd` | `<unistd.h>` | 242 |
@@ -66,6 +66,10 @@ the bottom.
 | `libc.wchar` | `<wchar.h>` | 100 |
 | `libc.wordexp` | `<wordexp.h>` shell-style word splitting | 6 |
 | `libc.wctype` | `<wctype.h>` | 5 |
+- `ecvt_r` and `fcvt_r` write a number out as digits into a room
+  the caller owns, alongside where the point stands and the sign.
+  Both are GNU words, and Darwin's library has neither.
+
 | `libc.uchar` | `<uchar.h>` the UTF-16 and UTF-32 conversions | 4 |
 | `libc.sys.statfs` | `<sys/statfs.h>` the kernel's own account of a file system | 15 |
 | `libc.sys.mqueue` | `<mqueue.h>` | 11 |
@@ -179,7 +183,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1278 bindings are asked something, and the 3 that are not have a reason.
+1280 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -462,6 +466,8 @@ other platform's C library has no such call.
   and Darwin's library has no symbols for either.
 - `envz_merge` and `envz_strip` are GNU words of `<envz.h>`,
   and Darwin's library has no symbols for either.
+- `ecvt_r` and `fcvt_r` are GNU words of `<stdlib.h>`, and Darwin's
+  library has no symbols for either.
 - `explicit_bzero` is the word `bzero` says, said again where the saying will not
   be taken back: the room is said to nothing, and the saying stands even when
   nothing reads the room again.
@@ -721,7 +727,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 153 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 155 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

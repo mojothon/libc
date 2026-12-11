@@ -3124,3 +3124,113 @@ def ptsname_r(fildes: Int32, buffer: c_ptr[UInt8], length: c_size_t) -> Int32:
     return external_call["ptsname_r", Int32, Int32, c_ptr[UInt8], c_size_t](
         fildes, buffer, length
     )
+
+
+def ecvt_r(
+    value: Float64,
+    ndigit: Int32,
+    decpt: c_ptr[Int32],
+    sign: c_ptr[Int32],
+    buf: c_ptr[c_char],
+    buflen: c_size_t,
+) -> c_int:
+    """GNU libc `ecvt_r` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/ecvt.3.html
+
+    Prototype:
+        int ecvt_r(double value, int ndigit, int *decpt, int *sign,
+        char *buf, size_t len)
+
+    Description:
+        Writes a number out as digits and nothing else, into a room
+        the caller owns. The decimal point and the sign are written
+        through `decpt` and `sign`. Unlike `ecvt`, no shared room is
+        used, so the asking can be made again and again.
+
+    Args:
+        value: The number to write out.
+        ndigit: How many digits to write.
+        decpt: Where the place of the decimal point is written.
+        sign: Where the sign is written: zero for a positive
+            number, not zero for a negative one.
+        buf: The room the digits are written into.
+        buflen: How much room there is.
+
+    Returns:
+        0 when the digits were written, or the number of the
+        failure.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with a failure and nothing is
+        written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "ecvt_r",
+            c_int,
+            Float64,
+            Int32,
+            c_ptr[Int32],
+            c_ptr[Int32],
+            c_ptr[c_char],
+            c_size_t,
+        ](value, ndigit, decpt, sign, buf, buflen)
+    else:
+        return c_int(-1)
+
+
+def fcvt_r(
+    value: Float64,
+    ndigit: Int32,
+    decpt: c_ptr[Int32],
+    sign: c_ptr[Int32],
+    buf: c_ptr[c_char],
+    buflen: c_size_t,
+) -> c_int:
+    """GNU libc `fcvt_r` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/ecvt.3.html
+
+    Prototype:
+        int fcvt_r(double value, int ndigit, int *decpt, int *sign,
+        char *buf, size_t len)
+
+    Description:
+        The same three things as `ecvt_r` writes, with `ndigit`
+        counted from the decimal point rather than from the first
+        digit, and into a room the caller owns.
+
+    Args:
+        value: The number to write out.
+        ndigit: How many digits after the point to write.
+        decpt: Where the place of the decimal point is written.
+        sign: Where the sign is written.
+        buf: The room the digits are written into.
+        buflen: How much room there is.
+
+    Returns:
+        0 when the digits were written, or the number of the
+        failure.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with a failure and nothing is
+        written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fcvt_r",
+            c_int,
+            Float64,
+            Int32,
+            c_ptr[Int32],
+            c_ptr[Int32],
+            c_ptr[c_char],
+            c_size_t,
+        ](value, ndigit, decpt, sign, buf, buflen)
+    else:
+        return c_int(-1)
