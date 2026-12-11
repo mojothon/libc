@@ -1068,7 +1068,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.dlfcn</code></td>
 <td><code>&lt;dlfcn.h&gt;</code></td>
-<td>10</td>
+<td>11</td>
 </tr>
 <tr>
 <td><code>libc.wchar</code></td>
@@ -1203,7 +1203,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1290 bindings are asked something, and the 3 that are not have a reason.
+<p>1291 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1486,6 +1486,8 @@ other platform's C library has no such call.</p>
   library has no symbols for either.</li>
 <li><code>dlmopen</code> is a GNU word of <code>&lt;dlfcn.h&gt;</code>, and Darwin's library
   has no symbol for it.</li>
+<li><code>dladdr1</code> is a GNU word of <code>&lt;dlfcn.h&gt;</code>, and Darwin's library
+  has no symbol for it.</li>
 <li><code>gettext</code>, <code>dgettext</code>, <code>ngettext</code>, <code>textdomain</code> and
   <code>bindtextdomain</code> are GNU words of <code>&lt;libintl.h&gt;</code>, and
   Darwin's library has no symbols for them.</li>
@@ -1588,6 +1590,10 @@ other platform's C library has no such call.</p>
   puts one in at a chosen place, and <code>argz_replace</code> puts one
   string in the place of another. All three are GNU words, and
   Darwin's library has none.</li>
+<li><code>dladdr1</code> says what an address is in, as <code>dladdr</code> does, and
+  can hand back more through a room the caller gives it when
+  the flags ask. It is a GNU word, and Darwin's library has
+  no symbol for it.</li>
 <li><code>gettext</code> and <code>dgettext</code> find a message in the current or a
   named domain, <code>ngettext</code> chooses one for one or many,
   <code>textdomain</code> sets the standing domain and <code>bindtextdomain</code>
@@ -1796,7 +1802,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 165 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 166 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
