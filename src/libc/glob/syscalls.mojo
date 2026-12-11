@@ -6,7 +6,7 @@
 from std.ffi import external_call
 from std.sys import CompilationTarget
 
-from libc.constant import c_ptr
+from libc.constant import c_int, c_ptr
 
 
 # What `glob` is asked for. These are the twelve both platforms name, and
@@ -224,3 +224,38 @@ def globfree(pglob: c_ptr[glob_t]) -> None:
             afterwards — `char_ptr_to_string` while it still is.
     """
     external_call["globfree", NoneType, c_ptr[glob_t]](pglob)
+
+
+def glob_pattern_p(pattern: c_ptr[UInt8], quote: c_int) -> c_int:
+    """GNU libc <glob.h> function `glob_pattern_p`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/glob.3.html
+
+    Prototype:
+        int glob_pattern_p(const char *pattern, int quote)
+
+    Description:
+        Says whether a pattern holds any of the characters that
+        make `glob` match more than one name. A backslash quotes
+        one of those characters only when `quote` is not zero.
+
+    Args:
+        pattern: The pattern to look through, ended by a null.
+        quote: Whether a backslash takes the magic out of the
+            character after it.
+
+    Returns:
+        Non-zero when there is magic in the pattern, and zero
+        when there is not.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind
+        it, the pattern is answered as holding no magic.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["glob_pattern_p", c_int, c_ptr[UInt8], c_int](
+            pattern, quote
+        )
+    else:
+        return c_int(0)

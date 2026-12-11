@@ -8,7 +8,10 @@ that disagree: `GLOB_NOMATCH` is 3 on glibc and -3 on Darwin, and the
 vector of paths is twenty-four bytes further along on one than the other.
 """
 from std.memory.alloc import unsafe_alloc
+from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
+
+from libc.constant import c_int
 
 from libc.glob import (
     GLOB_DOOFFS,
@@ -18,6 +21,7 @@ from libc.glob import (
     GLOB_NOMATCH,
     GLOB_NOSORT,
     glob,
+    glob_pattern_p,
     glob_t,
     globfree,
 )
@@ -276,7 +280,43 @@ def test_the_head_of_the_vector_is_left_empty_when_asked() raises:
     found.unsafe_free()
 
 
+def test_a_pattern_is_asked_how_much_magic_it_has() raises:
+    """`glob_pattern_p` says whether a pattern holds a character
+    that makes `glob` match more than one name. A backslash is
+    magic itself when quoting is not asked for, and takes the
+    magic out of what follows when it is.
+    """
+    comptime if not CompilationTarget.is_macos():
+        assert_true(
+            glob_pattern_p(string_to_char_ptr("a*b"), c_int(0)) != 0,
+            "a star is magic",
+        )
+        assert_true(
+            glob_pattern_p(string_to_char_ptr("a?b"), c_int(0)) != 0,
+            "and so is a question mark",
+        )
+        assert_true(
+            glob_pattern_p(string_to_char_ptr("a[bc]d"), c_int(0)) != 0,
+            "and so are brackets",
+        )
+        assert_equal(
+            Int(glob_pattern_p(string_to_char_ptr("abc"), c_int(0))),
+            0,
+            "and a plain name holds no magic",
+        )
+        assert_true(
+            glob_pattern_p(string_to_char_ptr("a\\*b"), c_int(0)) != 0,
+            "a backslash is itself magic when quoting is not asked for",
+        )
+        assert_equal(
+            Int(glob_pattern_p(string_to_char_ptr("a\\*b"), c_int(1))),
+            0,
+            "and takes the magic out of the star when it is",
+        )
+
+
 def main() raises:
+    test_a_pattern_is_asked_how_much_magic_it_has()
     test_a_pattern_with_no_magic_in_it_finds_the_one_name_it_names()
     test_nothing_matching_is_a_number_or_the_pattern_itself()
     test_a_star_finds_the_names_it_covers()

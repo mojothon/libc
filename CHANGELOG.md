@@ -157,6 +157,12 @@ All notable changes to this project are documented here. The format follows
   It is a GNU word of `<dlfcn.h>`; Darwin's library has
   no symbol for it.
 
+- **`libc.glob` adds `glob_pattern_p`.**
+  Say whether a pattern holds characters that make `glob`
+  match more than one name, with backslashes counted only
+  when quoting is asked for. It is a GNU word of `<glob.h>`;
+  Darwin's library has no symbol for it.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
