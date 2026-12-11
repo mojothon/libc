@@ -1003,7 +1003,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.glob</code></td>
 <td><code>&lt;glob.h&gt;</code> pathname matching</td>
-<td>23</td>
+<td>24</td>
 </tr>
 <tr>
 <td><code>libc.grp</code></td>
@@ -1203,7 +1203,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1292 bindings are asked something, and the 3 that are not have a reason.
+<p>1293 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1490,6 +1490,8 @@ other platform's C library has no such call.</p>
   has no symbol for it.</li>
 <li><code>dlinfo</code> is a GNU word of <code>&lt;dlfcn.h&gt;</code>, and Darwin's library
   has no symbol for it.</li>
+<li><code>glob_pattern_p</code> is a GNU word of <code>&lt;glob.h&gt;</code>, and Darwin's
+  library has no symbol for it.</li>
 <li><code>gettext</code>, <code>dgettext</code>, <code>ngettext</code>, <code>textdomain</code> and
   <code>bindtextdomain</code> are GNU words of <code>&lt;libintl.h&gt;</code>, and
   Darwin's library has no symbols for them.</li>
@@ -1592,6 +1594,10 @@ other platform's C library has no such call.</p>
   puts one in at a chosen place, and <code>argz_replace</code> puts one
   string in the place of another. All three are GNU words, and
   Darwin's library has none.</li>
+<li><code>glob_pattern_p</code> says whether a pattern holds a character
+  that makes <code>glob</code> match more than one name; a backslash
+  counts only when quoting is asked for. It is a GNU word,
+  and Darwin's library has no symbol for it.</li>
 <li><code>dladdr1</code> says what an address is in, as <code>dladdr</code> does, and
   can hand back more through a room the caller gives it when
   the flags ask. It is a GNU word, and Darwin's library has
@@ -1807,7 +1813,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 167 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 168 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
