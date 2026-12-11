@@ -131,6 +131,13 @@ All notable changes to this project are documented here. The format follows
   objects of the same name can stand side by side. It is a GNU
   word of `<dlfcn.h>`; Darwin's library has no symbol for it.
 
+- **`libc.gettext` adds `gettext`, `dgettext`, `ngettext`,
+  `textdomain` and `bindtextdomain`.**
+  Find messages in the current or a named domain, choose one
+  for one or for many, and set the standing domain and where
+  its catalogues are looked for. All are GNU words of
+  `<libintl.h>`; Darwin's library has no symbol for them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

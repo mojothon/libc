@@ -62,6 +62,7 @@ HEADERS = [
     "glob.h", "getopt.h", "gnu/libc-version.h", "grp.h", "iconv.h", "ifaddrs.h", "inttypes.h",
     "langinfo.h",
     "libgen.h",
+    "libintl.h",
     "locale.h", "math.h", "monetary.h", "mqueue.h", "netdb.h",
     "net/if.h", "netinet/ether.h", "netinet/in.h", "netinet/tcp.h", "nl_types.h", "poll.h",
     "pthread.h", "pwd.h",
