@@ -151,6 +151,12 @@ All notable changes to this project are documented here. The format follows
   flags ask. It is a GNU word of `<dlfcn.h>`; Darwin's
   library has no symbol for it.
 
+- **`libc.dlfcn` adds `dlinfo`.**
+  Say something about an object that was opened, such as
+  which namespace it stands in, with `RTLD_DI_LMID`.
+  It is a GNU word of `<dlfcn.h>`; Darwin's library has
+  no symbol for it.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

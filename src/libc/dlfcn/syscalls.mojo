@@ -15,6 +15,10 @@ comptime RTLD_LAZY: Int32 = 1
 comptime RTLD_NOW: Int32 = 2
 comptime RTLD_GLOBAL: Int32 = 8 if CompilationTarget.is_macos() else 256
 
+# What `dlinfo` is asked about an object. This one asks which
+# namespace the object was loaded into.
+comptime RTLD_DI_LMID: Int32 = 1
+
 
 struct dl_info:
     """A C `struct Dl_info`: what `dladdr` found out about an address.
@@ -277,3 +281,39 @@ def dladdr1(
         ](address, info, extra_info, flags)
     else:
         return c_int(0)
+
+
+def dlinfo(handle: c_ptr[c_void], request: c_int, info: c_ptr[c_void]) -> c_int:
+    """GNU libc <dlfcn.h> function `dlinfo`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/dlinfo.3.html
+
+    Prototype:
+        int dlinfo(void *handle, int request, void *info)
+
+    Description:
+        Says something about an object that was loaded. What is
+        said is chosen by `request` and written into `info`; one
+        of the askings says which namespace the object is in.
+
+    Args:
+        handle: A handle `dlopen` returned.
+        request: What to say about the object, such as
+            `RTLD_DI_LMID` for its namespace.
+        info: Where the answer is written.
+
+    Returns:
+        0 when the asking was answered, or -1 when it was not;
+        `dlerror` says which.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with -1 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "dlinfo", c_int, c_ptr[c_void], c_int, c_ptr[c_void]
+        ](handle, request, info)
+    else:
+        return c_int(-1)

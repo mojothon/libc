@@ -5,6 +5,7 @@ from std.testing import assert_equal, assert_true
 
 from libc.constant import c_int, c_long, c_ptr, c_void
 from libc.dlfcn import (
+    RTLD_DI_LMID,
     RTLD_LAZY,
     RTLD_NOW,
     dl_info,
@@ -12,6 +13,7 @@ from libc.dlfcn import (
     dladdr1,
     dlclose,
     dlerror,
+    dlinfo,
     dlmopen,
     dlopen,
     dlsym,
@@ -207,7 +209,36 @@ def test_an_address_is_named_back_with_extra() raises:
         assert_equal(dlclose(handle), 0, "and the handle goes back")
 
 
+def test_namespace_of_a_loaded_object() raises:
+    """`dlinfo` asks something about an object that was opened.
+    `RTLD_DI_LMID` asks which namespace it is in; an object the
+    program opened stands in the base namespace, which is zero.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var handle = _the_c_library()
+        assert_true(Int(UInt(handle)) != 0, "the C library is open")
+        var lmid = unsafe_alloc[c_long](1)
+        lmid[] = -1
+        assert_equal(
+            dlinfo(
+                handle.unsafe_bitcast[c_void](),
+                RTLD_DI_LMID,
+                lmid.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "the namespace of the object is answered",
+        )
+        assert_equal(
+            Int(lmid[]),
+            0,
+            "and the object stands in the namespace the program runs in",
+        )
+        lmid.unsafe_free()
+        assert_equal(dlclose(handle), 0, "and the handle goes back")
+
+
 def main() raises:
+    test_namespace_of_a_loaded_object()
     test_an_address_is_named_back_with_extra()
     test_a_namespace_that_does_not_exist()
     test_loading_the_c_library()
