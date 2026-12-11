@@ -164,3 +164,159 @@ def bindtextdomain(
         ](domainname, dirname)
     else:
         return null_ptr[c_char]()
+
+
+def dcgettext(
+    domainname: c_ptr[c_char], msgid: c_ptr[c_char], category: c_int
+) -> c_ptr[c_char]:
+    """GNU libc `dcgettext` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/dcgettext.3.html
+
+    Description:
+        The same asking as `dgettext`, with the category the message
+        belongs to named as well.
+
+    Args:
+        domainname: The domain to ask in.
+        msgid: The message to look for.
+        category: The category of the message, such as `LC_MESSAGES`.
+
+    Returns:
+        The translated message, or the one asked for.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind
+        it, the word asked for is the one handed back.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "dcgettext", c_ptr[c_char], c_ptr[c_char], c_ptr[c_char], c_int
+        ](domainname, msgid, category)
+    else:
+        return msgid
+
+
+def dngettext(
+    domainname: c_ptr[c_char],
+    msgid: c_ptr[c_char],
+    msgid_plural: c_ptr[c_char],
+    n: c_ulong,
+) -> c_ptr[c_char]:
+    """GNU libc `dngettext` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/dngettext.3.html
+
+    Description:
+        Chooses between a message for one and a message for many by
+        the number given, and looks for that one in a domain named
+        by the caller.
+
+    Args:
+        domainname: The domain to ask in.
+        msgid: The message for one.
+        msgid_plural: The message for more than one.
+        n: The number that chooses.
+
+    Returns:
+        The translated message, or the one chosen by `n`.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind
+        it, the message chosen by `n` is the one handed back.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "dngettext",
+            c_ptr[c_char],
+            c_ptr[c_char],
+            c_ptr[c_char],
+            c_ptr[c_char],
+            c_ulong,
+        ](domainname, msgid, msgid_plural, n)
+    else:
+        return msgid if n == 1 else msgid_plural
+
+
+def dcngettext(
+    domainname: c_ptr[c_char],
+    msgid: c_ptr[c_char],
+    msgid_plural: c_ptr[c_char],
+    n: c_ulong,
+    category: c_int,
+) -> c_ptr[c_char]:
+    """GNU libc `dcngettext` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/dcngettext.3.html
+
+    Description:
+        Chooses between a message for one and a message for many by
+        the number given, and looks for that one in a named domain
+        and category.
+
+    Args:
+        domainname: The domain to ask in.
+        msgid: The message for one.
+        msgid_plural: The message for more than one.
+        n: The number that chooses.
+        category: The category of the message, such as `LC_MESSAGES`.
+
+    Returns:
+        The translated message, or the one chosen by `n`.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind
+        it, the message chosen by `n` is the one handed back.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "dcngettext",
+            c_ptr[c_char],
+            c_ptr[c_char],
+            c_ptr[c_char],
+            c_ptr[c_char],
+            c_ulong,
+            c_int,
+        ](domainname, msgid, msgid_plural, n, category)
+    else:
+        return msgid if n == 1 else msgid_plural
+
+
+def bind_textdomain_codeset(
+    domainname: c_ptr[c_char], codeset: c_ptr[c_char]
+) -> c_ptr[c_char]:
+    """GNU libc `bind_textdomain_codeset` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/bind_textdomain_codeset.3.html
+
+    Description:
+        Says which character encoding the messages of a domain are
+        handed back in, and hands back the encoding just named. A
+        null encoding asks without setting.
+
+    Args:
+        domainname: The domain whose messages are encoded.
+        codeset: The encoding they are handed back in, or null to
+            ask what the standing one is.
+
+    Returns:
+        The encoding that was named, or the standing one when the
+        asking named none, or null when there is none.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind
+        it, nothing is handed back.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "bind_textdomain_codeset",
+            c_ptr[c_char],
+            c_ptr[c_char],
+            c_ptr[c_char],
+        ](domainname, codeset)
+    else:
+        return null_ptr[c_char]()

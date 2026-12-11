@@ -58,7 +58,7 @@ the bottom.
 | `libc.langinfo` | `<langinfo.h>` strings the locale decides | 64 |
 | `libc.fnmatch` | `<fnmatch.h>` matching a single name | 7 |
 | `libc.libgen` | `<libgen.h>` cutting a path in two | 2 |
-| `libc.gettext` | `<libintl.h>` messages in the language of a locale | 5 |
+| `libc.gettext` | `<libintl.h>` messages in the language of a locale | 9 |
 | `libc.logging` | `<syslog.h>` | 6 |
 | `libc.pty` | `<pty.h>` a terminal a program can hold | 4 |
 | `libc.fcntl` | `<fcntl.h>` | 73 |
@@ -184,7 +184,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1286 bindings are asked something, and the 3 that are not have a reason.
+1290 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -474,6 +474,9 @@ other platform's C library has no such call.
 - `gettext`, `dgettext`, `ngettext`, `textdomain` and
   `bindtextdomain` are GNU words of `<libintl.h>`, and
   Darwin's library has no symbols for them.
+- `dcgettext`, `dngettext`, `dcngettext` and
+  `bind_textdomain_codeset` are GNU words of `<libintl.h>`,
+  and Darwin's library has no symbols for them.
 - `explicit_bzero` is the word `bzero` says, said again where the saying will not
   be taken back: the room is said to nothing, and the saying stands even when
   nothing reads the room again.
@@ -570,6 +573,11 @@ other platform's C library has no such call.
   named domain, `ngettext` chooses one for one or many,
   `textdomain` sets the standing domain and `bindtextdomain`
   says where its catalogues are looked for. All are GNU words;
+  Darwin's library has none of them.
+- `dcgettext`, `dngettext` and `dcngettext` ask in a named
+  domain and category, choosing a message for one or for
+  many; `bind_textdomain_codeset` names the encoding a
+  domain's messages are handed back in. All are GNU words;
   Darwin's library has none of them.
 - `envz_entry` and `envz_get` find a name in a room of
   `NAME=value` strings, and the value inside its entry.
@@ -738,7 +746,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 161 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 165 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

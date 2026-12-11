@@ -138,6 +138,13 @@ All notable changes to this project are documented here. The format follows
   its catalogues are looked for. All are GNU words of
   `<libintl.h>`; Darwin's library has no symbol for them.
 
+- **`libc.gettext` adds `dcgettext`, `dngettext`,
+  `dcngettext` and `bind_textdomain_codeset`.**
+  Ask in a named domain and category, choose a message for
+  one or for many, and name the encoding a domain's
+  messages are handed back in. All are GNU words of
+  `<libintl.h>`; Darwin's library has no symbol for them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

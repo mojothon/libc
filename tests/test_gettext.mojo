@@ -4,11 +4,16 @@ from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
 from libc.constant import c_char, c_ulong
-from libc.utils import char_ptr_to_string, null_ptr, string_to_char_ptr
+from libc.locale import LC_MESSAGES
+from libc.utils import char_ptr_to_string, is_null, null_ptr, string_to_char_ptr
 
 from libc.gettext import (
+    bind_textdomain_codeset,
     bindtextdomain,
+    dcgettext,
+    dcngettext,
     dgettext,
+    dngettext,
     gettext,
     ngettext,
     textdomain,
@@ -105,6 +110,93 @@ def test_messages_asked_in_a_domain() raises:
             char_ptr_to_string(gettext(string_to_char_ptr("hello"))),
             "hello",
             "and askings still hand back what they are given",
+        )
+        assert_equal(
+            char_ptr_to_string(
+                dcgettext(
+                    string_to_char_ptr("libc-test"),
+                    string_to_char_ptr("hi"),
+                    LC_MESSAGES,
+                )
+            ),
+            "hi",
+            "a message in a named domain and category is handed back",
+        )
+        assert_equal(
+            char_ptr_to_string(
+                dngettext(
+                    string_to_char_ptr("libc-test"),
+                    string_to_char_ptr("one"),
+                    string_to_char_ptr("many"),
+                    c_ulong(1),
+                )
+            ),
+            "one",
+            "and a named domain chooses the message for one",
+        )
+        assert_equal(
+            char_ptr_to_string(
+                dngettext(
+                    string_to_char_ptr("libc-test"),
+                    string_to_char_ptr("one"),
+                    string_to_char_ptr("many"),
+                    c_ulong(2),
+                )
+            ),
+            "many",
+            "and the message for many",
+        )
+        assert_equal(
+            char_ptr_to_string(
+                dcngettext(
+                    string_to_char_ptr("libc-test"),
+                    string_to_char_ptr("one"),
+                    string_to_char_ptr("many"),
+                    c_ulong(1),
+                    LC_MESSAGES,
+                )
+            ),
+            "one",
+            "and the same choosing with a category named",
+        )
+        assert_equal(
+            char_ptr_to_string(
+                dcngettext(
+                    string_to_char_ptr("libc-test"),
+                    string_to_char_ptr("one"),
+                    string_to_char_ptr("many"),
+                    c_ulong(2),
+                    LC_MESSAGES,
+                )
+            ),
+            "many",
+            "chooses the message for many",
+        )
+        assert_true(
+            is_null(
+                bind_textdomain_codeset(
+                    string_to_char_ptr("libc-test"), null_ptr[c_char]()
+                )
+            ),
+            "no encoding is bound before one is named",
+        )
+        assert_equal(
+            char_ptr_to_string(
+                bind_textdomain_codeset(
+                    string_to_char_ptr("libc-test"), string_to_char_ptr("UTF-8")
+                )
+            ),
+            "UTF-8",
+            "an encoding named for the domain is handed back",
+        )
+        assert_equal(
+            char_ptr_to_string(
+                bind_textdomain_codeset(
+                    string_to_char_ptr("libc-test"), null_ptr[c_char]()
+                )
+            ),
+            "UTF-8",
+            "and the binding stays after the naming",
         )
         _ = textdomain(previous)
         assert_equal(
