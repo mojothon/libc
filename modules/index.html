@@ -788,7 +788,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.stdlib</code></td>
 <td><code>&lt;stdlib.h&gt;</code></td>
-<td>104</td>
+<td>106</td>
 </tr>
 <tr>
 <td><code>libc.float</code></td>
@@ -1081,162 +1081,53 @@ the bottom.</p>
 <td>5</td>
 </tr>
 <tr>
-<td><code>libc.uchar</code></td>
-<td><code>&lt;uchar.h&gt;</code> the UTF-16 and UTF-32 conversions</td>
-<td>4</td>
+<td>- <code>ecvt_r</code> and <code>fcvt_r</code> write a number out as digits into a room</td>
+<td></td>
+<td></td>
 </tr>
 <tr>
-<td><code>libc.sys.statfs</code></td>
-<td><code>&lt;sys/statfs.h&gt;</code> the kernel's own account of a file system</td>
-<td>15</td>
+<td>the caller owns, alongside where the point stands and the sign.</td>
+<td></td>
+<td></td>
 </tr>
 <tr>
-<td><code>libc.sys.mqueue</code></td>
-<td><code>&lt;mqueue.h&gt;</code></td>
-<td>11</td>
-</tr>
-<tr>
-<td><code>libc.sys.memfd</code></td>
-<td><code>&lt;sys/memfd.h&gt;</code> a file the kernel holds and nothing names</td>
-<td>4</td>
-</tr>
-<tr>
-<td><code>libc.sys.xattr</code></td>
-<td><code>&lt;sys/xattr.h&gt;</code> the words a caller keeps with a file</td>
-<td>12</td>
-</tr>
-<tr>
-<td><code>libc.sys.statvfs</code></td>
-<td><code>&lt;sys/statvfs.h&gt;</code></td>
-<td>15</td>
-</tr>
-<tr>
-<td><code>libc.sys.select</code></td>
-<td><code>&lt;sys/select.h&gt;</code></td>
-<td>9</td>
-</tr>
-<tr>
-<td><code>libc.sys.shm</code></td>
-<td><code>&lt;sys/shm.h&gt;</code> shared memory</td>
-<td>7</td>
-</tr>
-<tr>
-<td><code>libc.sys.sem</code></td>
-<td><code>&lt;sys/sem.h&gt;</code> counters that wait</td>
-<td>6</td>
-</tr>
-<tr>
-<td><code>libc.poll</code></td>
-<td><code>&lt;poll.h&gt;</code></td>
-<td>14</td>
-</tr>
-<tr>
-<td><code>libc.setjmp</code></td>
-<td><code>&lt;setjmp.h&gt;</code></td>
-<td>2</td>
-</tr>
-<tr>
-<td><code>libc.execinfo</code></td>
-<td><code>&lt;execinfo.h&gt;</code> the stack the process is on</td>
-<td>3</td>
-</tr>
-<tr>
-<td><code>libc.sys.utsname</code></td>
-<td><code>&lt;sys/utsname.h&gt;</code></td>
-<td>8</td>
-</tr>
-<tr>
-<td><code>libc.sys.sendfile</code></td>
-<td><code>&lt;sys/sendfile.h&gt;</code></td>
-<td>1</td>
-</tr>
-<tr>
-<td><code>libc.sys.random</code></td>
-<td><code>&lt;sys/random.h&gt;</code></td>
-<td>3</td>
-</tr>
-<tr>
-<td><code>libc.sys.prctl</code></td>
-<td><code>&lt;sys/prctl.h&gt;</code></td>
-<td>19</td>
-</tr>
-<tr>
-<td><code>libc.sys.auxv</code></td>
-<td><code>&lt;sys/auxv.h&gt;</code></td>
-<td>3</td>
-</tr>
-<tr>
-<td><code>libc.sys.io</code></td>
-<td><code>&lt;sys/io.h&gt;</code> the ports of the machine</td>
-<td>2</td>
-</tr>
-<tr>
-<td><code>libc.errno</code></td>
-<td><code>&lt;errno.h&gt;</code></td>
-<td>6</td>
-</tr>
-<tr>
-<td><code>libc.pwd</code></td>
-<td><code>&lt;pwd.h&gt;</code></td>
-<td>19</td>
-</tr>
-<tr>
-<td><code>libc.termios</code></td>
-<td><code>&lt;termios.h&gt;</code> how a terminal line is set</td>
-<td>59</td>
-</tr>
-<tr>
-<td><code>libc.tcp</code></td>
-<td><code>&lt;netinet/tcp.h&gt;</code> the options a connection keeps</td>
-<td>4</td>
-</tr>
-<tr>
-<td><code>libc.sys.un</code></td>
-<td><code>&lt;sys/un.h&gt;</code> an address that is a path</td>
-<td>4</td>
-</tr>
-<tr>
-<td><code>libc.sys.ipc</code></td>
-<td><code>&lt;sys/ipc.h&gt;</code> keys for System V objects</td>
-<td>9</td>
-</tr>
-<tr>
-<td><code>libc.sys.msg</code></td>
-<td><code>&lt;sys/msg.h&gt;</code> message queues</td>
-<td>6</td>
-</tr>
-<tr>
-<td><code>libc.utmpx</code></td>
-<td><code>&lt;utmpx.h&gt;</code> who is logged in, and where</td>
-<td>29</td>
-</tr>
-<tr>
-<td><code>libc.utmp</code></td>
-<td><code>&lt;utmp.h&gt;</code> the older login records</td>
-<td>2</td>
-</tr>
-<tr>
-<td><code>libc.fstab</code></td>
-<td><code>&lt;fstab.h&gt;</code> the file system table</td>
-<td>2</td>
-</tr>
-<tr>
-<td><code>libc.gnu</code></td>
-<td><code>&lt;gnu/libc-version.h&gt;</code> the GNU library naming itself</td>
-<td>2</td>
-</tr>
-<tr>
-<td><code>libc.constant</code></td>
-<td>C type aliases and constants</td>
-<td>—</td>
-</tr>
-<tr>
-<td><code>libc.utils</code></td>
-<td>String/pointer helpers</td>
-<td>—</td>
+<td>Both are GNU words, and Darwin's library has neither.</td>
+<td></td>
+<td></td>
 </tr>
 </tbody>
 </table>
+<p>| <code>libc.uchar</code> | <code>&lt;uchar.h&gt;</code> the UTF-16 and UTF-32 conversions | 4 |
+| <code>libc.sys.statfs</code> | <code>&lt;sys/statfs.h&gt;</code> the kernel's own account of a file system | 15 |
+| <code>libc.sys.mqueue</code> | <code>&lt;mqueue.h&gt;</code> | 11 |
+| <code>libc.sys.memfd</code> | <code>&lt;sys/memfd.h&gt;</code> a file the kernel holds and nothing names | 4 |
+| <code>libc.sys.xattr</code> | <code>&lt;sys/xattr.h&gt;</code> the words a caller keeps with a file | 12 |
+| <code>libc.sys.statvfs</code> | <code>&lt;sys/statvfs.h&gt;</code> | 15 |
+| <code>libc.sys.select</code> | <code>&lt;sys/select.h&gt;</code> | 9 |
+| <code>libc.sys.shm</code> | <code>&lt;sys/shm.h&gt;</code> shared memory | 7 |
+| <code>libc.sys.sem</code> | <code>&lt;sys/sem.h&gt;</code> counters that wait | 6 |
+| <code>libc.poll</code> | <code>&lt;poll.h&gt;</code> | 14 |
+| <code>libc.setjmp</code> | <code>&lt;setjmp.h&gt;</code> | 2 |
+| <code>libc.execinfo</code> | <code>&lt;execinfo.h&gt;</code> the stack the process is on | 3 |
+| <code>libc.sys.utsname</code> | <code>&lt;sys/utsname.h&gt;</code> | 8 |
+| <code>libc.sys.sendfile</code> | <code>&lt;sys/sendfile.h&gt;</code> | 1 |
+| <code>libc.sys.random</code> | <code>&lt;sys/random.h&gt;</code> | 3 |
+| <code>libc.sys.prctl</code> | <code>&lt;sys/prctl.h&gt;</code> | 19 |
+| <code>libc.sys.auxv</code> | <code>&lt;sys/auxv.h&gt;</code> | 3 |
+| <code>libc.sys.io</code> | <code>&lt;sys/io.h&gt;</code> the ports of the machine | 2 |
+| <code>libc.errno</code> | <code>&lt;errno.h&gt;</code> | 6 |
+| <code>libc.pwd</code> | <code>&lt;pwd.h&gt;</code> | 19 |
+| <code>libc.termios</code> | <code>&lt;termios.h&gt;</code> how a terminal line is set | 59 |
+| <code>libc.tcp</code> | <code>&lt;netinet/tcp.h&gt;</code> the options a connection keeps | 4 |
+| <code>libc.sys.un</code> | <code>&lt;sys/un.h&gt;</code> an address that is a path | 4 |
+| <code>libc.sys.ipc</code> | <code>&lt;sys/ipc.h&gt;</code> keys for System V objects | 9 |
+| <code>libc.sys.msg</code> | <code>&lt;sys/msg.h&gt;</code> message queues | 6 |
+| <code>libc.utmpx</code> | <code>&lt;utmpx.h&gt;</code> who is logged in, and where | 29 |
+| <code>libc.utmp</code> | <code>&lt;utmp.h&gt;</code> the older login records | 2 |
+| <code>libc.fstab</code> | <code>&lt;fstab.h&gt;</code> the file system table | 2 |
+| <code>libc.gnu</code> | <code>&lt;gnu/libc-version.h&gt;</code> the GNU library naming itself | 2 |
+| <code>libc.constant</code> | C type aliases and constants | — |
+| <code>libc.utils</code> | String/pointer helpers | — |</p>
 <h2 id="not-started-yet">Not started yet<a class="headerlink" href="#not-started-yet" title="Permanent link">&para;</a></h2>
 <p><code>libc.threads</code> (<code>&lt;threads.h&gt;</code>) is Linux only: Apple never shipped C11
 threads, and no Darwin SDK has the header. A header that one platform
@@ -1307,7 +1198,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1278 bindings are asked something, and the 3 that are not have a reason.
+<p>1280 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1586,6 +1477,8 @@ other platform's C library has no such call.</p>
   and Darwin's library has no symbols for either.</li>
 <li><code>envz_merge</code> and <code>envz_strip</code> are GNU words of <code>&lt;envz.h&gt;</code>,
   and Darwin's library has no symbols for either.</li>
+<li><code>ecvt_r</code> and <code>fcvt_r</code> are GNU words of <code>&lt;stdlib.h&gt;</code>, and Darwin's
+  library has no symbols for either.</li>
 <li><code>explicit_bzero</code> is the word <code>bzero</code> says, said again where the saying will not
   be taken back: the room is said to nothing, and the saying stands even when
   nothing reads the room again.</li>
@@ -1880,7 +1773,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 153 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 155 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
