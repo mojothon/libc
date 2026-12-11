@@ -14,7 +14,14 @@ from libc.utils import (
     string_to_char_ptr,
 )
 
-from libc.envz import envz_add, envz_entry, envz_get, envz_remove
+from libc.envz import (
+    envz_add,
+    envz_entry,
+    envz_get,
+    envz_merge,
+    envz_remove,
+    envz_strip,
+)
 
 
 def test_names_and_values_in_a_room() raises:
@@ -140,7 +147,172 @@ def test_names_put_in_and_taken_away() raises:
         length.unsafe_free()
 
 
+def test_rooms_merged_and_empty_entries_stripped() raises:
+    """`envz_merge` puts every entry of another room into
+    this one, and an entry of the same name gives way when
+    asked to. `envz_strip` takes out the entries that hold a
+    name but no value.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var room = unsafe_alloc[c_ptr[c_char]](1)
+        var length = unsafe_alloc[c_size_t](1)
+        room.unsafe_offset(0)[] = null_ptr[c_char]()
+        length.unsafe_offset(0)[] = 0
+        assert_equal(
+            envz_add(
+                room,
+                length,
+                string_to_char_ptr("FOO"),
+                string_to_char_ptr("bar"),
+            ),
+            0,
+            "the first room holds a name",
+        )
+        assert_equal(
+            envz_add(
+                room,
+                length,
+                string_to_char_ptr("TEMP"),
+                string_to_char_ptr("x"),
+            ),
+            0,
+            "and another name",
+        )
+        var other = unsafe_alloc[c_ptr[c_char]](1)
+        var other_len = unsafe_alloc[c_size_t](1)
+        other.unsafe_offset(0)[] = null_ptr[c_char]()
+        other_len.unsafe_offset(0)[] = 0
+        assert_equal(
+            envz_add(
+                other,
+                other_len,
+                string_to_char_ptr("FOO"),
+                string_to_char_ptr("override"),
+            ),
+            0,
+            "the second room has the same name with another value",
+        )
+        assert_equal(
+            envz_add(
+                other,
+                other_len,
+                string_to_char_ptr("BAZ"),
+                string_to_char_ptr("qux"),
+            ),
+            0,
+            "and a name the first room has not",
+        )
+        assert_equal(
+            envz_merge(
+                room,
+                length,
+                other.unsafe_offset(0)[],
+                other_len.unsafe_offset(0)[],
+                1,
+            ),
+            0,
+            "the second room is put into the first",
+        )
+        assert_equal(
+            char_ptr_to_string(
+                envz_get(
+                    room.unsafe_offset(0)[],
+                    length.unsafe_offset(0)[],
+                    string_to_char_ptr("FOO"),
+                )
+            ),
+            "override",
+            "and the other room's value wins",
+        )
+        assert_equal(
+            char_ptr_to_string(
+                envz_get(
+                    room.unsafe_offset(0)[],
+                    length.unsafe_offset(0)[],
+                    string_to_char_ptr("BAZ"),
+                )
+            ),
+            "qux",
+            "while a new name comes along too",
+        )
+        assert_equal(
+            Int(length.unsafe_offset(0)[]),
+            28,
+            "the room grew to hold the merged entries",
+        )
+        assert_equal(
+            envz_add(
+                other,
+                other_len,
+                string_to_char_ptr("NULLY"),
+                null_ptr[c_char](),
+            ),
+            0,
+            "an entry with a name but no value is put in",
+        )
+        assert_equal(
+            envz_merge(
+                room,
+                length,
+                other.unsafe_offset(0)[],
+                other_len.unsafe_offset(0)[],
+                1,
+            ),
+            0,
+            "and merged again",
+        )
+        assert_true(
+            not is_null(
+                envz_entry(
+                    room.unsafe_offset(0)[],
+                    length.unsafe_offset(0)[],
+                    string_to_char_ptr("NULLY"),
+                )
+            ),
+            "so the empty entry can still be found",
+        )
+        assert_true(
+            is_null(
+                envz_get(
+                    room.unsafe_offset(0)[],
+                    length.unsafe_offset(0)[],
+                    string_to_char_ptr("NULLY"),
+                )
+            ),
+            "though it holds no value",
+        )
+        envz_strip(room, length)
+        assert_true(
+            is_null(
+                envz_entry(
+                    room.unsafe_offset(0)[],
+                    length.unsafe_offset(0)[],
+                    string_to_char_ptr("NULLY"),
+                )
+            ),
+            "and stripping takes the entry away",
+        )
+        assert_equal(
+            char_ptr_to_string(
+                envz_get(
+                    room.unsafe_offset(0)[],
+                    length.unsafe_offset(0)[],
+                    string_to_char_ptr("FOO"),
+                )
+            ),
+            "override",
+            "while entries with values stay",
+        )
+        _ = free(room.unsafe_offset(0)[])
+        _ = free(other.unsafe_offset(0)[])
+        room.unsafe_free()
+        length.unsafe_free()
+        other.unsafe_free()
+        other_len.unsafe_free()
+
+
 def main() raises:
+    test_rooms_merged_and_empty_entries_stripped()
     test_names_put_in_and_taken_away()
     test_names_and_values_in_a_room()
     print("test_envz: ok")

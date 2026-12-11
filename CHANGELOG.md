@@ -110,6 +110,11 @@ All notable changes to this project are documented here. The format follows
   All three are GNU words of `<argz.h>`; Darwin's library has
   no symbol for any of them.
 
+- **`libc.envz` adds `envz_merge` and `envz_strip`.**
+  Put every entry of another room into one, and take out the
+  entries that hold no value. Both are GNU words of `<envz.h>`;
+  Darwin's library has no symbol for either.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

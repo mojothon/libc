@@ -176,3 +176,90 @@ def envz_remove(
         ](envz, envz_len, name)
     else:
         _ = null_ptr[c_char]()
+
+
+def envz_merge(
+    envz: c_ptr[c_ptr[c_char]],
+    envz_len: c_ptr[c_size_t],
+    envz2: c_ptr[c_char],
+    envz2_len: c_size_t,
+    override: c_int,
+) -> c_int:
+    """GNU libc `envz_merge` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/envz.3.html
+
+    Description:
+        Puts every entry of another environment room into this one.
+        When `override` is not zero, an entry already here of the
+        same name is taken out first, so the other room's value
+        wins.
+
+    Args:
+        envz: Where the room is, and where a grown room is written.
+        envz_len: Where the length of the room is written.
+        envz2: The room whose entries are put in.
+        envz2_len: The length of that room.
+        override: Whether an entry of the same name here gives way.
+
+    Returns:
+        0 when the entries were put in, or the number of the
+        failure.
+
+    Notes:
+        The room belongs to the caller from then on and is given
+        back with `free`.
+
+        [Reference](https://man7.org/linux/man-pages/man3/envz.3.html).
+        Fn signature: `error_t envz_merge(char **envz, size_t
+        *envz_len, const char *envz2, size_t envz2_len, int
+        override)`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with a failure and nothing is
+        written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "envz_merge",
+            c_int,
+            c_ptr[c_ptr[c_char]],
+            c_ptr[c_size_t],
+            c_ptr[c_char],
+            c_size_t,
+            c_int,
+        ](envz, envz_len, envz2, envz2_len, override)
+    else:
+        return c_int(12)
+
+
+def envz_strip(envz: c_ptr[c_ptr[c_char]], envz_len: c_ptr[c_size_t]):
+    """GNU libc `envz_strip` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/envz.3.html
+
+    Description:
+        Takes out the entries of an environment room that hold a
+        name but no value. Those entries stay findable until this
+        asking, though the value is nothing; after it they are gone.
+
+    Args:
+        envz: Where the room is, and where a shrunk room is written.
+        envz_len: Where the length of the room is written.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/envz.3.html).
+        Fn signature: `void envz_strip(char **envz, size_t
+        *envz_len)`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking does nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        external_call[
+            "envz_strip", NoneType, c_ptr[c_ptr[c_char]], c_ptr[c_size_t]
+        ](envz, envz_len)
+    else:
+        _ = null_ptr[c_char]()

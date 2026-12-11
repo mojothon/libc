@@ -143,6 +143,8 @@ ASKED_ON_ONE_PLATFORM = {
     "envz_get": "reading the value of a name in such a room is a GNU word of envz.h, and Darwin's library has no symbol for it",
     "envz_add": "putting a name and its value into an environment room is a GNU word of envz.h, and Darwin's library has no symbol for it",
     "envz_remove": "taking a name out of such a room is a GNU word of envz.h, and Darwin's library has no symbol for it",
+    "envz_merge": "putting every entry of another environment room into one is a GNU word of envz.h, and Darwin's library has no symbol for it",
+    "envz_strip": "taking the entries with no value out of such a room is a GNU word of envz.h, and Darwin's library has no symbol for it",
     "explicit_bzero": "the word bzero says, said again where the saying will not be taken back; the word the saying keeps, which Darwin's library has no call to say",
     "posix_fallocate": "the room of a file kept; POSIX both say it, but the asking here asks it only where the guard says, since what the file's room reads as is the machine's own word",
     "fallocate": "the room of a file kept with a word of how, the word the kernel's own, which Darwin's library has no call to say",
