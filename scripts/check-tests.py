@@ -137,6 +137,7 @@ ASKED_ON_ONE_PLATFORM = {
     "argz_add_sep": "cutting a string at a separator and putting every piece at the end of an argz room is a GNU word of argz.h, and Darwin's library has no symbol for it",
     "ecvt_r": "writing a number into a room the caller owns is a GNU word of stdlib.h, and Darwin's library has no symbol for it",
     "fcvt_r": "writing a number with digits counted from the point into a room the caller owns is a GNU word of stdlib.h, and Darwin's library has no symbol for it",
+    "dlmopen": "loading a shared object into a namespace of its own is a GNU word of dlfcn.h, and Darwin's library has no symbol for it",
     "argz_append": "putting a whole argz room at the end of another is a GNU word of argz.h, and Darwin's library has no symbol for it",
     "argz_next": "walking from one string in an argz room to the next is a GNU word of argz.h, and Darwin's library has no symbol for it",
     "argz_delete": "taking a string out of an argz room is a GNU word of argz.h, and Darwin's library has no symbol for it",

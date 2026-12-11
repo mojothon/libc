@@ -5,7 +5,7 @@
 # ----------------------------------
 from std.ffi import external_call
 from std.sys import CompilationTarget
-from libc.constant import c_ptr, c_void
+from libc.constant import c_long, c_ptr, c_void
 from libc.utils import null_ptr
 
 
@@ -192,3 +192,40 @@ def dlsym(handle: c_ptr[UInt8], symbol: c_ptr[UInt8]) -> c_ptr[UInt8]:
     return external_call["dlsym", c_ptr[UInt8], c_ptr[UInt8], c_ptr[UInt8]](
         handle, symbol
     )
+
+
+def dlmopen(nsid: c_long, filename: c_ptr[UInt8], flags: Int32) -> c_ptr[UInt8]:
+    """GNU libc <dlfcn.h> function `dlmopen`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/dlmopen.3.html
+
+    Prototype:
+        void *dlmopen(Lmid_t nsid, const char *filename, int flags)
+
+    Description:
+        Loads a shared object into a namespace of its own choosing, and
+        returns a handle to it. A namespace keeps the object's symbols
+        apart from the ones the program already has, so two objects of
+        the same name can stand side by side.
+
+    Arguments:
+        nsid: The namespace to load into: zero for the one the program
+            already runs in, or another number for one of its own.
+        filename: The path of the object, or the name of one to look for
+            in the usual places, or null for the main program.
+        flags: The same flags `dlopen` takes.
+
+    Returns:
+        A handle, or null on error; `dlerror` says which.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind it,
+        the asking is answered with nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "dlmopen", c_ptr[UInt8], c_long, c_ptr[UInt8], Int32
+        ](nsid, filename, flags)
+    else:
+        return null_ptr[UInt8]()

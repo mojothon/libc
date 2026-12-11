@@ -126,6 +126,11 @@ All notable changes to this project are documented here. The format follows
   GNU words of `<stdlib.h>`; Darwin's library has no symbol
   for either.
 
+- **`libc.dlfcn` adds `dlmopen`.**
+  Load a shared object into a namespace of its own, so two
+  objects of the same name can stand side by side. It is a GNU
+  word of `<dlfcn.h>`; Darwin's library has no symbol for it.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

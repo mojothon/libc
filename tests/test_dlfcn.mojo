@@ -3,17 +3,22 @@ from std.memory.alloc import unsafe_alloc
 from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
-from libc.constant import c_ptr, c_void
+from libc.constant import c_int, c_long, c_ptr, c_void
 from libc.dlfcn import (
+    RTLD_LAZY,
     RTLD_NOW,
     dl_info,
     dladdr,
     dlclose,
     dlerror,
+    dlmopen,
     dlopen,
     dlsym,
 )
-from libc.utils import char_ptr_to_string, string_to_char_ptr
+from libc.stdlib import exit
+from libc.sys.wait import waitpid
+from libc.unistd import fork
+from libc.utils import char_ptr_to_string, is_null, string_to_char_ptr
 
 
 def _the_c_library() -> c_ptr[UInt8]:
@@ -131,7 +136,40 @@ def test_an_address_is_named_back() raises:
     assert_equal(dlclose(handle), 0, "and the handle goes back")
 
 
+def test_a_namespace_that_does_not_exist() raises:
+    """`dlmopen` takes a namespace, a name and the flags, and answers
+    with nothing when the namespace does not exist. The asking is made
+    in a child and the parent waits for it: a call that loads a name
+    into a namespace leaves the loader of the process that made it in
+    a state the calls that follow do not expect.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var pid = fork()
+        if pid == 0:
+            assert_true(
+                is_null(
+                    dlmopen(
+                        c_long(999), string_to_char_ptr("libc.so.6"), RTLD_LAZY
+                    )
+                ),
+                "a namespace that does not exist is answered with nothing",
+            )
+            exit(0)
+        var status = unsafe_alloc[c_int](1)
+        assert_true(
+            waitpid(pid, status, 0) == pid,
+            "the child that asked is waited for",
+        )
+        assert_equal(
+            Int(status.unsafe_offset(0)[]),
+            0,
+            "and it found nothing at that namespace",
+        )
+        status.unsafe_free()
+
+
 def main() raises:
+    test_a_namespace_that_does_not_exist()
     test_loading_the_c_library()
     test_an_address_is_named_back()
     print("test_dlfcn: ok")

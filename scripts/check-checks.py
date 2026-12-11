@@ -338,7 +338,7 @@ BREAKS = [
         "check-tests",
         "the one-platform page saying a number the count does not",
         "docs/modules.md",
-        "Linux asks 155 bindings that Darwin passes over",
+        "Linux asks 156 bindings that Darwin passes over",
         "Linux asks 65 bindings that Darwin passes over",
     ),
     Break(
