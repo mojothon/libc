@@ -5,7 +5,7 @@
 # ----------------------------------
 from std.ffi import external_call
 from std.sys import CompilationTarget
-from libc.constant import c_long, c_ptr, c_void
+from libc.constant import c_int, c_long, c_ptr, c_void
 from libc.utils import null_ptr
 
 
@@ -229,3 +229,51 @@ def dlmopen(nsid: c_long, filename: c_ptr[UInt8], flags: Int32) -> c_ptr[UInt8]:
         ](nsid, filename, flags)
     else:
         return null_ptr[UInt8]()
+
+
+def dladdr1(
+    address: c_ptr[c_void],
+    info: c_ptr[dl_info],
+    extra_info: c_ptr[c_ptr[c_void]],
+    flags: c_int,
+) -> c_int:
+    """GNU libc <dlfcn.h> function `dladdr1`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/dladdr.3.html
+
+    Prototype:
+        int dladdr1(const void *address, Dl_info *info,
+        void **extra_info, int flags)
+
+    Description:
+        Says what is at an address, like `dladdr`, and can also say
+        more through `extra_info` when the flags ask for it. With
+        no flags, nothing extra is written.
+
+    Arguments:
+        address: The address to ask about.
+        info: Where to write the usual answer.
+        extra_info: Where to write the extra answer when the flags
+            ask for one; left alone otherwise.
+        flags: Which extra answer is wanted, or zero for none.
+
+    Returns:
+        Non-zero where the address is in a loaded object, and zero
+        where it is not.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with zero and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "dladdr1",
+            c_int,
+            c_ptr[c_void],
+            c_ptr[dl_info],
+            c_ptr[c_ptr[c_void]],
+            c_int,
+        ](address, info, extra_info, flags)
+    else:
+        return c_int(0)

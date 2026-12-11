@@ -9,6 +9,7 @@ from libc.dlfcn import (
     RTLD_NOW,
     dl_info,
     dladdr,
+    dladdr1,
     dlclose,
     dlerror,
     dlmopen,
@@ -18,7 +19,7 @@ from libc.dlfcn import (
 from libc.stdlib import exit
 from libc.sys.wait import waitpid
 from libc.unistd import fork
-from libc.utils import char_ptr_to_string, is_null, string_to_char_ptr
+from libc.utils import char_ptr_to_string, is_null, null_ptr, string_to_char_ptr
 
 
 def _the_c_library() -> c_ptr[UInt8]:
@@ -154,7 +155,7 @@ def test_a_namespace_that_does_not_exist() raises:
                 ),
                 "a namespace that does not exist is answered with nothing",
             )
-            exit(0)
+            _ = exit(0)
         var status = unsafe_alloc[c_int](1)
         assert_true(
             waitpid(pid, status, 0) == pid,
@@ -168,7 +169,46 @@ def test_a_namespace_that_does_not_exist() raises:
         status.unsafe_free()
 
 
+def test_an_address_is_named_back_with_extra() raises:
+    """`dladdr1` finds the name and the object of an address, as
+    `dladdr` does, and has room for more when the flags ask for
+    it. With no flags the extra room is left alone. The address
+    is one `dlsym` handed back, so the name that comes out is
+    the name that went in.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var handle = _the_c_library()
+        assert_true(Int(UInt(handle)) != 0, "the C library is open")
+        var address = dlsym(handle, string_to_char_ptr("getpid"))
+        assert_true(Int(UInt(address)) != 0, "the symbol has an address")
+        var info = unsafe_alloc[dl_info](1)
+        var extra = unsafe_alloc[c_ptr[c_void]](1)
+        extra[] = null_ptr[c_void]()
+        assert_true(
+            dladdr1(address.unsafe_bitcast[c_void](), info, extra, 0) != 0,
+            "and that address is in a loaded object",
+        )
+        var named = char_ptr_to_string(info[].dli_sname)
+        assert_true(
+            named == String("getpid") or named == String("__getpid"),
+            "the name that comes back is the symbol that went in",
+        )
+        assert_equal(
+            Int(UInt(info[].dli_saddr)),
+            Int(UInt(address)),
+            "the symbol's address being the one asked about",
+        )
+        assert_true(
+            is_null(extra[]),
+            "and no flags leave the extra room alone",
+        )
+        info.unsafe_free()
+        extra.unsafe_free()
+        assert_equal(dlclose(handle), 0, "and the handle goes back")
+
+
 def main() raises:
+    test_an_address_is_named_back_with_extra()
     test_a_namespace_that_does_not_exist()
     test_loading_the_c_library()
     test_an_address_is_named_back()

@@ -138,6 +138,7 @@ ASKED_ON_ONE_PLATFORM = {
     "ecvt_r": "writing a number into a room the caller owns is a GNU word of stdlib.h, and Darwin's library has no symbol for it",
     "fcvt_r": "writing a number with digits counted from the point into a room the caller owns is a GNU word of stdlib.h, and Darwin's library has no symbol for it",
     "dlmopen": "loading a shared object into a namespace of its own is a GNU word of dlfcn.h, and Darwin's library has no symbol for it",
+    "dladdr1": "naming an address and handing back more about it when asked is a GNU word of dlfcn.h, and Darwin's library has no symbol for it",
     "gettext": "finding a message in the current domain is a GNU word of libintl.h, and Darwin's library has no symbol for it",
     "dgettext": "finding a message in a named domain is a GNU word of libintl.h, and Darwin's library has no symbol for it",
     "ngettext": "choosing a message for one or for many is a GNU word of libintl.h, and Darwin's library has no symbol for it",

@@ -145,6 +145,12 @@ All notable changes to this project are documented here. The format follows
   messages are handed back in. All are GNU words of
   `<libintl.h>`; Darwin's library has no symbol for them.
 
+- **`libc.dlfcn` adds `dladdr1`.**
+  Say what an address is in, as `dladdr` does, and hand
+  back more through a room the caller gives it when the
+  flags ask. It is a GNU word of `<dlfcn.h>`; Darwin's
+  library has no symbol for it.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
