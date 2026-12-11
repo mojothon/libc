@@ -15,6 +15,7 @@ from libc.utils import (
 
 from libc.argz import (
     argz_add,
+    argz_add_sep,
     argz_append,
     argz_count,
     argz_create,
@@ -310,7 +311,59 @@ def test_strings_taken_out_put_in_and_changed() raises:
         changed.unsafe_free()
 
 
+def test_strings_cut_and_put_at_the_end() raises:
+    """`argz_add_sep` cuts a string at a separator and puts every
+    piece at the end of a room. Two askings put five strings in
+    one room, in the order they were cut out.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var room = unsafe_alloc[c_ptr[c_char]](1)
+        var length = unsafe_alloc[c_size_t](1)
+        room.unsafe_offset(0)[] = null_ptr[c_char]()
+        length.unsafe_offset(0)[] = 0
+        assert_equal(
+            argz_add_sep(room, length, string_to_char_ptr("a:b:c"), 58),
+            0,
+            "the first string is cut and put in",
+        )
+        assert_equal(
+            Int(length.unsafe_offset(0)[]),
+            6,
+            "and the room holds the three pieces",
+        )
+        assert_equal(
+            Int(argz_count(room.unsafe_offset(0)[], length.unsafe_offset(0)[])),
+            3,
+            "which count as three strings",
+        )
+        assert_equal(
+            argz_add_sep(room, length, string_to_char_ptr("d:e"), 58),
+            0,
+            "and a second string is cut and put in too",
+        )
+        assert_equal(
+            Int(length.unsafe_offset(0)[]),
+            10,
+            "the room grew by two more strings",
+        )
+        assert_equal(
+            Int(argz_count(room.unsafe_offset(0)[], length.unsafe_offset(0)[])),
+            5,
+            "and now holds five",
+        )
+        argz_stringify(room.unsafe_offset(0)[], length.unsafe_offset(0)[], 58)
+        assert_equal(
+            char_ptr_to_string(room.unsafe_offset(0)[]),
+            "a:b:c:d:e",
+            "in the order they were put in",
+        )
+        _ = free(room.unsafe_offset(0)[])
+        room.unsafe_free()
+        length.unsafe_free()
+
+
 def main() raises:
+    test_strings_cut_and_put_at_the_end()
     test_strings_taken_out_put_in_and_changed()
     test_strings_put_at_the_end_and_walked()
     test_an_array_of_strings_round_trips()

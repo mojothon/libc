@@ -467,3 +467,51 @@ def argz_replace(
         ](argz, argz_len, string, with_, replace_count)
     else:
         return c_int(12)
+
+
+def argz_add_sep(
+    argz: c_ptr[c_ptr[c_char]],
+    argz_len: c_ptr[c_size_t],
+    string: c_ptr[c_char],
+    delim: c_int,
+) -> c_int:
+    """GNU libc `argz_add_sep` function.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/argz_add_sep.3.html
+
+    Description:
+        Cuts a string where the separator stands and puts every
+        piece at the end of an argz room, growing the room where
+        it stands. The room and its length are handed back through
+        `argz` and `argz_len`.
+
+    Args:
+        argz: Where the room is, and where a grown room is written.
+        argz_len: Where the length of the room is written.
+        string: The string to cut, ended by a null.
+        delim: The byte that cuts it.
+
+    Returns:
+        0 when the pieces were put in, or the number of the
+        failure.
+
+    Notes:
+        The room belongs to the caller from then on and is given
+        back with `free`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the asking is answered with a failure and nothing is
+        written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "argz_add_sep",
+            c_int,
+            c_ptr[c_ptr[c_char]],
+            c_ptr[c_size_t],
+            c_ptr[c_char],
+            c_int,
+        ](argz, argz_len, string, delim)
+    else:
+        return c_int(12)

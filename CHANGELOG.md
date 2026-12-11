@@ -115,6 +115,11 @@ All notable changes to this project are documented here. The format follows
   entries that hold no value. Both are GNU words of `<envz.h>`;
   Darwin's library has no symbol for either.
 
+- **`libc.argz` adds `argz_add_sep`.**
+  Cut a string at a separator and put every piece at the
+  end of a room. It is a GNU word of `<argz.h>`; Darwin's
+  library has no symbol for it.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

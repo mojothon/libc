@@ -134,6 +134,7 @@ ASKED_ON_ONE_PLATFORM = {
     "argz_create": "laying an array of strings into a room the library makes is a GNU word of argz.h, and Darwin's library has no symbol for it",
     "argz_extract": "writing a pointer to each string in such a room back into an array is a GNU word of argz.h, and Darwin's library has no symbol for it",
     "argz_add": "putting one string at the end of an argz room is a GNU word of argz.h, and Darwin's library has no symbol for it",
+    "argz_add_sep": "cutting a string at a separator and putting every piece at the end of an argz room is a GNU word of argz.h, and Darwin's library has no symbol for it",
     "argz_append": "putting a whole argz room at the end of another is a GNU word of argz.h, and Darwin's library has no symbol for it",
     "argz_next": "walking from one string in an argz room to the next is a GNU word of argz.h, and Darwin's library has no symbol for it",
     "argz_delete": "taking a string out of an argz room is a GNU word of argz.h, and Darwin's library has no symbol for it",
