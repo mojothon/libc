@@ -103,10 +103,21 @@ from libc.pthread import (
     pthread_spin_lock,
     pthread_spin_trylock,
     pthread_spin_unlock,
+    PTHREAD_BARRIER_SERIAL_THREAD,
     PTHREAD_PROCESS_PRIVATE,
+    PTHREAD_PROCESS_SHARED,
     pthread_spinlock_t,
     pthread_getname_np,
     pthread_setname_np,
+    pthread_barrier_destroy,
+    pthread_barrier_init,
+    pthread_barrier_wait,
+    pthread_barrier_t,
+    pthread_barrierattr_destroy,
+    pthread_barrierattr_getpshared,
+    pthread_barrierattr_init,
+    pthread_barrierattr_setpshared,
+    pthread_barrierattr_t,
 )
 from libc.signal import (
     SIGWINCH,
@@ -1011,6 +1022,80 @@ def test_a_thread_that_ends_through_pthread_exit() raises:
     id.unsafe_free()
 
 
+def test_a_barrier_lets_the_waiting_through() raises:
+    """`pthread_barrier_init` makes a place where threads wait for
+    one another, and a barrier made for one thread lets it through
+    at once -- telling it that it is the one that let the others
+    through. The attribute object chooses whether a barrier can be
+    shared between processes, and starts private. Darwin's libSystem
+    has no symbols for the barrier family.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var barrier = unsafe_alloc[pthread_barrier_t](1)
+        barrier.unsafe_offset(0)[] = pthread_barrier_t()
+        assert_equal(
+            Int(
+                pthread_barrier_init(
+                    barrier, null_ptr[pthread_barrierattr_t](), 1
+                )
+            ),
+            0,
+            "a barrier for one thread is made",
+        )
+        assert_equal(
+            Int(pthread_barrier_wait(barrier)),
+            Int(PTHREAD_BARRIER_SERIAL_THREAD),
+            "and the one thread is told it let the others through",
+        )
+        assert_equal(
+            Int(pthread_barrier_destroy(barrier)),
+            0,
+            "and the barrier is given back",
+        )
+        barrier.unsafe_free()
+        var attr = unsafe_alloc[pthread_barrierattr_t](1)
+        attr.unsafe_offset(0)[] = pthread_barrierattr_t()
+        assert_equal(
+            Int(pthread_barrierattr_init(attr)),
+            0,
+            "the attribute object is made",
+        )
+        var shared = unsafe_alloc[Int32](1)
+        shared[] = -99
+        assert_equal(
+            Int(pthread_barrierattr_getpshared(attr, shared)),
+            0,
+            "and its sharing is read",
+        )
+        assert_equal(
+            Int(shared[]),
+            Int(PTHREAD_PROCESS_PRIVATE),
+            "it starts private",
+        )
+        assert_equal(
+            Int(pthread_barrierattr_setpshared(attr, PTHREAD_PROCESS_SHARED)),
+            0,
+            "and is made shared",
+        )
+        assert_equal(
+            Int(pthread_barrierattr_getpshared(attr, shared)),
+            0,
+            "the reading asks again",
+        )
+        assert_equal(
+            Int(shared[]),
+            Int(PTHREAD_PROCESS_SHARED),
+            "and hears it is shared",
+        )
+        assert_equal(
+            Int(pthread_barrierattr_destroy(attr)),
+            0,
+            "and the attribute object is given back",
+        )
+        attr.unsafe_free()
+        shared.unsafe_free()
+
+
 def main() raises:
     test_the_attribute_object()
     test_the_scheduling_settings()
@@ -1029,6 +1114,7 @@ def main() raises:
     test_the_refusal_for_a_semaphore_the_room_says_is_busy()
     test_a_clock_that_counts_one_thread_own_work()
     test_a_lock_spun_until_it_is_free()
+    test_a_barrier_lets_the_waiting_through()
     test_a_thread_named_again_by_the_name_it_goes_by()
     print("test_pthread: ok")
 

@@ -6,7 +6,7 @@
 from std.memory import Pointer
 from std.ffi import external_call
 from std.sys import CompilationTarget
-from libc.constant import Int32, c_int, c_ptr, c_size_t, c_void
+from libc.constant import Int32, c_int, c_ptr, c_size_t, c_uint, c_void
 from libc.sched import sched_param
 from libc.time import timespec
 
@@ -3142,3 +3142,238 @@ def pthread_setname_np(thread: pthread_t, name: c_ptr[UInt8]) -> c_int:
     return external_call["pthread_setname_np", c_int, pthread_t, c_ptr[UInt8]](
         thread, name
     )
+
+
+# What a thread that waits on a barrier is answered when the last
+# thread arrives: one of them is told it is the one that let the
+# others through, and that one is this number.
+comptime PTHREAD_BARRIER_SERIAL_THREAD: Int32 = -1
+
+
+struct pthread_barrier_t:
+    """An opaque `pthread_barrier_t` from `<pthread.h>`.
+
+    glibc's is 32 bytes. Every call takes it by pointer, so libc
+    only ever writes into it, and the members are not exposed.
+    Zeroing one is not initialising it.
+    """
+
+    var _opaque: Array[UInt64, 4]
+
+    def __init__(out self):
+        """Zeroes the object. `pthread_barrier_init` is what makes it
+        usable.
+        """
+        self._opaque = Array[UInt64, 4](fill=0)
+
+
+struct pthread_barrierattr_t:
+    """An opaque `pthread_barrierattr_t` from `<pthread.h>`.
+
+    glibc's is 4 bytes, and this holds two words for the same
+    reason the other attribute objects do: every call takes it by
+    pointer and the members are not exposed.
+    """
+
+    var _opaque: Array[UInt64, 2]
+
+    def __init__(out self):
+        """Zeroes the object. `pthread_barrierattr_init` is what makes
+        it usable.
+        """
+        self._opaque = Array[UInt64, 2](fill=0)
+
+
+def pthread_barrier_init(
+    barrier: c_ptr[pthread_barrier_t],
+    attr: c_ptr[pthread_barrierattr_t],
+    count: c_uint,
+) -> Int32:
+    """C library <pthread.h> function `pthread_barrier_init`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_barrier_init.3.html
+
+    Description:
+        Makes `barrier` a place where `count` threads wait until all
+        of them have arrived.
+
+    Args:
+        barrier: The storage the barrier is made in.
+        attr: The attributes to make it with, or null for the usual
+            ones.
+        count: How many threads arrive before they all go on.
+
+    Returns:
+        0 on success, or the number of an error.
+
+    Notes:
+        Darwin's libSystem has no symbols for the barrier family.
+    """
+    return external_call[
+        "pthread_barrier_init",
+        Int32,
+        c_ptr[pthread_barrier_t],
+        c_ptr[pthread_barrierattr_t],
+        c_uint,
+    ](barrier, attr, count)
+
+
+def pthread_barrier_destroy(barrier: c_ptr[pthread_barrier_t]) -> Int32:
+    """C library <pthread.h> function `pthread_barrier_destroy`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_barrier_destroy.3.html
+
+    Description:
+        Gives back the storage `pthread_barrier_init` made into a
+        barrier. No thread may be waiting on it when this is asked.
+
+    Args:
+        barrier: The barrier whose storage is given back.
+
+    Returns:
+        0 on success, or the number of an error.
+
+    Notes:
+        Darwin's libSystem has no symbols for the barrier family.
+    """
+    return external_call[
+        "pthread_barrier_destroy", Int32, c_ptr[pthread_barrier_t]
+    ](barrier)
+
+
+def pthread_barrier_wait(barrier: c_ptr[pthread_barrier_t]) -> Int32:
+    """C library <pthread.h> function `pthread_barrier_wait`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_barrier_wait.3.html
+
+    Description:
+        Stands at the barrier until as many threads have arrived as
+        it was made for, then goes on. One of the threads is told it
+        is the one that let the others through, with
+        `PTHREAD_BARRIER_SERIAL_THREAD`.
+
+    Args:
+        barrier: The barrier to stand at.
+
+    Returns:
+        0 or `PTHREAD_BARRIER_SERIAL_THREAD` on success, or the
+        number of an error.
+
+    Notes:
+        Darwin's libSystem has no symbols for the barrier family.
+    """
+    return external_call[
+        "pthread_barrier_wait", Int32, c_ptr[pthread_barrier_t]
+    ](barrier)
+
+
+def pthread_barrierattr_init(attr: c_ptr[pthread_barrierattr_t]) -> Int32:
+    """C library <pthread.h> function `pthread_barrierattr_init`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_barrierattr_init.3.html
+
+    Description:
+        Makes `attr` an attribute object for a barrier, with the
+        usual settings.
+
+    Args:
+        attr: The attribute object to be initialized.
+
+    Returns:
+        0 on success, or the number of an error.
+
+    Notes:
+        Darwin's libSystem has no symbols for the barrier family.
+    """
+    return external_call[
+        "pthread_barrierattr_init", Int32, c_ptr[pthread_barrierattr_t]
+    ](attr)
+
+
+def pthread_barrierattr_destroy(attr: c_ptr[pthread_barrierattr_t]) -> Int32:
+    """C library <pthread.h> function `pthread_barrierattr_destroy`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_barrierattr_destroy.3.html
+
+    Description:
+        Gives back the attribute object made by
+        `pthread_barrierattr_init`.
+
+    Args:
+        attr: The attribute object to be destroyed.
+
+    Returns:
+        0 on success, or the number of an error.
+
+    Notes:
+        Darwin's libSystem has no symbols for the barrier family.
+    """
+    return external_call[
+        "pthread_barrierattr_destroy", Int32, c_ptr[pthread_barrierattr_t]
+    ](attr)
+
+
+def pthread_barrierattr_getpshared(
+    attr: c_ptr[pthread_barrierattr_t], pshared: c_ptr[Int32]
+) -> Int32:
+    """C library <pthread.h> function `pthread_barrierattr_getpshared`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_barrierattr_getpshared.3.html
+
+    Description:
+        Writes through `pshared` whether a barrier made from this
+        attribute object can be shared between processes.
+
+    Args:
+        attr: The attribute object to be queried.
+        pshared: Where the setting is written.
+
+    Returns:
+        0 on success, or the number of an error.
+
+    Notes:
+        Darwin's libSystem has no symbols for the barrier family.
+    """
+    return external_call[
+        "pthread_barrierattr_getpshared",
+        Int32,
+        c_ptr[pthread_barrierattr_t],
+        c_ptr[Int32],
+    ](attr, pshared)
+
+
+def pthread_barrierattr_setpshared(
+    attr: c_ptr[pthread_barrierattr_t], pshared: Int32
+) -> Int32:
+    """C library <pthread.h> function `pthread_barrierattr_setpshared`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_barrierattr_setpshared.3.html
+
+    Description:
+        Sets whether a barrier made from this attribute object can
+        be shared between processes.
+
+    Args:
+        attr: The attribute object to be set.
+        pshared: `PTHREAD_PROCESS_SHARED` or
+            `PTHREAD_PROCESS_PRIVATE`.
+
+    Returns:
+        0 on success, or the number of an error.
+
+    Notes:
+        Darwin's libSystem has no symbols for the barrier family.
+    """
+    return external_call[
+        "pthread_barrierattr_setpshared",
+        Int32,
+        c_ptr[pthread_barrierattr_t],
+        Int32,
+    ](attr, pshared)

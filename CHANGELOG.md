@@ -163,6 +163,14 @@ All notable changes to this project are documented here. The format follows
   when quoting is asked for. It is a GNU word of `<glob.h>`;
   Darwin's library has no symbol for it.
 
+- **`libc.pthread` adds the barrier family.**
+  `pthread_barrier_init`, `pthread_barrier_wait` and
+  `pthread_barrier_destroy` make a place where threads wait
+  for one another, with `pthread_barrierattr_init`,
+  `pthread_barrierattr_destroy`, `pthread_barrierattr_getpshared`
+  and `pthread_barrierattr_setpshared` for the attribute
+  object. Darwin's libSystem has no symbols for the family.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

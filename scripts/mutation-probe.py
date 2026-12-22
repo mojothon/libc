@@ -1012,6 +1012,11 @@ NO_OBSERVATION = {
         "the same pair again for the condition's attributes, for the same "
         "reason and with the same measurement behind it"
     ),
+    "pthread_barrierattr_destroy->pthread_barrierattr_init": (
+        "the same pair again for the barrier's attributes: `_destroy` "
+        "answers 0 and leaves the object behind, which is not one that "
+        "may be read"
+    ),
     # The locked and the unlocked spelling of one byte in and one byte out, five
     # times over. What they differ in is whether the stream's lock is held for
     # the length of the move, and the only way to see a lock is to have someone
