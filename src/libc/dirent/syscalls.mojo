@@ -480,6 +480,41 @@ def alphasort(a: c_ptr[c_ptr[dirent]], b: c_ptr[c_ptr[dirent]]) -> Int32:
     ](a, b)
 
 
+def versionsort(a: c_ptr[c_ptr[dirent]], b: c_ptr[c_ptr[dirent]]) -> Int32:
+    """GNU libc <dirent.h> function `versionsort`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/scandir.3.html
+
+    Description:
+        How `scandir` would sort its entries by the version in a name:
+        two runs of digits are compared as numbers, so `file2` sorts
+        before `file10` where `alphasort` puts `file10` first.
+
+    Args:
+        a: Where one entry's pointer lives — `namelist` plus an index,
+            not the entry itself.
+        b: Where the other one's does.
+
+    Returns:
+        Below 0 when the first name sorts before the second, above 0
+        when it sorts after, and 0 when the two sort together.
+
+    Notes:
+        Fn signature:
+        `int versionsort(const struct dirent **a, const struct dirent **b)`.
+
+        This is a GNU word: where the C library has no symbol behind
+        it, the two names are answered as sorting together.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "versionsort", Int32, c_ptr[c_ptr[dirent]], c_ptr[c_ptr[dirent]]
+        ](a, b)
+    else:
+        return Int32(0)
+
+
 def readdir_r(
     arg: c_ptr[DIR], entry: c_ptr[dirent], result: c_ptr[c_ptr[dirent]]
 ) -> Int32:

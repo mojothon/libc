@@ -171,6 +171,12 @@ All notable changes to this project are documented here. The format follows
   and `pthread_barrierattr_setpshared` for the attribute
   object. Darwin's libSystem has no symbols for the family.
 
+- **`libc.dirent` adds `versionsort`.**
+  Sort two names by the numbers in them, so `file2` sorts
+  before `file10` where `alphasort` puts `file10` first. It
+  is a GNU word of `<dirent.h>`; Darwin's library has no
+  symbol for it.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

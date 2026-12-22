@@ -35,6 +35,7 @@ from libc.dirent import (
     scandirat,
     seekdir,
     telldir,
+    versionsort,
 )
 from libc.fcntl import open
 from libc.stdlib import free
@@ -248,6 +249,59 @@ def test_alphasort_puts_two_names_where_strcmp_puts_them() raises:
 
     list.unsafe_free()
     path.unsafe_free()
+
+
+def test_versionsort_compares_names_by_version() raises:
+    """`versionsort` orders two names by the numbers in them: "file2"
+    sorts before "file10" where `alphasort` puts "file10" first. The
+    records are built here rather than read from a directory, so the
+    pair is the same on every machine. It is a GNU word and Darwin's
+    library has no symbol for it.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var a = unsafe_alloc[dirent](1)
+        var b = unsafe_alloc[dirent](1)
+        a.unsafe_offset(0)[] = dirent()
+        b.unsafe_offset(0)[] = dirent()
+        var name_a = "file2"
+        var name_b = "file10"
+        var bytes_a = a.unsafe_bitcast[UInt8]().unsafe_offset(
+            DIRENT_NAME_OFFSET
+        )
+        var bytes_b = b.unsafe_bitcast[UInt8]().unsafe_offset(
+            DIRENT_NAME_OFFSET
+        )
+        for i in range(name_a.byte_length()):
+            bytes_a.unsafe_offset(i)[] = UInt8(ord(name_a[byte=i]))
+        bytes_a.unsafe_offset(name_a.byte_length())[] = 0
+        for i in range(name_b.byte_length()):
+            bytes_b.unsafe_offset(i)[] = UInt8(ord(name_b[byte=i]))
+        bytes_b.unsafe_offset(name_b.byte_length())[] = 0
+        var pair = unsafe_alloc[c_ptr[dirent]](2)
+        pair.unsafe_offset(0)[] = a
+        pair.unsafe_offset(1)[] = b
+        var pa = pair.unsafe_offset(0)
+        var pb = pair.unsafe_offset(1)
+        assert_true(
+            Int(versionsort(pa, pb)) < 0,
+            "file2 sorts before file10 by version",
+        )
+        assert_true(
+            Int(versionsort(pb, pa)) > 0,
+            "and file10 sorts after it",
+        )
+        assert_equal(
+            Int(versionsort(pa, pa)),
+            0,
+            "a name is equal to itself",
+        )
+        assert_true(
+            Int(alphasort(pa, pb)) > 0,
+            "where the plain name order puts file10 first",
+        )
+        pair.unsafe_free()
+        a.unsafe_free()
+        b.unsafe_free()
 
 
 def test_readdir_r_reads_what_readdir_reads() raises:
@@ -763,6 +817,7 @@ def main() raises:
     test_scandir_on_something_that_is_not_a_directory()
     test_the_reading_done_at_a_number()
     test_alphasort_puts_two_names_where_strcmp_puts_them()
+    test_versionsort_compares_names_by_version()
     test_readdir_r_reads_what_readdir_reads()
     test_the_type_of_each_entry_and_the_room_its_record_takes()
     test_what_the_directory_says_raw()
