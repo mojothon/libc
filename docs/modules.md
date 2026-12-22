@@ -31,7 +31,7 @@ the bottom.
 | `libc.sys.sysinfo` | `<sys/sysinfo.h>` | 18 |
 | `libc.sys.sysmacros` | `<sys/sysmacros.h>` the two numbers inside a device number | 3 |
 | `libc.sys.timer` | `<time.h>` the timers Darwin does not have | 12 |
-| `libc.pthread` | `<pthread.h>` | 133 |
+| `libc.pthread` | `<pthread.h>` | 135 |
 | `libc.threads` | `<threads.h>` Linux only, the C11 threads | 40 |
 | `libc.string` | `<string.h>` | 61 |
 | `libc.stdio` | `<stdio.h>` output, buffering, pipes | 48 |
@@ -184,7 +184,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1301 bindings are asked something, and the 3 that are not have a reason.
+1303 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -239,6 +239,9 @@ other platform's C library has no such call.
 - `versionsort` is the comparator that sorts two names by the
   numbers in them; it is a GNU word of `<dirent.h>`, and Darwin's
   library has no symbol for it.
+- `pthread_condattr_getclock` and `pthread_condattr_setclock`
+  choose which clock a condition variable counts time by; Darwin's
+  libSystem declares neither and has no symbol for either.
 - `pthread_setname_np` is the naming again of one thread by the name it is given; Darwin's
   libSystem has a call of the same name that takes only the name -- the naming of the
   thread that asks and no other -- so the thread-taking one is asked where the kernel
@@ -771,7 +774,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 176 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 178 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

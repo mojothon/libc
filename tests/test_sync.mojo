@@ -41,8 +41,10 @@ from libc.pthread import (
     pthread_cond_wait,
     pthread_cond_timedwait,
     pthread_condattr_destroy,
+    pthread_condattr_getclock,
     pthread_condattr_getpshared,
     pthread_condattr_init,
+    pthread_condattr_setclock,
     pthread_condattr_setpshared,
     pthread_condattr_t,
     pthread_mutex_destroy,
@@ -71,7 +73,7 @@ from libc.stdlib import exit
 from libc.sys.mman import mmap, munmap
 from libc.signal import SIGKILL, kill
 from libc.sys.wait import WIFEXITED, WEXITSTATUS, WNOHANG, waitpid
-from libc.time import CLOCK_REALTIME, clock_gettime, timespec
+from libc.time import CLOCK_MONOTONIC, CLOCK_REALTIME, clock_gettime, timespec
 from libc.unistd import fork, usleep
 from libc.utils import null_ptr
 
@@ -487,6 +489,61 @@ def _the_read_write_lock_exercise() raises:
     rwlock.unsafe_free()
 
 
+def test_the_condition_attributes_choose_a_clock() raises:
+    """`pthread_condattr_getclock` and `pthread_condattr_setclock` choose
+    which clock a condition counts time by. A new attribute counts
+    real time; choosing monotonic time changes the answer to the clock
+    question and leaves the process-sharing answer alone. Darwin's
+    libSystem has no symbols for either call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var attr = _a_cond_attribute()
+        var out = unsafe_alloc[Int32](1)
+        assert_equal(
+            pthread_condattr_getclock(attr, out), 0, "the clock reads back"
+        )
+        assert_equal(
+            out.unsafe_offset(0)[],
+            CLOCK_REALTIME,
+            "and a new one counts real time",
+        )
+        assert_equal(
+            pthread_condattr_setclock(attr, CLOCK_MONOTONIC),
+            0,
+            "monotonic time is chosen",
+        )
+        assert_equal(pthread_condattr_getclock(attr, out), 0, "and reads back")
+        assert_equal(
+            out.unsafe_offset(0)[],
+            CLOCK_MONOTONIC,
+            "as monotonic time",
+        )
+        assert_equal(
+            pthread_condattr_getpshared(attr, out),
+            0,
+            "the sharing answer still reads",
+        )
+        assert_equal(
+            out.unsafe_offset(0)[],
+            PTHREAD_PROCESS_PRIVATE,
+            "and the clock did not change it",
+        )
+        assert_equal(
+            pthread_condattr_setclock(attr, CLOCK_REALTIME),
+            0,
+            "real time goes back",
+        )
+        assert_equal(pthread_condattr_getclock(attr, out), 0, "and reads back")
+        assert_equal(
+            out.unsafe_offset(0)[],
+            CLOCK_REALTIME,
+            "as real time again",
+        )
+        out.unsafe_free()
+        _ = pthread_condattr_destroy(attr)
+        attr.unsafe_free()
+
+
 def test_a_read_write_lock_takes_for_reading_and_writing() raises:
     """The lock exercise, run where a stop answering can be harvested.
 
@@ -607,6 +664,7 @@ def main() raises:
     test_waking_nobody_is_not_an_error()
     test_waiting_for_a_time_that_has_gone()
     test_the_condition_attributes_go_both_ways()
+    test_the_condition_attributes_choose_a_clock()
     test_a_read_write_lock_takes_for_reading_and_writing()
     test_a_read_write_lock_can_be_made_from_attributes()
     test_the_rwlock_attribute_object_is_the_size_it_has_to_be()

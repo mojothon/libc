@@ -1318,6 +1318,86 @@ def pthread_condattr_setpshared(
     ](attr, pshared)
 
 
+def pthread_condattr_getclock(
+    attr: c_ptr[pthread_condattr_t], clock_id: c_ptr[Int32]
+) -> Int32:
+    """C library <pthread.h> function `pthread_condattr_getclock`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_condattr_getclock.3p.html
+
+    Prototype:
+        int pthread_condattr_getclock(const pthread_condattr_t *restrict attr,
+                                      clockid_t *restrict clock_id)
+
+    Description:
+        Says which clock a condition variable made from `attr` counts
+        time by: the answer is written where `clock_id` points.
+
+    Args:
+        attr: The attributes.
+        clock_id: Where the clock number is to be written, as
+            `CLOCK_REALTIME` or `CLOCK_MONOTONIC`.
+
+    Returns:
+        0 on success, or the error number on failure.
+
+    Notes:
+        Darwin's libSystem declares neither this call nor
+        `pthread_condattr_setclock`, and has no symbols for them.
+        A call here writes nothing and answers -1.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_condattr_getclock",
+            Int32,
+            c_ptr[pthread_condattr_t],
+            c_ptr[Int32],
+        ](attr, clock_id)
+    else:
+        return Int32(-1)
+
+
+def pthread_condattr_setclock(
+    attr: c_ptr[pthread_condattr_t], clock_id: Int32
+) -> Int32:
+    """C library <pthread.h> function `pthread_condattr_setclock`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_condattr_setclock.3p.html
+
+    Prototype:
+        int pthread_condattr_setclock(pthread_condattr_t *attr,
+                                      clockid_t clock_id)
+
+    Description:
+        Chooses which clock a condition variable made from `attr`
+        counts time by.
+
+    Args:
+        attr: The attributes, from `pthread_condattr_init`.
+        clock_id: `CLOCK_REALTIME` or `CLOCK_MONOTONIC`.
+
+    Returns:
+        0 on success, or `EINVAL` where the clock is not one the
+        condition can count by.
+
+    Notes:
+        Darwin's libSystem declares neither this call nor
+        `pthread_condattr_getclock`, and has no symbols for them.
+        A call here changes nothing and answers -1.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_condattr_setclock",
+            Int32,
+            c_ptr[pthread_condattr_t],
+            Int32,
+        ](attr, clock_id)
+    else:
+        return Int32(-1)
+
+
 def pthread_rwlock_init(
     rwlock: c_ptr[pthread_rwlock_t], attr: c_ptr[pthread_rwlockattr_t]
 ) -> Int32:

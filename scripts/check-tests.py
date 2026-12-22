@@ -142,6 +142,8 @@ ASKED_ON_ONE_PLATFORM = {
     "dlinfo": "saying something about a loaded object, such as its namespace, is a GNU word of dlfcn.h, and Darwin's library has no symbol for it",
     "glob_pattern_p": "saying whether a pattern holds characters that make glob match more than one name is a GNU word of glob.h, and Darwin's library has no symbol for it",
     "versionsort": "sorting two names by the numbers in them is a GNU word of dirent.h, and Darwin's library has no symbol for it",
+    "pthread_condattr_getclock": "reading which clock a condition variable counts by -- Darwin's libSystem declares neither clock attribute call and has no symbol for either",
+    "pthread_condattr_setclock": "choosing which clock a condition variable counts by -- Darwin's libSystem declares neither clock attribute call and has no symbol for either",
     "gettext": "finding a message in the current domain is a GNU word of libintl.h, and Darwin's library has no symbol for it",
     "dgettext": "finding a message in a named domain is a GNU word of libintl.h, and Darwin's library has no symbol for it",
     "ngettext": "choosing a message for one or for many is a GNU word of libintl.h, and Darwin's library has no symbol for it",

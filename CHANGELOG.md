@@ -177,6 +177,12 @@ All notable changes to this project are documented here. The format follows
   is a GNU word of `<dirent.h>`; Darwin's library has no
   symbol for it.
 
+- **`libc.pthread` adds the condition clock attributes.**
+  `pthread_condattr_getclock` and `pthread_condattr_setclock`
+  read and choose which clock a condition variable counts
+  time by. Darwin's libSystem declares neither call and has
+  no symbol for either.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
