@@ -183,6 +183,11 @@ All notable changes to this project are documented here. The format follows
   time by. Darwin's libSystem declares neither call and has
   no symbol for either.
 
+- **`libc.pthread` adds the old stack address attributes.**
+  `pthread_attr_getstackaddr` and `pthread_attr_setstackaddr`
+  ask only where a thread's stack starts, the older pair beside
+  `pthread_attr_getstack` and `pthread_attr_setstack`.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

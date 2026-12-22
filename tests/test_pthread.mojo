@@ -53,6 +53,7 @@ from libc.pthread import (
     pthread_attr_getschedpolicy,
     pthread_attr_getscope,
     pthread_attr_getstack,
+    pthread_attr_getstackaddr,
     pthread_attr_getstacksize,
     pthread_attr_init,
     pthread_attr_setdetachstate,
@@ -62,6 +63,7 @@ from libc.pthread import (
     pthread_attr_setschedpolicy,
     pthread_attr_setscope,
     pthread_attr_setstack,
+    pthread_attr_setstackaddr,
     pthread_attr_setstacksize,
     pthread_attr_t,
     pthread_cancel,
@@ -225,6 +227,42 @@ def test_the_attribute_object() raises:
     size.unsafe_free()
     guard.unsafe_free()
     state.unsafe_free()
+    attr.unsafe_free()
+
+
+def test_the_old_stack_address_reads_back() raises:
+    """`pthread_attr_getstackaddr` and `pthread_attr_setstackaddr` are
+    the older pair that asks only where a thread's stack starts. A new
+    attribute leaves the choice to the system, writing an address in
+    reads back, and `pthread_attr_init` puts it back to nothing.
+    """
+    var attr = unsafe_alloc[pthread_attr_t](1)
+    assert_equal(pthread_attr_init(attr), 0, "an attribute object is made")
+    var out = unsafe_alloc[c_ptr[c_void]](1)
+    assert_equal(pthread_attr_getstackaddr(attr, out), 0, "the address is read")
+    assert_equal(
+        Int(out.unsafe_offset(0)[]), 0, "and a new one leaves it to the system"
+    )
+    var marker = unsafe_alloc[Int](1)
+    marker.unsafe_offset(0)[] = 7
+    var address = marker.unsafe_bitcast[c_void]()
+    assert_equal(
+        pthread_attr_setstackaddr(attr, address), 0, "an address is chosen"
+    )
+    assert_equal(pthread_attr_getstackaddr(attr, out), 0, "and read back")
+    assert_equal(
+        Int(out.unsafe_offset(0)[]), Int(address), "as the one that was chosen"
+    )
+    assert_equal(pthread_attr_init(attr), 0, "init fills it in again")
+    assert_equal(pthread_attr_getstackaddr(attr, out), 0)
+    assert_equal(
+        Int(out.unsafe_offset(0)[]),
+        0,
+        "and the choice is left to the system again",
+    )
+    assert_equal(pthread_attr_destroy(attr), 0, "destroy takes it back")
+    marker.unsafe_free()
+    out.unsafe_free()
     attr.unsafe_free()
 
 
@@ -1098,6 +1136,7 @@ def test_a_barrier_lets_the_waiting_through() raises:
 
 def main() raises:
     test_the_attribute_object()
+    test_the_old_stack_address_reads_back()
     test_the_scheduling_settings()
     test_the_scheduling_parameters_of_this_thread()
     test_which_thread_and_whether_it_may_end()

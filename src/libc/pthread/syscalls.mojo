@@ -312,6 +312,79 @@ def pthread_attr_getstacksize(
     ](attr, stacksize)
 
 
+def pthread_attr_getstackaddr(
+    attr: c_ptr[pthread_attr_t], stackaddr: c_ptr[c_ptr[c_void]]
+) -> Int32:
+    """C library <pthread.h> function `pthread_attr_getstackaddr`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_attr_getstackaddr.3.html
+
+    Prototype:
+        int pthread_attr_getstackaddr(const pthread_attr_t *restrict attr,
+                                      void **restrict stackaddr)
+
+    Description:
+        Writes through `stackaddr` the address the stack of a thread
+        made from `attr` is to start at, or null where the system is
+        left to choose.
+
+    Args:
+        attr: The attribute object to be queried.
+        stackaddr: Where the address is written.
+
+    Returns:
+        0 on success, or an error number.
+
+    Notes:
+        This is the older form of the stack address question;
+        `pthread_attr_getstack` also asks the size beside it. POSIX
+        marks this pair obsolete and the C library keeps the symbols.
+    """
+    return external_call[
+        "pthread_attr_getstackaddr",
+        Int32,
+        c_ptr[pthread_attr_t],
+        c_ptr[c_ptr[c_void]],
+    ](attr, stackaddr)
+
+
+def pthread_attr_setstackaddr(
+    attr: c_ptr[pthread_attr_t], stackaddr: c_ptr[c_void]
+) -> Int32:
+    """C library <pthread.h> function `pthread_attr_setstackaddr`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_attr_setstackaddr.3.html
+
+    Prototype:
+        int pthread_attr_setstackaddr(pthread_attr_t *attr,
+                                      void *stackaddr)
+
+    Description:
+        Chooses the address the stack of a thread made from `attr` is
+        to start at; null leaves the choice to the system.
+
+    Args:
+        attr: The attribute object to be set.
+        stackaddr: The address the stack is to start at.
+
+    Returns:
+        0 on success, or an error number.
+
+    Notes:
+        This is the older form of the stack address question;
+        `pthread_attr_setstack` also writes the size beside it. POSIX
+        marks this pair obsolete and the C library keeps the symbols.
+    """
+    return external_call[
+        "pthread_attr_setstackaddr",
+        Int32,
+        c_ptr[pthread_attr_t],
+        c_ptr[c_void],
+    ](attr, stackaddr)
+
+
 def pthread_condattr_destroy(attr: c_ptr[pthread_condattr_t]) -> Int32:
     """C library <pthread.h> function `pthread_condattr_destroy`.
 
