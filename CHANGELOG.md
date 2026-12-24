@@ -216,6 +216,12 @@ All notable changes to this project are documented here. The format follows
   and `PTHREAD_MUTEX_ROBUST` naming the two kinds. Darwin's
   libSystem has no symbols for any of them.
 
+- **`libc.pthread` adds the non-standard join calls.**
+  `pthread_tryjoin_np` joins a thread only if it has ended,
+  `pthread_timedjoin_np` waits for it until a moment on the wall
+  clock, and `pthread_clockjoin_np` waits until a moment on the
+  clock named. Darwin's libSystem has no symbols for any of them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

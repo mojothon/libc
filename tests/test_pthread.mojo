@@ -88,6 +88,9 @@ from libc.pthread import (
     pthread_setcanceltype,
     pthread_setspecific,
     pthread_sigmask,
+    pthread_clockjoin_np,
+    pthread_timedjoin_np,
+    pthread_tryjoin_np,
     pthread_t,
     pthread_testcancel,
     sem_close,
@@ -1278,6 +1281,145 @@ def test_the_semaphore_waits_on_an_explicit_clock() raises:
         u.unsafe_free()
 
 
+def _the_thread_that_ends_after_a_moment(arg: c_ptr[c_void]) -> c_ptr[c_void]:
+    """What the second thread runs: after a moment it ends, answering
+    the pointer it was handed.
+
+    Args:
+        arg: The pointer to answer with.
+
+    Returns:
+        The same pointer, which is what the join hands back.
+    """
+    _ = usleep(300000)
+    return arg
+
+
+def test_the_join_calls_give_up_at_a_moment() raises:
+    """`pthread_tryjoin_np`, `pthread_timedjoin_np` and
+    `pthread_clockjoin_np` wait for a thread no later than a moment.
+
+    A thread still running is refused by the try with `EBUSY`, and the
+    two timed joins give up at the moment with `ETIMEDOUT` -- on the
+    wall clock for one and on the clock named for the other, where a
+    clock the system does not keep is refused with `EINVAL`. Once the
+    thread ends each joins it, and the pointer it answered comes back
+    through `retval`. Darwin's libSystem has no symbols for these
+    calls.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var token = unsafe_alloc[UInt8](8)
+        for i in range(8):
+            token.unsafe_offset(i)[] = 0
+        token.unsafe_offset(0)[] = 42
+        var id = unsafe_alloc[pthread_t](1)
+        var answer = unsafe_alloc[c_ptr[c_void]](1)
+        answer.unsafe_offset(0)[] = null_ptr[c_void]()
+        var slow: def(c_ptr[c_void]) thin -> c_ptr[
+            c_void
+        ] = _the_thread_that_ends_after_a_moment
+        assert_equal(
+            pthread_create(
+                id,
+                null_ptr[pthread_attr_t](),
+                slow,
+                token.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a thread is started",
+        )
+        var moment = unsafe_alloc[timespec](1)
+        moment.unsafe_offset(0)[] = _moment_after_on_a_clock(CLOCK_REALTIME, 50)
+        assert_equal(
+            pthread_timedjoin_np(id.unsafe_offset(0)[], answer, moment),
+            Int32(ETIMEDOUT),
+            "the timed join gives up at the moment",
+        )
+        assert_equal(
+            pthread_tryjoin_np(id.unsafe_offset(0)[], answer),
+            Int32(EBUSY),
+            "and the thread is still running",
+        )
+        moment.unsafe_offset(0)[] = _moment_after_on_a_clock(
+            CLOCK_MONOTONIC, 1000
+        )
+        assert_equal(
+            pthread_clockjoin_np(
+                id.unsafe_offset(0)[], answer, Int32(12345), moment
+            ),
+            Int32(EINVAL),
+            "a clock the system does not keep is refused",
+        )
+        assert_equal(
+            pthread_clockjoin_np(
+                id.unsafe_offset(0)[], answer, CLOCK_MONOTONIC, moment
+            ),
+            0,
+            "and the thread is joined on the clock named",
+        )
+        assert_equal(
+            answer.unsafe_offset(0)[]
+            .unsafe_bitcast[UInt8]()
+            .unsafe_offset(0)[],
+            UInt8(42),
+            "with the pointer it answered",
+        )
+        answer.unsafe_offset(0)[] = null_ptr[c_void]()
+        assert_equal(
+            pthread_create(
+                id,
+                null_ptr[pthread_attr_t](),
+                slow,
+                token.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "another thread is started",
+        )
+        moment.unsafe_offset(0)[] = _moment_after_on_a_clock(
+            CLOCK_REALTIME, 1000
+        )
+        assert_equal(
+            pthread_timedjoin_np(id.unsafe_offset(0)[], answer, moment),
+            0,
+            "a thread that ends before the moment is joined on the wall clock",
+        )
+        assert_equal(
+            answer.unsafe_offset(0)[]
+            .unsafe_bitcast[UInt8]()
+            .unsafe_offset(0)[],
+            UInt8(42),
+            "with the pointer it answered",
+        )
+        answer.unsafe_offset(0)[] = null_ptr[c_void]()
+        assert_equal(
+            pthread_create(
+                id,
+                null_ptr[pthread_attr_t](),
+                slow,
+                token.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a last thread is started",
+        )
+        _ = usleep(400000)
+        assert_equal(
+            pthread_tryjoin_np(id.unsafe_offset(0)[], answer),
+            0,
+            "a thread that has ended is joined at once",
+        )
+        assert_equal(
+            answer.unsafe_offset(0)[]
+            .unsafe_bitcast[UInt8]()
+            .unsafe_offset(0)[],
+            UInt8(42),
+            "with the pointer it answered",
+        )
+        moment.unsafe_free()
+        answer.unsafe_free()
+        id.unsafe_free()
+        token.unsafe_free()
+
+
 def main() raises:
     test_the_attribute_object()
     test_the_old_stack_address_reads_back()
@@ -1293,6 +1435,7 @@ def main() raises:
     test_a_thread_that_ends_through_pthread_exit()
     test_the_named_semaphore_and_its_count()
     test_the_semaphore_waits_on_an_explicit_clock()
+    test_the_join_calls_give_up_at_a_moment()
     test_the_moment_the_waiting_gives_up()
     test_the_unnamed_one_in_the_room_the_caller_has()
     test_the_refusal_for_a_semaphore_the_room_says_is_busy()

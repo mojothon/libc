@@ -31,7 +31,7 @@ the bottom.
 | `libc.sys.sysinfo` | `<sys/sysinfo.h>` | 18 |
 | `libc.sys.sysmacros` | `<sys/sysmacros.h>` the two numbers inside a device number | 3 |
 | `libc.sys.timer` | `<time.h>` the timers Darwin does not have | 12 |
-| `libc.pthread` | `<pthread.h>` | 148 |
+| `libc.pthread` | `<pthread.h>` | 151 |
 | `libc.threads` | `<threads.h>` Linux only, the C11 threads | 40 |
 | `libc.string` | `<string.h>` | 61 |
 | `libc.stdio` | `<stdio.h>` output, buffering, pipes | 48 |
@@ -184,7 +184,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1318 bindings are asked something, and the 3 that are not have a reason.
+1321 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -256,6 +256,10 @@ other platform's C library has no such call.
   and `pthread_mutex_consistent` read, choose and repair a
   mutex whose owner ended while holding it; Darwin's libSystem
   declares no robust mutex calls and has no symbol for any.
+- `pthread_tryjoin_np`, `pthread_timedjoin_np` and
+  `pthread_clockjoin_np` join a thread only once it has
+  ended or give up at a moment, on the clock named where one
+  is; Darwin's libSystem has no symbols for any of them.
 - `posix_spawnattr_getschedpolicy`,
   `posix_spawnattr_setschedpolicy`,
   `posix_spawnattr_getschedparam` and
@@ -794,7 +798,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 191 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 194 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

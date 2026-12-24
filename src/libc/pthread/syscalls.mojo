@@ -2566,6 +2566,144 @@ def pthread_join(thread: pthread_t, retval: c_ptr[c_ptr[c_void]]) -> Int32:
     ](thread, retval)
 
 
+def pthread_tryjoin_np(
+    thread: pthread_t, retval: c_ptr[c_ptr[c_void]]
+) -> Int32:
+    """C library <pthread.h> function `pthread_tryjoin_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_tryjoin_np.3.html
+
+    Prototype:
+        int pthread_tryjoin_np(pthread_t thread, void **retval)
+
+    Description:
+        Joins `thread` if it has already ended, and answers `EBUSY`
+        without waiting where it is still running.
+
+    Args:
+        thread: The thread to join.
+        retval: Where to write what it returned, or a null pointer to
+            throw that away.
+
+    Returns:
+        0 on success, `EBUSY` where the thread has not ended, `ESRCH`
+        where no such thread was found, `EINVAL` where the thread is
+        not joinable, or `EDEADLK` where it is the one asking.
+
+    Notes:
+        The non-blocking half of the joining calls: the thread is
+        joined only where the answer is 0, and one that has ended is
+        waited for not at all. Darwin's libSystem has no symbol for
+        this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_tryjoin_np", Int32, pthread_t, c_ptr[c_ptr[c_void]]
+        ](thread, retval)
+    else:
+        return Int32(-1)
+
+
+def pthread_timedjoin_np(
+    thread: pthread_t,
+    retval: c_ptr[c_ptr[c_void]],
+    abstime: c_ptr[timespec],
+) -> Int32:
+    """C library <pthread.h> function `pthread_timedjoin_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_timedjoin_np.3.html
+
+    Prototype:
+        int pthread_timedjoin_np(pthread_t thread, void **retval,
+                                 const struct timespec *abstime)
+
+    Description:
+        Waits for `thread` to end, no later than `abstime` on the
+        wall clock, and joins it.
+
+    Args:
+        thread: The thread to wait for.
+        retval: Where to write what it returned, or a null pointer to
+            throw that away.
+        abstime: The moment to give up at, as a `timespec` on
+            `CLOCK_REALTIME`.
+
+    Returns:
+        0 on success, `ETIMEDOUT` where the thread was still running
+        at that moment, or the error number `pthread_join` answers.
+
+    Notes:
+        Where `ETIMEDOUT` comes back the thread is still running and
+        still joinable, so the caller can wait again. Darwin's
+        libSystem has no symbol for this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_timedjoin_np",
+            Int32,
+            pthread_t,
+            c_ptr[c_ptr[c_void]],
+            c_ptr[timespec],
+        ](thread, retval, abstime)
+    else:
+        return Int32(-1)
+
+
+def pthread_clockjoin_np(
+    thread: pthread_t,
+    retval: c_ptr[c_ptr[c_void]],
+    clockid: c_int,
+    abstime: c_ptr[timespec],
+) -> Int32:
+    """C library <pthread.h> function `pthread_clockjoin_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_timedjoin_np.3.html
+
+    Prototype:
+        int pthread_clockjoin_np(pthread_t thread, void **retval,
+                                 clockid_t clockid,
+                                 const struct timespec *abstime)
+
+    Description:
+        Waits for `thread` to end, no later than `abstime` as counted
+        by `clockid`, and joins it.
+
+    Args:
+        thread: The thread to wait for.
+        retval: Where to write what it returned, or a null pointer to
+            throw that away.
+        clockid: The clock the moment is read from, such as
+            `CLOCK_MONOTONIC` or `CLOCK_REALTIME`.
+        abstime: The moment to give up at, as a `timespec` on
+            `clockid`.
+
+    Returns:
+        0 on success, `ETIMEDOUT` where the thread was still running
+        at that moment, `EINVAL` where the clock is not one the
+        system keeps, or the error number `pthread_join` answers.
+
+    Notes:
+        The waiting of `pthread_timedjoin_np` with the clock named:
+        where `ETIMEDOUT` comes back the thread is still running and
+        still joinable. Darwin's libSystem has no symbol for this
+        call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_clockjoin_np",
+            Int32,
+            pthread_t,
+            c_ptr[c_ptr[c_void]],
+            c_int,
+            c_ptr[timespec],
+        ](thread, retval, clockid, abstime)
+    else:
+        return Int32(-1)
+
+
 def pthread_exit(retval: c_ptr[c_void]) -> c_void:
     """C library <pthread.h> function `pthread_exit`.
 
