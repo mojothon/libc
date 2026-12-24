@@ -630,6 +630,96 @@ def pthread_mutex_unlock(mutex: c_ptr[pthread_mutex_t]) -> Int32:
     )
 
 
+def pthread_mutex_timedlock(
+    mutex: c_ptr[pthread_mutex_t], abs_timeout: c_ptr[timespec]
+) -> Int32:
+    """C library <pthread.h> function `pthread_mutex_timedlock`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_mutex_timedlock.3p.html
+
+    Prototype:
+        int pthread_mutex_timedlock(
+            pthread_mutex_t *restrict mutex,
+            const struct timespec *restrict abs_timeout)
+
+    Description:
+        Takes `mutex`, waiting no later than `abs_timeout` where it is
+        held.
+
+    Args:
+        mutex: The lock.
+        abs_timeout: The moment to give up at, as `timespec`, on the
+            `CLOCK_REALTIME` clock.
+
+    Returns:
+        0 on success, `ETIMEDOUT` where the moment came first, or
+        another error number.
+
+    Notes:
+        A lock that can be taken at once is taken whatever the moment
+        says -- a deadline already gone only matters where somebody
+        else holds it. A `timespec` whose nanoseconds are out of range
+        is refused with `EINVAL` once there is a wait to make. Darwin's
+        libSystem declares neither timed mutex call and has no symbol
+        for either.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_mutex_timedlock",
+            Int32,
+            c_ptr[pthread_mutex_t],
+            c_ptr[timespec],
+        ](mutex, abs_timeout)
+    else:
+        return Int32(-1)
+
+
+def pthread_mutex_clocklock(
+    mutex: c_ptr[pthread_mutex_t], clockid: c_int, abs_timeout: c_ptr[timespec]
+) -> Int32:
+    """C library <pthread.h> function `pthread_mutex_clocklock`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_mutex_clocklock.3.html
+
+    Prototype:
+        int pthread_mutex_clocklock(
+            pthread_mutex_t *restrict mutex,
+            clockid_t clockid,
+            const struct timespec *restrict abs_timeout)
+
+    Description:
+        Takes `mutex`, waiting no later than `abs_timeout` as counted
+        by `clockid` where it is held.
+
+    Args:
+        mutex: The lock.
+        clockid: The clock the moment is read from, such as
+            `CLOCK_MONOTONIC` or `CLOCK_REALTIME`.
+        abs_timeout: The moment to give up at, as `timespec`.
+
+    Returns:
+        0 on success, `ETIMEDOUT` where the moment came first, or
+        `EINVAL` where the clock is not one the system keeps.
+
+    Notes:
+        The same waiting as `pthread_mutex_timedlock` with the clock
+        named rather than assumed. Darwin's libSystem declares neither
+        timed mutex call and has no symbol for either.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_mutex_clocklock",
+            Int32,
+            c_ptr[pthread_mutex_t],
+            c_int,
+            c_ptr[timespec],
+        ](mutex, clockid, abs_timeout)
+    else:
+        return Int32(-1)
+
+
 def pthread_mutexattr_init(attr: c_ptr[pthread_mutexattr_t]) -> Int32:
     """C library <pthread.h> function `pthread_mutexattr_init`.
 
@@ -1300,6 +1390,59 @@ def pthread_cond_timedwait(
         c_ptr[pthread_mutex_t],
         c_ptr[timespec],
     ](cond, mutex, abstime)
+
+
+def pthread_cond_clockwait(
+    cond: c_ptr[pthread_cond_t],
+    mutex: c_ptr[pthread_mutex_t],
+    clockid: c_int,
+    abstime: c_ptr[timespec],
+) -> Int32:
+    """C library <pthread.h> function `pthread_cond_clockwait`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_cond_clockwait.3.html
+
+    Prototype:
+        int pthread_cond_clockwait(
+            pthread_cond_t *restrict cond,
+            pthread_mutex_t *restrict mutex,
+            clockid_t clockid,
+            const struct timespec *restrict abstime)
+
+    Description:
+        Waits on `cond` no later than `abstime` as counted by
+        `clockid`, letting go of `mutex` while it does and taking it
+        again before it returns.
+
+    Args:
+        cond: The thing waited on.
+        mutex: The lock, which this caller holds.
+        clockid: The clock the moment is read from, such as
+            `CLOCK_MONOTONIC` or `CLOCK_REALTIME`.
+        abstime: When to give up, as an absolute time on `clockid`.
+
+    Returns:
+        0 on success, `ETIMEDOUT` where the time came and went, or
+        `EINVAL` where the clock is not one the system keeps or the
+        moment is out of range.
+
+    Notes:
+        The waiting of `pthread_cond_timedwait` with the clock named,
+        overriding whichever clock the condition variable was made
+        with. Darwin's libSystem has no symbol for this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_cond_clockwait",
+            Int32,
+            c_ptr[pthread_cond_t],
+            c_ptr[pthread_mutex_t],
+            c_int,
+            c_ptr[timespec],
+        ](cond, mutex, clockid, abstime)
+    else:
+        return Int32(-1)
 
 
 def pthread_condattr_init(attr: c_ptr[pthread_condattr_t]) -> Int32:
@@ -2985,6 +3128,52 @@ def sem_timedwait(sem: c_ptr[c_int], abs_timeout: c_ptr[timespec]) -> Int32:
     return external_call["sem_timedwait", Int32, c_ptr[c_int], c_ptr[timespec]](
         sem, abs_timeout
     )
+
+
+def sem_clockwait(
+    sem: c_ptr[c_int], clockid: c_int, abs_timeout: c_ptr[timespec]
+) -> Int32:
+    """C library <semaphore.h> function `sem_clockwait`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/sem_clockwait.3.html
+
+    Prototype:
+        int sem_clockwait(sem_t *restrict sem, clockid_t clock_id,
+                          const struct timespec *restrict abs_timeout)
+
+    Description:
+        The count taken down by one, or the waiting given up on at a
+        moment `clockid` counts: the same ask `sem_timedwait` asks,
+        with the clock named.
+
+    Args:
+        sem: The semaphore to take from.
+        clockid: The clock the moment is read from, such as
+            `CLOCK_MONOTONIC` or `CLOCK_REALTIME`.
+        abs_timeout: The moment to give up at, as an absolute time on
+            `clockid`.
+
+    Returns:
+        0 on success, -1 with `errno` saying why: `ETIMEDOUT` where
+        the moment came first, `EINVAL` where the clock is not one the
+        system keeps or the moment is out of range.
+
+    Notes:
+        Like the other semaphore calls this one answers -1 and sets
+        `errno` rather than answering the error number itself. Darwin's
+        libSystem has no symbol for this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "sem_clockwait",
+            Int32,
+            c_ptr[c_int],
+            c_int,
+            c_ptr[timespec],
+        ](sem, clockid, abs_timeout)
+    else:
+        return Int32(-1)
 
 
 def sem_init(sem: c_ptr[c_int], pshared: Int32, value: c_int) -> Int32:

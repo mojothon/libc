@@ -201,6 +201,13 @@ All notable changes to this project are documented here. The format follows
   take the lock or give up at the moment they are handed. Darwin's
   libSystem has no symbols for either.
 
+- **`libc.pthread` adds the explicit-clock waits.**
+  `pthread_mutex_timedlock` and `pthread_mutex_clocklock` take a
+  mutex or give up at a moment, on the clock named where one is;
+  `pthread_cond_clockwait` and `sem_clockwait` wait on a condition
+  variable or a semaphore until a moment on the clock named.
+  Darwin's libSystem has no symbols for any of them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

@@ -28,6 +28,7 @@ from libc.constant import (
     MAP_SHARED,
     PROT_READ,
     PROT_WRITE,
+    c_int,
     c_long,
     c_ptr,
     c_void,
@@ -37,6 +38,7 @@ from libc.pthread import (
     PTHREAD_PROCESS_SHARED,
     pthread_attr_t,
     pthread_cond_broadcast,
+    pthread_cond_clockwait,
     pthread_cond_destroy,
     pthread_cond_init,
     pthread_cond_signal,
@@ -52,8 +54,10 @@ from libc.pthread import (
     pthread_condattr_t,
     pthread_create,
     pthread_join,
+    pthread_mutex_clocklock,
     pthread_mutex_destroy,
     pthread_mutex_init,
+    pthread_mutex_timedlock,
     pthread_mutex_lock,
     pthread_mutex_t,
     pthread_mutex_unlock,
@@ -673,6 +677,47 @@ comptime TIMED_LOCK_UNLOCKED_OFFSET: Int = 16
 comptime TIMED_LOCK_OBJECT_OFFSET: Int = 32
 
 
+def _moment_after_on(clock: c_int, ms: c_long) -> timespec:
+    """A deadline `ms` from now, by the clock named.
+
+    Args:
+        clock: The clock to read, such as `CLOCK_REALTIME` or
+            `CLOCK_MONOTONIC`.
+        ms: How far ahead, in milliseconds.
+
+    Returns:
+        The deadline as a `timespec`.
+    """
+    var stamp = unsafe_alloc[timespec](1)
+    stamp.unsafe_offset(0)[] = timespec()
+    _ = clock_gettime(clock, stamp)
+    var when = stamp.unsafe_offset(0)[]
+    when.tv_nsec += ms * 1000000
+    if when.tv_nsec > 999_999_999:
+        when.tv_sec += 1
+        when.tv_nsec -= 1_000_000_000
+    stamp.unsafe_free()
+    return when
+
+
+def _moment_gone_on(clock: c_int) -> timespec:
+    """A moment ten seconds before now, by the clock named.
+
+    Args:
+        clock: The clock to read.
+
+    Returns:
+        The moment as a `timespec`.
+    """
+    var stamp = unsafe_alloc[timespec](1)
+    stamp.unsafe_offset(0)[] = timespec()
+    _ = clock_gettime(clock, stamp)
+    var when = stamp.unsafe_offset(0)[]
+    when.tv_sec -= 10
+    stamp.unsafe_free()
+    return when
+
+
 def _ms_from_now(ms: c_long) -> timespec:
     """A deadline `ms` from now on the wall clock, which is what the
     timed read-write lock calls ask for: an absolute moment, not a
@@ -684,16 +729,7 @@ def _ms_from_now(ms: c_long) -> timespec:
     Returns:
         The deadline as a `timespec`.
     """
-    var stamp = unsafe_alloc[timespec](1)
-    stamp.unsafe_offset(0)[] = timespec()
-    _ = clock_gettime(CLOCK_REALTIME, stamp)
-    var when = stamp.unsafe_offset(0)[]
-    when.tv_nsec += ms * 1000000
-    if when.tv_nsec > 999_999_999:
-        when.tv_sec += 1
-        when.tv_nsec -= 1_000_000_000
-    stamp.unsafe_free()
-    return when
+    return _moment_after_on(CLOCK_REALTIME, ms)
 
 
 def _the_timed_lock_holder(arg: c_ptr[c_void]) -> c_ptr[c_void]:
@@ -736,6 +772,78 @@ def _the_timed_lock_holder(arg: c_ptr[c_void]) -> c_ptr[c_void]:
         _ = usleep(1000)
         spins += 1
     unlocked_ptr.unsafe_offset(0)[] = pthread_rwlock_unlock(rwlock)
+    return arg
+
+
+comptime MUTEX_HOLD_READY_OFFSET: Int = 4
+comptime MUTEX_HOLD_RELEASE_OFFSET: Int = 8
+comptime MUTEX_HOLD_TOOK_OFFSET: Int = 12
+comptime MUTEX_HOLD_UNLOCKED_OFFSET: Int = 16
+comptime MUTEX_HOLD_OBJECT_OFFSET: Int = 32
+comptime COND_SIGNAL_MUTEX_OFFSET: Int = 0
+comptime COND_SIGNAL_COND_OFFSET: Int = 128
+
+
+def _the_mutex_holder(arg: c_ptr[c_void]) -> c_ptr[c_void]:
+    """What the second thread runs: it takes the mutex at offset 32,
+    writes what that answered at offset 12, raises the ready flag at
+    offset 4, holds the mutex until the release flag at offset 8 is
+    raised, and then lets go, writing what that answered at offset 16.
+
+    Nothing is asserted here: a function handed to `pthread_create`
+    has no room for that. The answers are read back after the join.
+
+    Args:
+        arg: The block, as a `void *`, with the mutex at offset 32.
+
+    Returns:
+        The same pointer, which is what `pthread_join` hands back.
+    """
+    var ready = arg.unsafe_offset(MUTEX_HOLD_READY_OFFSET).unsafe_bitcast[
+        Int32
+    ]()
+    var release = arg.unsafe_offset(MUTEX_HOLD_RELEASE_OFFSET).unsafe_bitcast[
+        Int32
+    ]()
+    var took = arg.unsafe_offset(MUTEX_HOLD_TOOK_OFFSET).unsafe_bitcast[Int32]()
+    var unlocked = arg.unsafe_offset(MUTEX_HOLD_UNLOCKED_OFFSET).unsafe_bitcast[
+        Int32
+    ]()
+    var mutex = arg.unsafe_offset(MUTEX_HOLD_OBJECT_OFFSET).unsafe_bitcast[
+        pthread_mutex_t
+    ]()
+    took.unsafe_offset(0)[] = pthread_mutex_lock(mutex)
+    ready.unsafe_offset(0)[] = 1
+    var spins = 0
+    while release.unsafe_offset(0)[] == 0 and spins < 10000:
+        _ = usleep(1000)
+        spins += 1
+    unlocked.unsafe_offset(0)[] = pthread_mutex_unlock(mutex)
+    return arg
+
+
+def _the_cond_signaller(arg: c_ptr[c_void]) -> c_ptr[c_void]:
+    """What the second thread runs: after a moment it takes the mutex
+    at offset 0, signals the condition variable at offset 128, and
+    lets the mutex go.
+
+    Args:
+        arg: The block, as a `void *`, with the mutex at offset 0 and
+            the condition variable at offset 128.
+
+    Returns:
+        The same pointer, which is what `pthread_join` hands back.
+    """
+    _ = usleep(30000)
+    var mutex = arg.unsafe_offset(COND_SIGNAL_MUTEX_OFFSET).unsafe_bitcast[
+        pthread_mutex_t
+    ]()
+    var cond = arg.unsafe_offset(COND_SIGNAL_COND_OFFSET).unsafe_bitcast[
+        pthread_cond_t
+    ]()
+    _ = pthread_mutex_lock(mutex)
+    _ = pthread_cond_signal(cond)
+    _ = pthread_mutex_unlock(mutex)
     return arg
 
 
@@ -904,6 +1012,219 @@ def test_the_read_write_lock_takes_a_deadline() raises:
         room.unsafe_free()
 
 
+def test_the_mutex_takes_a_deadline() raises:
+    """`pthread_mutex_timedlock` and `pthread_mutex_clocklock` take a
+    mutex, or give up at the moment they are handed.
+
+    A free mutex is taken at once whatever the moment says, so a moment
+    already gone still answers 0. While another thread holds it, a wait
+    on either clock ends at the moment with `ETIMEDOUT`, and a timespec
+    whose nanoseconds are out of range is refused with `EINVAL` once
+    there is a wait to make. Darwin's libSystem has no symbols for
+    either call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var room_size = MUTEX_HOLD_OBJECT_OFFSET + size_of[pthread_mutex_t]()
+        var room = unsafe_alloc[UInt8](room_size)
+        for i in range(room_size):
+            room.unsafe_offset(i)[] = 0
+        var mutex = room.unsafe_offset(MUTEX_HOLD_OBJECT_OFFSET).unsafe_bitcast[
+            pthread_mutex_t
+        ]()
+        assert_equal(
+            pthread_mutex_init(mutex, null_ptr[pthread_mutexattr_t]()),
+            0,
+            "the mutex is ready",
+        )
+        var past = unsafe_alloc[timespec](1)
+        past.unsafe_offset(0)[] = timespec(0, 0)
+        assert_equal(
+            pthread_mutex_timedlock(mutex, past),
+            0,
+            "a free mutex is taken at a moment that has gone",
+        )
+        assert_equal(pthread_mutex_unlock(mutex), 0, "and given up")
+        var gone = unsafe_alloc[timespec](1)
+        gone.unsafe_offset(0)[] = _moment_gone_on(CLOCK_MONOTONIC)
+        assert_equal(
+            pthread_mutex_clocklock(mutex, CLOCK_MONOTONIC, gone),
+            0,
+            "and the same on the monotonic clock",
+        )
+        assert_equal(pthread_mutex_unlock(mutex), 0, "and given up")
+        var future = unsafe_alloc[timespec](1)
+        future.unsafe_offset(0)[] = _moment_after_on(CLOCK_MONOTONIC, 100)
+        assert_equal(
+            pthread_mutex_clocklock(mutex, Int32(12345), future),
+            Int32(EINVAL),
+            "a clock the system does not keep is refused",
+        )
+        var id = unsafe_alloc[pthread_t](1)
+        var answer = unsafe_alloc[c_ptr[c_void]](1)
+        var holder: def(c_ptr[c_void]) thin -> c_ptr[c_void] = _the_mutex_holder
+        var ready = room.unsafe_offset(MUTEX_HOLD_READY_OFFSET).unsafe_bitcast[
+            Int32
+        ]()
+        var release = room.unsafe_offset(
+            MUTEX_HOLD_RELEASE_OFFSET
+        ).unsafe_bitcast[Int32]()
+        assert_equal(
+            pthread_create(
+                id,
+                null_ptr[pthread_attr_t](),
+                holder,
+                room.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a thread is started",
+        )
+        var spins = 0
+        while ready.unsafe_offset(0)[] == 0 and spins < 10000:
+            _ = usleep(1000)
+            spins += 1
+        assert_equal(
+            ready.unsafe_offset(0)[], 1, "the other thread holds the mutex"
+        )
+        future.unsafe_offset(0)[] = _moment_after_on(CLOCK_REALTIME, 100)
+        assert_equal(
+            pthread_mutex_timedlock(mutex, future),
+            Int32(ETIMEDOUT),
+            "a wait on the wall clock ends at the moment",
+        )
+        future.unsafe_offset(0)[] = _moment_after_on(CLOCK_MONOTONIC, 100)
+        assert_equal(
+            pthread_mutex_clocklock(mutex, CLOCK_MONOTONIC, future),
+            Int32(ETIMEDOUT),
+            "and so does a wait on the monotonic clock",
+        )
+        var bad = unsafe_alloc[timespec](1)
+        bad.unsafe_offset(0)[] = timespec(0, 1_000_000_000)
+        assert_equal(
+            pthread_mutex_clocklock(mutex, CLOCK_MONOTONIC, bad),
+            Int32(EINVAL),
+            "nanoseconds past the second are refused",
+        )
+        release.unsafe_offset(0)[] = 1
+        assert_equal(
+            pthread_join(id.unsafe_offset(0)[], answer),
+            0,
+            "the holder is joined",
+        )
+        assert_equal(
+            room.unsafe_offset(MUTEX_HOLD_TOOK_OFFSET)
+            .unsafe_bitcast[Int32]()
+            .unsafe_offset(0)[],
+            0,
+            "its lock was taken",
+        )
+        assert_equal(
+            room.unsafe_offset(MUTEX_HOLD_UNLOCKED_OFFSET)
+            .unsafe_bitcast[Int32]()
+            .unsafe_offset(0)[],
+            0,
+            "and given up",
+        )
+        assert_equal(pthread_mutex_destroy(mutex), 0, "and the mutex goes away")
+        bad.unsafe_free()
+        future.unsafe_free()
+        gone.unsafe_free()
+        past.unsafe_free()
+        answer.unsafe_free()
+        id.unsafe_free()
+        room.unsafe_free()
+
+
+def test_the_condition_wait_counts_an_explicit_clock() raises:
+    """`pthread_cond_clockwait` waits on a condition variable and gives
+    up at a moment counted by the clock it is handed.
+
+    A moment already gone comes straight back with `ETIMEDOUT`, a
+    timespec whose nanoseconds are out of range or a clock the system
+    does not keep is refused with `EINVAL`, and a signal from another
+    thread wakes the waiting and answers 0 with the mutex held again.
+    Darwin's libSystem has no symbol for this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var block_size = COND_SIGNAL_COND_OFFSET + size_of[pthread_cond_t]()
+        var block = unsafe_alloc[UInt8](block_size)
+        for i in range(block_size):
+            block.unsafe_offset(i)[] = 0
+        var mutex = block.unsafe_offset(
+            COND_SIGNAL_MUTEX_OFFSET
+        ).unsafe_bitcast[pthread_mutex_t]()
+        var cond = block.unsafe_offset(COND_SIGNAL_COND_OFFSET).unsafe_bitcast[
+            pthread_cond_t
+        ]()
+        assert_equal(
+            pthread_mutex_init(mutex, null_ptr[pthread_mutexattr_t]()),
+            0,
+            "the mutex is ready",
+        )
+        assert_equal(
+            pthread_cond_init(cond, null_ptr[pthread_condattr_t]()),
+            0,
+            "and the condition",
+        )
+        var gone = unsafe_alloc[timespec](1)
+        gone.unsafe_offset(0)[] = _moment_gone_on(CLOCK_MONOTONIC)
+        var bad = unsafe_alloc[timespec](1)
+        bad.unsafe_offset(0)[] = timespec(0, 1_000_000_000)
+        var future = unsafe_alloc[timespec](1)
+        future.unsafe_offset(0)[] = _moment_after_on(CLOCK_MONOTONIC, 1000)
+        assert_equal(pthread_mutex_lock(mutex), 0, "the lock is taken")
+        assert_equal(
+            pthread_cond_clockwait(cond, mutex, CLOCK_MONOTONIC, gone),
+            Int32(ETIMEDOUT),
+            "a moment that has gone comes straight back",
+        )
+        assert_equal(
+            pthread_cond_clockwait(cond, mutex, CLOCK_MONOTONIC, bad),
+            Int32(EINVAL),
+            "nanoseconds past the second are refused",
+        )
+        assert_equal(
+            pthread_cond_clockwait(cond, mutex, Int32(12345), future),
+            Int32(EINVAL),
+            "a clock the system does not keep is refused",
+        )
+        var id = unsafe_alloc[pthread_t](1)
+        var answer = unsafe_alloc[c_ptr[c_void]](1)
+        var signaller: def(c_ptr[c_void]) thin -> c_ptr[
+            c_void
+        ] = _the_cond_signaller
+        assert_equal(
+            pthread_create(
+                id,
+                null_ptr[pthread_attr_t](),
+                signaller,
+                block.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a thread is started",
+        )
+        assert_equal(
+            pthread_cond_clockwait(cond, mutex, CLOCK_MONOTONIC, future),
+            0,
+            "the waiting is woken by the signal",
+        )
+        assert_equal(
+            pthread_mutex_unlock(mutex), 0, "and the lock is held again"
+        )
+        assert_equal(
+            pthread_join(id.unsafe_offset(0)[], answer),
+            0,
+            "the signaller is joined",
+        )
+        assert_equal(pthread_cond_destroy(cond), 0, "the condition goes away")
+        assert_equal(pthread_mutex_destroy(mutex), 0, "and the mutex")
+        future.unsafe_free()
+        bad.unsafe_free()
+        gone.unsafe_free()
+        answer.unsafe_free()
+        id.unsafe_free()
+        block.unsafe_free()
+
+
 def main() raises:
     test_a_condition_makes_and_goes_away()
     test_a_condition_wait_is_woken_by_the_process_that_holds_the_lock()
@@ -916,4 +1237,6 @@ def main() raises:
     test_a_read_write_lock_can_be_made_from_attributes()
     test_the_rwlock_attribute_object_is_the_size_it_has_to_be()
     test_the_read_write_lock_takes_a_deadline()
+    test_the_mutex_takes_a_deadline()
+    test_the_condition_wait_counts_an_explicit_clock()
     print("test_sync: ok")

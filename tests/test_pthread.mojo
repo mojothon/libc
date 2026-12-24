@@ -24,6 +24,7 @@ from libc.constant import (
     ENOENT,
     ETIMEDOUT,
     c_int,
+    c_long,
     ERANGE,
     c_ptr,
     c_void,
@@ -33,7 +34,7 @@ from libc.stdlib import exit
 from libc.sys.wait import WEXITSTATUS, WIFEXITED, WIFSIGNALED, WTERMSIG, waitpid
 from libc.fcntl import O_CREAT, O_EXCL
 from libc.errno import get_errno, set_errno
-from libc.time import CLOCK_REALTIME, clock_gettime, timespec
+from libc.time import CLOCK_MONOTONIC, CLOCK_REALTIME, clock_gettime, timespec
 from libc.unistd import close, fork, pipe, read, usleep, write
 from libc.pthread import (
     PTHREAD_CANCEL_ASYNCHRONOUS,
@@ -90,6 +91,7 @@ from libc.pthread import (
     pthread_t,
     pthread_testcancel,
     sem_close,
+    sem_clockwait,
     sem_destroy,
     sem_getvalue,
     sem_init,
@@ -1140,6 +1142,142 @@ def test_a_barrier_lets_the_waiting_through() raises:
         shared.unsafe_free()
 
 
+def _post_the_semaphore_later(arg: c_ptr[c_void]) -> c_ptr[c_void]:
+    """What the second thread runs: after a moment it posts the
+    unnamed semaphore the argument points at.
+
+    Args:
+        arg: The semaphore, as a `void *`.
+
+    Returns:
+        The same pointer, which is what `pthread_join` hands back.
+    """
+    _ = usleep(30000)
+    var sem = arg.unsafe_bitcast[c_int]()
+    _ = sem_post(sem)
+    return arg
+
+
+def _moment_after_on_a_clock(clock: c_int, ms: c_long) -> timespec:
+    """A deadline `ms` from now, by the clock named.
+
+    Args:
+        clock: The clock to read, such as `CLOCK_MONOTONIC`.
+        ms: How far ahead, in milliseconds.
+
+    Returns:
+        The deadline as a `timespec`.
+    """
+    var stamp = unsafe_alloc[timespec](1)
+    stamp.unsafe_offset(0)[] = timespec()
+    _ = clock_gettime(clock, stamp)
+    var when = stamp.unsafe_offset(0)[]
+    when.tv_nsec += ms * 1000000
+    if when.tv_nsec > 999_999_999:
+        when.tv_sec += 1
+        when.tv_nsec -= 1_000_000_000
+    stamp.unsafe_free()
+    return when
+
+
+def test_the_semaphore_waits_on_an_explicit_clock() raises:
+    """`sem_clockwait` waits for a count on the clock it is handed.
+
+    A wait on nothing gives up at the moment and answers -1 with
+    `ETIMEDOUT` in `errno`; a timespec whose nanoseconds are out of
+    range or a clock the system does not keep answers -1 with `EINVAL`.
+    A count that is there is taken at once, and a post from another
+    thread wakes the waiting. Darwin's libSystem has no symbol for this
+    call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var u = unsafe_alloc[c_int](4)
+        u.unsafe_offset(0)[] = 0
+        u.unsafe_offset(1)[] = 0
+        u.unsafe_offset(2)[] = 0
+        u.unsafe_offset(3)[] = 0
+        assert_equal(sem_init(u, 0, 0), 0, "the empty semaphore is made")
+        var gone = unsafe_alloc[timespec](1)
+        gone.unsafe_offset(0)[] = timespec()
+        assert_equal(
+            clock_gettime(CLOCK_MONOTONIC, gone), 0, "the monotonic clock reads"
+        )
+        gone.unsafe_offset(0)[].tv_sec = gone.unsafe_offset(0)[].tv_sec - 10
+        set_errno(0)
+        assert_equal(
+            sem_clockwait(u, CLOCK_MONOTONIC, gone),
+            -1,
+            "a wait on nothing gives up at the moment",
+        )
+        assert_equal(
+            Int(get_errno()),
+            Int(ETIMEDOUT),
+            "with the word for the time being spent",
+        )
+        var bad = unsafe_alloc[timespec](1)
+        bad.unsafe_offset(0)[] = timespec(0, 1_000_000_000)
+        set_errno(0)
+        assert_equal(
+            sem_clockwait(u, CLOCK_MONOTONIC, bad),
+            -1,
+            "nanoseconds past the second are refused",
+        )
+        assert_equal(
+            Int(get_errno()), Int(EINVAL), "with the word for a bad argument"
+        )
+        var future = unsafe_alloc[timespec](1)
+        future.unsafe_offset(0)[] = _moment_after_on_a_clock(
+            CLOCK_MONOTONIC, 1000
+        )
+        set_errno(0)
+        assert_equal(
+            sem_clockwait(u, Int32(12345), future),
+            -1,
+            "a clock the system does not keep is refused",
+        )
+        assert_equal(
+            Int(get_errno()), Int(EINVAL), "with the word for a bad argument"
+        )
+        assert_equal(sem_post(u), 0, "a count is put up")
+        assert_equal(
+            sem_clockwait(u, CLOCK_MONOTONIC, future),
+            0,
+            "and a wait takes it at once",
+        )
+        var id = unsafe_alloc[pthread_t](1)
+        var answer = unsafe_alloc[c_ptr[c_void]](1)
+        var start: def(c_ptr[c_void]) thin -> c_ptr[
+            c_void
+        ] = _post_the_semaphore_later
+        assert_equal(
+            pthread_create(
+                id,
+                null_ptr[pthread_attr_t](),
+                start,
+                u.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a thread is started",
+        )
+        assert_equal(
+            sem_clockwait(u, CLOCK_MONOTONIC, future),
+            0,
+            "the waiting is woken by the post",
+        )
+        assert_equal(
+            pthread_join(id.unsafe_offset(0)[], answer),
+            0,
+            "the poster is joined",
+        )
+        assert_equal(sem_destroy(u), 0, "the semaphore goes away")
+        future.unsafe_free()
+        bad.unsafe_free()
+        gone.unsafe_free()
+        answer.unsafe_free()
+        id.unsafe_free()
+        u.unsafe_free()
+
+
 def main() raises:
     test_the_attribute_object()
     test_the_old_stack_address_reads_back()
@@ -1154,6 +1292,7 @@ def main() raises:
     test_a_thread_of_its_own()
     test_a_thread_that_ends_through_pthread_exit()
     test_the_named_semaphore_and_its_count()
+    test_the_semaphore_waits_on_an_explicit_clock()
     test_the_moment_the_waiting_gives_up()
     test_the_unnamed_one_in_the_room_the_caller_has()
     test_the_refusal_for_a_semaphore_the_room_says_is_busy()
