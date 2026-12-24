@@ -23,6 +23,7 @@ from libc.constant import (
     EBUSY,
     EDEADLK,
     EINVAL,
+    EOWNERDEAD,
     ETIMEDOUT,
     MAP_ANONYMOUS,
     MAP_SHARED,
@@ -34,6 +35,8 @@ from libc.constant import (
     c_void,
 )
 from libc.pthread import (
+    PTHREAD_MUTEX_ROBUST,
+    PTHREAD_MUTEX_STALLED,
     PTHREAD_PROCESS_PRIVATE,
     PTHREAD_PROCESS_SHARED,
     pthread_attr_t,
@@ -55,14 +58,18 @@ from libc.pthread import (
     pthread_create,
     pthread_join,
     pthread_mutex_clocklock,
+    pthread_mutex_consistent,
     pthread_mutex_destroy,
     pthread_mutex_init,
     pthread_mutex_timedlock,
     pthread_mutex_lock,
     pthread_mutex_t,
     pthread_mutex_unlock,
+    pthread_mutexattr_destroy,
+    pthread_mutexattr_getrobust,
     pthread_mutexattr_init,
     pthread_mutexattr_setpshared,
+    pthread_mutexattr_setrobust,
     pthread_mutexattr_t,
     pthread_rwlock_destroy,
     pthread_rwlock_init,
@@ -822,6 +829,24 @@ def _the_mutex_holder(arg: c_ptr[c_void]) -> c_ptr[c_void]:
     return arg
 
 
+def _the_mutex_owner_that_leaves(arg: c_ptr[c_void]) -> c_ptr[c_void]:
+    """What the second thread runs: it takes the mutex at offset 32,
+    writes what that answered at offset 12, and ends still holding it.
+
+    Args:
+        arg: The block, as a `void *`, with the mutex at offset 32.
+
+    Returns:
+        The same pointer, which is what `pthread_join` hands back.
+    """
+    var took = arg.unsafe_offset(MUTEX_HOLD_TOOK_OFFSET).unsafe_bitcast[Int32]()
+    var mutex = arg.unsafe_offset(MUTEX_HOLD_OBJECT_OFFSET).unsafe_bitcast[
+        pthread_mutex_t
+    ]()
+    took.unsafe_offset(0)[] = pthread_mutex_lock(mutex)
+    return arg
+
+
 def _the_cond_signaller(arg: c_ptr[c_void]) -> c_ptr[c_void]:
     """What the second thread runs: after a moment it takes the mutex
     at offset 0, signals the condition variable at offset 128, and
@@ -1225,6 +1250,160 @@ def test_the_condition_wait_counts_an_explicit_clock() raises:
         block.unsafe_free()
 
 
+def test_the_robust_mutex_says_when_its_owner_ended() raises:
+    """`pthread_mutexattr_getrobust`, `pthread_mutexattr_setrobust` and
+    `pthread_mutex_consistent` choose robust mutexes and repair one
+    whose owner ended holding it.
+
+    The attributes say STALLED by default, take ROBUST and read it
+    back, refuse a third number with `EINVAL`, and take STALLED again.
+    A lock made robust and taken by a thread that ends still holding it
+    answers `EOWNERDEAD` to the next asker, `pthread_mutex_consistent`
+    on it answers 0 and unlocking leaves a lock that works again --
+    and the same call on an ordinary mutex is refused with `EINVAL`.
+    Darwin's libSystem has no symbols for the robust mutex calls.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var attr = unsafe_alloc[pthread_mutexattr_t](1)
+        attr.unsafe_offset(0)[] = pthread_mutexattr_t()
+        assert_equal(
+            pthread_mutexattr_init(attr), 0, "the attributes are ready"
+        )
+        var kind = unsafe_alloc[Int32](1)
+        kind.unsafe_offset(0)[] = -1
+        assert_equal(
+            pthread_mutexattr_getrobust(attr, kind),
+            0,
+            "the robust kind is read",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_MUTEX_STALLED,
+            "and it starts stalled",
+        )
+        assert_equal(
+            pthread_mutexattr_setrobust(attr, 7),
+            Int32(EINVAL),
+            "a third kind is refused",
+        )
+        assert_equal(
+            pthread_mutexattr_setrobust(attr, PTHREAD_MUTEX_ROBUST),
+            0,
+            "the robust kind is chosen",
+        )
+        kind.unsafe_offset(0)[] = -1
+        assert_equal(
+            pthread_mutexattr_getrobust(attr, kind),
+            0,
+            "and read back",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_MUTEX_ROBUST,
+            "saying robust",
+        )
+        assert_equal(
+            pthread_mutexattr_setrobust(attr, PTHREAD_MUTEX_STALLED),
+            0,
+            "and stalled is chosen again",
+        )
+        kind.unsafe_offset(0)[] = -1
+        assert_equal(
+            pthread_mutexattr_getrobust(attr, kind),
+            0,
+            "and read back again",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_MUTEX_STALLED,
+            "saying stalled",
+        )
+        assert_equal(
+            pthread_mutexattr_setrobust(attr, PTHREAD_MUTEX_ROBUST),
+            0,
+            "and robust once more for the lock below",
+        )
+        var room_size = MUTEX_HOLD_OBJECT_OFFSET + size_of[pthread_mutex_t]()
+        var room = unsafe_alloc[UInt8](room_size)
+        for i in range(room_size):
+            room.unsafe_offset(i)[] = 0
+        var mutex = room.unsafe_offset(MUTEX_HOLD_OBJECT_OFFSET).unsafe_bitcast[
+            pthread_mutex_t
+        ]()
+        assert_equal(
+            pthread_mutex_init(mutex, attr), 0, "a robust mutex is made"
+        )
+        assert_equal(
+            pthread_mutexattr_destroy(attr), 0, "and the attributes go"
+        )
+        assert_equal(pthread_mutex_lock(mutex), 0, "the mutex is taken")
+        assert_equal(
+            pthread_mutex_consistent(mutex),
+            Int32(EINVAL),
+            "consistent is refused where nobody ended",
+        )
+        assert_equal(pthread_mutex_unlock(mutex), 0, "and given up")
+        var id = unsafe_alloc[pthread_t](1)
+        var answer = unsafe_alloc[c_ptr[c_void]](1)
+        var owner: def(c_ptr[c_void]) thin -> c_ptr[
+            c_void
+        ] = _the_mutex_owner_that_leaves
+        assert_equal(
+            pthread_create(
+                id,
+                null_ptr[pthread_attr_t](),
+                owner,
+                room.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a thread is started",
+        )
+        assert_equal(pthread_join(id.unsafe_offset(0)[], answer), 0, "and ends")
+        assert_equal(
+            room.unsafe_offset(MUTEX_HOLD_TOOK_OFFSET)
+            .unsafe_bitcast[Int32]()
+            .unsafe_offset(0)[],
+            0,
+            "having taken the mutex",
+        )
+        assert_equal(
+            pthread_mutex_lock(mutex),
+            Int32(EOWNERDEAD),
+            "the next takers are told the owner ended",
+        )
+        assert_equal(
+            pthread_mutex_consistent(mutex),
+            0,
+            "and the state is said whole again",
+        )
+        assert_equal(pthread_mutex_unlock(mutex), 0, "the mutex is given up")
+        assert_equal(
+            pthread_mutex_lock(mutex), 0, "and it is an ordinary lock again"
+        )
+        assert_equal(pthread_mutex_unlock(mutex), 0, "and given up")
+        assert_equal(pthread_mutex_destroy(mutex), 0, "and the mutex goes away")
+        var plain = unsafe_alloc[pthread_mutex_t](1)
+        plain.unsafe_offset(0)[] = pthread_mutex_t()
+        assert_equal(
+            pthread_mutex_init(plain, null_ptr[pthread_mutexattr_t]()),
+            0,
+            "a plain mutex is made",
+        )
+        assert_equal(pthread_mutex_lock(plain), 0, "and taken")
+        assert_equal(
+            pthread_mutex_consistent(plain),
+            Int32(EINVAL),
+            "consistent is refused on a lock that is not robust",
+        )
+        assert_equal(pthread_mutex_unlock(plain), 0, "and given up")
+        assert_equal(pthread_mutex_destroy(plain), 0, "and it goes away")
+        plain.unsafe_free()
+        answer.unsafe_free()
+        id.unsafe_free()
+        room.unsafe_free()
+        attr.unsafe_free()
+
+
 def main() raises:
     test_a_condition_makes_and_goes_away()
     test_a_condition_wait_is_woken_by_the_process_that_holds_the_lock()
@@ -1239,4 +1418,5 @@ def main() raises:
     test_the_read_write_lock_takes_a_deadline()
     test_the_mutex_takes_a_deadline()
     test_the_condition_wait_counts_an_explicit_clock()
+    test_the_robust_mutex_says_when_its_owner_ended()
     print("test_sync: ok")

@@ -422,6 +422,14 @@ comptime PTHREAD_MUTEX_ERRORCHECK: Int32 = 1 if CompilationTarget.is_macos() els
 comptime PTHREAD_MUTEX_RECURSIVE: Int32 = 2 if CompilationTarget.is_macos() else 1
 comptime PTHREAD_MUTEX_DEFAULT = PTHREAD_MUTEX_NORMAL
 
+# What a lock is to do when the thread holding it ends: stay held and
+# stall every other asker (STALLED, 0), or let the next asker take it
+# and be told the owner ended (ROBUST, 1). The numbers agree on both
+# platforms, but Darwin's libSystem has neither the constants nor the
+# robust mutexes they name.
+comptime PTHREAD_MUTEX_STALLED: Int32 = 0
+comptime PTHREAD_MUTEX_ROBUST: Int32 = 1
+
 # Whether a lock may be shared between processes. SHARED is 1 on
 # both; PRIVATE is 0 on glibc and 2 here.
 comptime PTHREAD_PROCESS_SHARED: Int32 = 1
@@ -720,6 +728,45 @@ def pthread_mutex_clocklock(
         return Int32(-1)
 
 
+def pthread_mutex_consistent(mutex: c_ptr[pthread_mutex_t]) -> Int32:
+    """C library <pthread.h> function `pthread_mutex_consistent`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_mutex_consistent.3p.html
+
+    Prototype:
+        int pthread_mutex_consistent(pthread_mutex_t *mutex)
+
+    Description:
+        Says the state `mutex` came back in after its owner ended while
+        holding it is whole again, so that unlocking it leaves a lock
+        that works.
+
+    Args:
+        mutex: The lock, which this caller holds after `EOWNERDEAD`.
+
+    Returns:
+        0 on success, `EINVAL` where the lock is not a robust one or
+        the caller is not the one it came back to, or another error
+        number.
+
+    Notes:
+        A robust lock taken after its owner ended comes back with
+        `EOWNERDEAD` and with whatever the dead owner had done half
+        way. Calling this says that is fine and the caller has put
+        the protected state to rights. Where the caller unlocks
+        without saying so, the lock answers `ENOTRECOVERABLE` to
+        every asker after that. Darwin's libSystem declares no robust
+        mutex calls and has no symbol for this one.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_mutex_consistent", Int32, c_ptr[pthread_mutex_t]
+        ](mutex)
+    else:
+        return Int32(-1)
+
+
 def pthread_mutexattr_init(attr: c_ptr[pthread_mutexattr_t]) -> Int32:
     """C library <pthread.h> function `pthread_mutexattr_init`.
 
@@ -844,6 +891,82 @@ def pthread_mutexattr_gettype(
         c_ptr[pthread_mutexattr_t],
         c_ptr[Int32],
     ](attr, kind)
+
+
+def pthread_mutexattr_setrobust(
+    attr: c_ptr[pthread_mutexattr_t], robust: Int32
+) -> Int32:
+    """C library <pthread.h> function `pthread_mutexattr_setrobust`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_mutexattr_setrobust.3p.html
+
+    Prototype:
+        int pthread_mutexattr_setrobust(pthread_mutexattr_t *attr, int robust)
+
+    Description:
+        Says what a lock made from `attr` is to do where the thread
+        holding it ends: stall, or be handed on with `EOWNERDEAD`.
+
+    Args:
+        attr: The attributes, from `pthread_mutexattr_init`.
+        robust: `PTHREAD_MUTEX_STALLED` or `PTHREAD_MUTEX_ROBUST`.
+
+    Returns:
+        0 on success, or `EINVAL` where `robust` is neither.
+
+    Notes:
+        Darwin's libSystem has no symbol for this call and no robust
+        mutexes to ask about.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_mutexattr_setrobust",
+            Int32,
+            c_ptr[pthread_mutexattr_t],
+            Int32,
+        ](attr, robust)
+    else:
+        return Int32(-1)
+
+
+def pthread_mutexattr_getrobust(
+    attr: c_ptr[pthread_mutexattr_t], robust: c_ptr[Int32]
+) -> Int32:
+    """C library <pthread.h> function `pthread_mutexattr_getrobust`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_mutexattr_getrobust.3p.html
+
+    Prototype:
+        int pthread_mutexattr_getrobust(
+            const pthread_mutexattr_t *restrict attr, int *restrict robust)
+
+    Description:
+        Reads back what `attr` says about a lock whose owner ends.
+
+    Args:
+        attr: The attributes.
+        robust: Where the answer is to be written, compared against
+            `PTHREAD_MUTEX_STALLED` and `PTHREAD_MUTEX_ROBUST`.
+
+    Returns:
+        0 on success, or the error number on failure.
+
+    Notes:
+        The answer is written straight through the pointer, which is
+        not checked for null. Darwin's libSystem has no symbol for
+        this call and no robust mutexes to ask about.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_mutexattr_getrobust",
+            Int32,
+            c_ptr[pthread_mutexattr_t],
+            c_ptr[Int32],
+        ](attr, robust)
+    else:
+        return Int32(-1)
 
 
 def pthread_mutexattr_setpshared(

@@ -208,6 +208,14 @@ All notable changes to this project are documented here. The format follows
   variable or a semaphore until a moment on the clock named.
   Darwin's libSystem has no symbols for any of them.
 
+- **`libc.pthread` adds the robust mutex calls.**
+  `pthread_mutexattr_getrobust` and `pthread_mutexattr_setrobust`
+  read and choose whether a mutex stalls or hands on to the next
+  asker after its owner ends, and `pthread_mutex_consistent`
+  says such a lock is whole again, with `PTHREAD_MUTEX_STALLED`
+  and `PTHREAD_MUTEX_ROBUST` naming the two kinds. Darwin's
+  libSystem has no symbols for any of them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
