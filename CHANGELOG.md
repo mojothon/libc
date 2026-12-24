@@ -232,6 +232,14 @@ All notable changes to this project are documented here. The format follows
   `PTHREAD_RWLOCK_DEFAULT_NP` naming the kinds. Darwin's libSystem has
   no symbols for any of them.
 
+- **`libc.pthread` adds the affinity calls.**
+  `pthread_getaffinity_np` and `pthread_setaffinity_np` read and
+  restrict the processors one thread may run on, and
+  `pthread_attr_getaffinity_np` / `pthread_attr_setaffinity_np` read
+  and choose the same for a thread made from attributes. Darwin's
+  libSystem declares no affinity calls and has no symbols for any of
+  them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

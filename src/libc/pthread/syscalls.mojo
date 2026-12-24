@@ -3953,6 +3953,188 @@ def pthread_spin_unlock(lock: c_ptr[pthread_spinlock_t]) -> Int32:
     ](lock)
 
 
+def pthread_attr_setaffinity_np(
+    attr: c_ptr[pthread_attr_t], cpusetsize: c_size_t, cpuset: c_ptr[Int32]
+) -> Int32:
+    """C library <pthread.h> function `pthread_attr_setaffinity_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_attr_setaffinity_np.3.html
+
+    Prototype:
+        int pthread_attr_setaffinity_np(pthread_attr_t *attr,
+                                        size_t cpusetsize,
+                                        const cpu_set_t *cpuset)
+
+    Description:
+        Says which processors a thread made from `attr` may run on.
+
+    Args:
+        attr: The attributes.
+        cpusetsize: How many bytes are behind `cpuset`, which is what
+            tells the call how much of the mask to read.
+        cpuset: The mask, or a null pointer to clear it back to every
+            processor. It is `c_ptr[Int32]` rather than a `cpu_set_t`,
+            there being no `CPU_*` macros here to build one with: a CPU
+            is in the set when its bit is set, CPU 0 being bit 0 of the
+            first word.
+
+    Returns:
+        0 on success, or the error number on failure.
+
+    Notes:
+        Passing a null `cpuset` clears a mask back to every bit set,
+        which is how glibc says the whole machine. Darwin's libSystem
+        declares no affinity calls and has no symbol for this one.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_attr_setaffinity_np",
+            Int32,
+            c_ptr[pthread_attr_t],
+            c_size_t,
+            c_ptr[Int32],
+        ](attr, cpusetsize, cpuset)
+    else:
+        return Int32(-1)
+
+
+def pthread_attr_getaffinity_np(
+    attr: c_ptr[pthread_attr_t], cpusetsize: c_size_t, cpuset: c_ptr[Int32]
+) -> Int32:
+    """C library <pthread.h> function `pthread_attr_getaffinity_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_attr_setaffinity_np.3.html
+
+    Prototype:
+        int pthread_attr_getaffinity_np(const pthread_attr_t *attr,
+                                        size_t cpusetsize,
+                                        cpu_set_t *cpuset)
+
+    Description:
+        Writes into `cpuset` the processors a thread made from `attr`
+        may run on.
+
+    Args:
+        attr: The attributes.
+        cpusetsize: How many bytes are behind `cpuset`.
+        cpuset: Where the mask is written, as `c_ptr[Int32]` rather
+            than a `cpu_set_t`: there are no `CPU_*` macros here, so a
+            CPU is in the set when its bit is set, CPU 0 being bit 0
+            of the first word.
+
+    Returns:
+        0 on success, or the error number on failure.
+
+    Notes:
+        A fresh attribute object answers with every bit set, which is
+        how glibc says the whole machine, and one set on the object is
+        read back as it was given. Darwin's libSystem declares no
+        affinity calls and has no symbol for this one.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_attr_getaffinity_np",
+            Int32,
+            c_ptr[pthread_attr_t],
+            c_size_t,
+            c_ptr[Int32],
+        ](attr, cpusetsize, cpuset)
+    else:
+        return Int32(-1)
+
+
+def pthread_setaffinity_np(
+    thread: pthread_t, cpusetsize: c_size_t, cpuset: c_ptr[Int32]
+) -> Int32:
+    """C library <pthread.h> function `pthread_setaffinity_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_setaffinity_np.3.html
+
+    Prototype:
+        int pthread_setaffinity_np(pthread_t thread, size_t cpusetsize,
+                                   const cpu_set_t *cpuset)
+
+    Description:
+        Says which processors `thread` may run on.
+
+    Args:
+        thread: The thread to restrict.
+        cpusetsize: How many bytes are behind `cpuset`.
+        cpuset: The mask, which must name at least one processor the
+            system may run on. It is `c_ptr[Int32]` rather than a
+            `cpu_set_t`, there being no `CPU_*` macros here to build
+            one with: a CPU is in the set when its bit is set, CPU 0
+            being bit 0 of the first word.
+
+    Returns:
+        0 on success, `EINVAL` where the mask names no processor, or
+        another error number.
+
+    Notes:
+        Darwin's libSystem declares no affinity calls and has no
+        symbol for this one.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_setaffinity_np",
+            Int32,
+            pthread_t,
+            c_size_t,
+            c_ptr[Int32],
+        ](thread, cpusetsize, cpuset)
+    else:
+        return Int32(-1)
+
+
+def pthread_getaffinity_np(
+    thread: pthread_t, cpusetsize: c_size_t, cpuset: c_ptr[Int32]
+) -> Int32:
+    """C library <pthread.h> function `pthread_getaffinity_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_setaffinity_np.3.html
+
+    Prototype:
+        int pthread_getaffinity_np(pthread_t thread, size_t cpusetsize,
+                                   cpu_set_t *cpuset)
+
+    Description:
+        Writes into `cpuset` the processors `thread` may run on.
+
+    Args:
+        thread: The thread to ask about.
+        cpusetsize: How many bytes are behind `cpuset`, which must be
+            enough for the mask the call writes.
+        cpuset: Where the mask is written, as `c_ptr[Int32]` rather
+            than a `cpu_set_t`: there are no `CPU_*` macros here to
+            build or read one with, so a CPU is in the set when its
+            bit is set, CPU 0 being bit 0 of the first word.
+
+    Returns:
+        0 on success, `EINVAL` where `cpusetsize` is too small for the
+        mask, or another error number.
+
+    Notes:
+        What the call writes is what `sched_getaffinity` writes for the
+        same thread. A buffer too small for the mask is refused with
+        `EINVAL` rather than written into half way. Darwin's libSystem
+        declares no affinity calls and has no symbol for this one.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_getaffinity_np",
+            Int32,
+            pthread_t,
+            c_size_t,
+            c_ptr[Int32],
+        ](thread, cpusetsize, cpuset)
+    else:
+        return Int32(-1)
+
+
 def pthread_getname_np(
     thread: pthread_t, name: c_ptr[UInt8], length: c_size_t
 ) -> c_int:

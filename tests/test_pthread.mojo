@@ -47,6 +47,7 @@ from libc.pthread import (
     PTHREAD_INHERIT_SCHED,
     PTHREAD_SCOPE_SYSTEM,
     pthread_attr_destroy,
+    pthread_attr_getaffinity_np,
     pthread_attr_getdetachstate,
     pthread_attr_getguardsize,
     pthread_attr_getinheritsched,
@@ -57,6 +58,7 @@ from libc.pthread import (
     pthread_attr_getstackaddr,
     pthread_attr_getstacksize,
     pthread_attr_init,
+    pthread_attr_setaffinity_np,
     pthread_attr_setdetachstate,
     pthread_attr_setguardsize,
     pthread_attr_setinheritsched,
@@ -115,6 +117,8 @@ from libc.pthread import (
     PTHREAD_PROCESS_SHARED,
     pthread_spinlock_t,
     pthread_getname_np,
+    pthread_getaffinity_np,
+    pthread_setaffinity_np,
     pthread_setname_np,
     pthread_barrier_destroy,
     pthread_barrier_init,
@@ -1420,6 +1424,223 @@ def test_the_join_calls_give_up_at_a_moment() raises:
         token.unsafe_free()
 
 
+def _the_thread_that_says_what_it_may_run_on(
+    arg: c_ptr[c_void],
+) -> c_ptr[c_void]:
+    """What the second thread runs: it asks which processors it may
+    run on and writes the answer and the mask into the block it is
+    handed.
+
+    Args:
+        arg: The block, as a `void *`: the answer as an `Int32` at
+            offset 0, and room for the 1024-byte mask at offset 4.
+
+    Returns:
+        The same pointer, which is what `pthread_join` hands back.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var answer = arg.unsafe_bitcast[Int32]()
+        var mask = arg.unsafe_offset(4).unsafe_bitcast[Int32]()
+        answer.unsafe_store(
+            0, pthread_getaffinity_np(pthread_self(), 1024, mask)
+        )
+    return arg
+
+
+def test_a_thread_reads_and_sets_which_processors_it_may_run_on() raises:
+    """`pthread_getaffinity_np` and `pthread_setaffinity_np` read and
+    change the processors one thread may run on.
+
+    The mask is the one `sched_getaffinity` fills for the same thread,
+    a buffer too small for it is refused with `EINVAL`, a set naming
+    no processor at all is refused the same way, a narrower set is
+    taken and read back, and the first set is put back. Darwin's
+    libSystem declares no affinity calls and has no symbols for either
+    of these.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var mask = unsafe_alloc[Int32](256)
+        for i in range(256):
+            mask.unsafe_store(i, 0)
+        assert_equal(
+            pthread_getaffinity_np(pthread_self(), 1024, mask),
+            0,
+            "a thread says which processors it may run on",
+        )
+        var first_word = -1
+        for i in range(256):
+            if first_word == -1 and mask.unsafe_load(i) != 0:
+                first_word = i
+        assert_true(first_word != -1, "and names at least one")
+        var one = unsafe_alloc[Int32](256)
+        for i in range(256):
+            one.unsafe_store(i, 0)
+        one.unsafe_store(first_word, mask.unsafe_load(first_word))
+        assert_equal(
+            pthread_setaffinity_np(pthread_self(), 1024, one),
+            0,
+            "a narrower set is taken",
+        )
+        var again = unsafe_alloc[Int32](256)
+        for i in range(256):
+            again.unsafe_store(i, 0)
+        assert_equal(
+            pthread_getaffinity_np(pthread_self(), 1024, again),
+            0,
+            "and read back",
+        )
+        var same = True
+        for i in range(256):
+            if again.unsafe_load(i) != one.unsafe_load(i):
+                same = False
+        assert_true(same, "saying what was set")
+        var empty = unsafe_alloc[Int32](256)
+        for i in range(256):
+            empty.unsafe_store(i, 0)
+        assert_equal(
+            pthread_setaffinity_np(pthread_self(), 1024, empty),
+            Int32(EINVAL),
+            "a set of no processors at all is refused",
+        )
+        assert_equal(
+            pthread_getaffinity_np(pthread_self(), 4, empty),
+            Int32(EINVAL),
+            "and storage too small to hold the mask is refused",
+        )
+        assert_equal(
+            pthread_setaffinity_np(pthread_self(), 1024, mask),
+            0,
+            "the first set is put back",
+        )
+        assert_equal(
+            pthread_getaffinity_np(pthread_self(), 1024, again),
+            0,
+            "and read back again",
+        )
+        var restored = True
+        for i in range(256):
+            if again.unsafe_load(i) != mask.unsafe_load(i):
+                restored = False
+        assert_true(restored, "saying the one it started on")
+        empty.unsafe_free()
+        again.unsafe_free()
+        one.unsafe_free()
+        mask.unsafe_free()
+
+
+def test_the_attribute_carries_which_processors_a_thread_may_run_on() raises:
+    """`pthread_attr_getaffinity_np` and `pthread_attr_setaffinity_np`
+    read and choose the processors a thread made from attributes may
+    run on.
+
+    A set put on the attributes is read back, a null mask clears it
+    back to every bit set, and a thread made with the attributes
+    carries the set that was chosen. Darwin's libSystem declares no
+    affinity calls and has no symbols for either of these.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var mask = unsafe_alloc[Int32](256)
+        for i in range(256):
+            mask.unsafe_store(i, 0)
+        assert_equal(
+            pthread_getaffinity_np(pthread_self(), 1024, mask),
+            0,
+            "the thread says which processors it may run on",
+        )
+        var first_word = -1
+        for i in range(256):
+            if first_word == -1 and mask.unsafe_load(i) != 0:
+                first_word = i
+        assert_true(first_word != -1, "and names at least one")
+        var one = unsafe_alloc[Int32](256)
+        for i in range(256):
+            one.unsafe_store(i, 0)
+        one.unsafe_store(first_word, mask.unsafe_load(first_word))
+        var attr = unsafe_alloc[pthread_attr_t](1)
+        attr.unsafe_offset(0)[] = pthread_attr_t()
+        assert_equal(pthread_attr_init(attr), 0, "the attributes are ready")
+        assert_equal(
+            pthread_attr_setaffinity_np(attr, 1024, one),
+            0,
+            "a set is put on the attributes",
+        )
+        var again = unsafe_alloc[Int32](256)
+        for i in range(256):
+            again.unsafe_store(i, 0)
+        assert_equal(
+            pthread_attr_getaffinity_np(attr, 1024, again),
+            0,
+            "and read back",
+        )
+        var same = True
+        for i in range(256):
+            if again.unsafe_load(i) != one.unsafe_load(i):
+                same = False
+        assert_true(same, "saying what was put on them")
+        assert_equal(
+            pthread_attr_setaffinity_np(attr, 1024, null_ptr[Int32]()),
+            0,
+            "a null mask clears it",
+        )
+        assert_equal(
+            pthread_attr_getaffinity_np(attr, 1024, again),
+            0,
+            "and is read back",
+        )
+        var cleared = True
+        for i in range(256):
+            if again.unsafe_load(i) != Int32(-1):
+                cleared = False
+        assert_true(cleared, "saying every processor")
+        assert_equal(
+            pthread_attr_setaffinity_np(attr, 1024, one),
+            0,
+            "the set is put back",
+        )
+        var block = unsafe_alloc[Int32](257)
+        for i in range(257):
+            block.unsafe_store(i, 0)
+        var id = unsafe_alloc[pthread_t](1)
+        var answer = unsafe_alloc[c_ptr[c_void]](1)
+        var start: def(c_ptr[c_void]) thin -> c_ptr[
+            c_void
+        ] = _the_thread_that_says_what_it_may_run_on
+        assert_equal(
+            pthread_create(
+                id,
+                attr,
+                start,
+                block.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a thread is made with the attributes",
+        )
+        assert_equal(
+            pthread_join(id.unsafe_offset(0)[], answer),
+            0,
+            "and joined",
+        )
+        assert_equal(
+            block.unsafe_load(0),
+            0,
+            "the thread could ask which processors it may run on",
+        )
+        var seen = block.unsafe_offset(1)
+        var carried = True
+        for i in range(256):
+            if seen.unsafe_load(i) != one.unsafe_load(i):
+                carried = False
+        assert_true(carried, "and answered with the set the attributes carried")
+        answer.unsafe_free()
+        id.unsafe_free()
+        block.unsafe_free()
+        again.unsafe_free()
+        assert_equal(pthread_attr_destroy(attr), 0, "the attributes go")
+        attr.unsafe_free()
+        one.unsafe_free()
+        mask.unsafe_free()
+
+
 def main() raises:
     test_the_attribute_object()
     test_the_old_stack_address_reads_back()
@@ -1436,6 +1657,8 @@ def main() raises:
     test_the_named_semaphore_and_its_count()
     test_the_semaphore_waits_on_an_explicit_clock()
     test_the_join_calls_give_up_at_a_moment()
+    test_a_thread_reads_and_sets_which_processors_it_may_run_on()
+    test_the_attribute_carries_which_processors_a_thread_may_run_on()
     test_the_moment_the_waiting_gives_up()
     test_the_unnamed_one_in_the_room_the_caller_has()
     test_the_refusal_for_a_semaphore_the_room_says_is_busy()
