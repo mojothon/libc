@@ -143,6 +143,8 @@ ASKED_ON_ONE_PLATFORM = {
     "glob_pattern_p": "saying whether a pattern holds characters that make glob match more than one name is a GNU word of glob.h, and Darwin's library has no symbol for it",
     "versionsort": "sorting two names by the numbers in them is a GNU word of dirent.h, and Darwin's library has no symbol for it",
     "pthread_condattr_getclock": "reading which clock a condition variable counts by -- Darwin's libSystem declares neither clock attribute call and has no symbol for either",
+    "pthread_rwlock_timedrdlock": "taking a read-write lock to read, giving up at a moment -- Darwin's libSystem has no symbol for the timed read-write lock calls",
+    "pthread_rwlock_timedwrlock": "taking a read-write lock to write, giving up at a moment -- Darwin's libSystem has no symbol for the timed read-write lock calls",
     "posix_spawnattr_getschedpolicy": "reading the scheduling policy of a spawned process -- Darwin's <spawn.h> puts the scheduling attribute calls behind #if 0 and libSystem has no symbol",
     "posix_spawnattr_setschedpolicy": "choosing the scheduling policy of a spawned process -- Darwin's <spawn.h> puts the scheduling attribute calls behind #if 0 and libSystem has no symbol",
     "posix_spawnattr_getschedparam": "reading the scheduling parameters of a spawned process -- Darwin's <spawn.h> puts the scheduling attribute calls behind #if 0 and libSystem has no symbol",

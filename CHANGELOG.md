@@ -196,6 +196,11 @@ All notable changes to this project are documented here. The format follows
   of a spawned process. Darwin's <spawn.h> puts them behind
   `#if 0` and libSystem has no symbol for them.
 
+- **`libc.pthread` adds the timed read-write lock calls.**
+  `pthread_rwlock_timedrdlock` and `pthread_rwlock_timedwrlock`
+  take the lock or give up at the moment they are handed. Darwin's
+  libSystem has no symbols for either.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

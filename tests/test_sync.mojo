@@ -28,18 +28,21 @@ from libc.constant import (
     MAP_SHARED,
     PROT_READ,
     PROT_WRITE,
+    c_long,
     c_ptr,
+    c_void,
 )
 from libc.pthread import (
     PTHREAD_PROCESS_PRIVATE,
     PTHREAD_PROCESS_SHARED,
+    pthread_attr_t,
     pthread_cond_broadcast,
     pthread_cond_destroy,
     pthread_cond_init,
     pthread_cond_signal,
     pthread_cond_t,
-    pthread_cond_wait,
     pthread_cond_timedwait,
+    pthread_cond_wait,
     pthread_condattr_destroy,
     pthread_condattr_getclock,
     pthread_condattr_getpshared,
@@ -47,18 +50,22 @@ from libc.pthread import (
     pthread_condattr_setclock,
     pthread_condattr_setpshared,
     pthread_condattr_t,
+    pthread_create,
+    pthread_join,
     pthread_mutex_destroy,
-    pthread_mutexattr_init,
-    pthread_mutexattr_setpshared,
-    pthread_mutexattr_t,
     pthread_mutex_init,
     pthread_mutex_lock,
     pthread_mutex_t,
     pthread_mutex_unlock,
+    pthread_mutexattr_init,
+    pthread_mutexattr_setpshared,
+    pthread_mutexattr_t,
     pthread_rwlock_destroy,
     pthread_rwlock_init,
     pthread_rwlock_rdlock,
     pthread_rwlock_t,
+    pthread_rwlock_timedrdlock,
+    pthread_rwlock_timedwrlock,
     pthread_rwlock_tryrdlock,
     pthread_rwlock_trywrlock,
     pthread_rwlock_unlock,
@@ -68,6 +75,7 @@ from libc.pthread import (
     pthread_rwlockattr_init,
     pthread_rwlockattr_setpshared,
     pthread_rwlockattr_t,
+    pthread_t,
 )
 from libc.stdlib import exit
 from libc.sys.mman import mmap, munmap
@@ -657,6 +665,245 @@ def test_the_rwlock_attribute_object_is_the_size_it_has_to_be() raises:
     )
 
 
+comptime TIMED_LOCK_MODE_OFFSET: Int = 0
+comptime TIMED_LOCK_READY_OFFSET: Int = 4
+comptime TIMED_LOCK_RELEASE_OFFSET: Int = 8
+comptime TIMED_LOCK_TOOK_OFFSET: Int = 12
+comptime TIMED_LOCK_UNLOCKED_OFFSET: Int = 16
+comptime TIMED_LOCK_OBJECT_OFFSET: Int = 32
+
+
+def _ms_from_now(ms: c_long) -> timespec:
+    """A deadline `ms` from now on the wall clock, which is what the
+    timed read-write lock calls ask for: an absolute moment, not a
+    wait.
+
+    Args:
+        ms: How far ahead, in milliseconds.
+
+    Returns:
+        The deadline as a `timespec`.
+    """
+    var stamp = unsafe_alloc[timespec](1)
+    stamp.unsafe_offset(0)[] = timespec()
+    _ = clock_gettime(CLOCK_REALTIME, stamp)
+    var when = stamp.unsafe_offset(0)[]
+    when.tv_nsec += ms * 1000000
+    if when.tv_nsec > 999_999_999:
+        when.tv_sec += 1
+        when.tv_nsec -= 1_000_000_000
+    stamp.unsafe_free()
+    return when
+
+
+def _the_timed_lock_holder(arg: c_ptr[c_void]) -> c_ptr[c_void]:
+    """What the second thread runs: it takes the read-write lock the
+    way the block says -- 1 for reading, 2 for writing -- writes what
+    that answered at offset 12, raises the ready flag at offset 4,
+    holds the lock until the release flag at offset 8 is raised, and
+    then lets go, writing what that answered at offset 16.
+
+    Nothing is asserted here: a function handed to `pthread_create`
+    has no room for that. The answers are read back after the join.
+
+    Args:
+        arg: The block, as a `void *`, with the lock at offset 32.
+
+    Returns:
+        The same pointer, which is what `pthread_join` hands back.
+    """
+    var block = arg.unsafe_bitcast[UInt8]()
+    var ready = arg.unsafe_offset(TIMED_LOCK_READY_OFFSET).unsafe_bitcast[
+        Int32
+    ]()
+    var release = arg.unsafe_offset(TIMED_LOCK_RELEASE_OFFSET).unsafe_bitcast[
+        Int32
+    ]()
+    var took = arg.unsafe_offset(TIMED_LOCK_TOOK_OFFSET).unsafe_bitcast[Int32]()
+    var unlocked_ptr = arg.unsafe_offset(
+        TIMED_LOCK_UNLOCKED_OFFSET
+    ).unsafe_bitcast[Int32]()
+    var rwlock = arg.unsafe_offset(TIMED_LOCK_OBJECT_OFFSET).unsafe_bitcast[
+        pthread_rwlock_t
+    ]()
+    if block.unsafe_offset(TIMED_LOCK_MODE_OFFSET)[] == 1:
+        took.unsafe_offset(0)[] = pthread_rwlock_rdlock(rwlock)
+    else:
+        took.unsafe_offset(0)[] = pthread_rwlock_wrlock(rwlock)
+    ready.unsafe_offset(0)[] = 1
+    var spins = 0
+    while release.unsafe_offset(0)[] == 0 and spins < 10000:
+        _ = usleep(1000)
+        spins += 1
+    unlocked_ptr.unsafe_offset(0)[] = pthread_rwlock_unlock(rwlock)
+    return arg
+
+
+def test_the_read_write_lock_takes_a_deadline() raises:
+    """`pthread_rwlock_timedrdlock` and `pthread_rwlock_timedwrlock`
+    take the lock, or give up at the moment they are handed.
+
+    A free lock is taken at once whatever the moment says, so a moment
+    already gone still answers 0. While a reader holds the lock another
+    reader gets in -- at a moment a tenth of a second away -- while a
+    writer waits the same deadline out and answers `ETIMEDOUT`. While a
+    writer holds it both wait it out. Darwin's libSystem has no symbols
+    for either call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var room_size = TIMED_LOCK_OBJECT_OFFSET + size_of[pthread_rwlock_t]()
+        var room = unsafe_alloc[UInt8](room_size)
+        for i in range(room_size):
+            room.unsafe_offset(i)[] = 0
+        var rwlock = room.unsafe_offset(
+            TIMED_LOCK_OBJECT_OFFSET
+        ).unsafe_bitcast[pthread_rwlock_t]()
+        assert_equal(
+            pthread_rwlock_init(rwlock, null_ptr[pthread_rwlockattr_t]()),
+            0,
+            "the lock initialises",
+        )
+        var past = unsafe_alloc[timespec](1)
+        past.unsafe_offset(0)[] = timespec(0, 0)
+        assert_equal(
+            pthread_rwlock_timedrdlock(rwlock, past),
+            0,
+            "a free lock is taken to read at a moment that has gone",
+        )
+        assert_equal(pthread_rwlock_unlock(rwlock), 0, "and given up")
+        assert_equal(
+            pthread_rwlock_timedwrlock(rwlock, past),
+            0,
+            "a free lock is taken to write at a moment that has gone",
+        )
+        assert_equal(pthread_rwlock_unlock(rwlock), 0, "and given up")
+        var id = unsafe_alloc[pthread_t](1)
+        var answer = unsafe_alloc[c_ptr[c_void]](1)
+        var holder: def(c_ptr[c_void]) thin -> c_ptr[
+            c_void
+        ] = _the_timed_lock_holder
+        var ready = room.unsafe_offset(TIMED_LOCK_READY_OFFSET).unsafe_bitcast[
+            Int32
+        ]()
+        var release = room.unsafe_offset(
+            TIMED_LOCK_RELEASE_OFFSET
+        ).unsafe_bitcast[Int32]()
+        var moment = unsafe_alloc[timespec](1)
+        room.unsafe_offset(TIMED_LOCK_MODE_OFFSET)[] = 1
+        assert_equal(
+            pthread_create(
+                id,
+                null_ptr[pthread_attr_t](),
+                holder,
+                room.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a reader is started",
+        )
+        var spins = 0
+        while ready.unsafe_offset(0)[] == 0 and spins < 10000:
+            _ = usleep(1000)
+            spins += 1
+        assert_equal(ready.unsafe_offset(0)[], 1, "the reader holds the lock")
+        moment.unsafe_offset(0)[] = _ms_from_now(100)
+        assert_equal(
+            pthread_rwlock_timedrdlock(rwlock, moment),
+            0,
+            "another reader gets in while a reader holds it",
+        )
+        assert_equal(pthread_rwlock_unlock(rwlock), 0, "and gives up")
+        moment.unsafe_offset(0)[] = _ms_from_now(100)
+        assert_equal(
+            pthread_rwlock_timedwrlock(rwlock, moment),
+            Int32(ETIMEDOUT),
+            "a writer waits the moment out while a reader holds it",
+        )
+        release.unsafe_offset(0)[] = 1
+        assert_equal(
+            pthread_join(id.unsafe_offset(0)[], answer),
+            0,
+            "the reader is joined",
+        )
+        assert_equal(
+            room.unsafe_offset(TIMED_LOCK_TOOK_OFFSET)
+            .unsafe_bitcast[Int32]()
+            .unsafe_offset(0)[],
+            0,
+            "the reader took the lock it said it did",
+        )
+        assert_equal(
+            room.unsafe_offset(TIMED_LOCK_UNLOCKED_OFFSET)
+            .unsafe_bitcast[Int32]()
+            .unsafe_offset(0)[],
+            0,
+            "and let go of it",
+        )
+        ready.unsafe_offset(0)[] = 0
+        release.unsafe_offset(0)[] = 0
+        room.unsafe_offset(TIMED_LOCK_TOOK_OFFSET).unsafe_bitcast[
+            Int32
+        ]().unsafe_offset(0)[] = 0
+        room.unsafe_offset(TIMED_LOCK_UNLOCKED_OFFSET).unsafe_bitcast[
+            Int32
+        ]().unsafe_offset(0)[] = 0
+        room.unsafe_offset(TIMED_LOCK_MODE_OFFSET)[] = 2
+        assert_equal(
+            pthread_create(
+                id,
+                null_ptr[pthread_attr_t](),
+                holder,
+                room.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a writer is started",
+        )
+        spins = 0
+        while ready.unsafe_offset(0)[] == 0 and spins < 10000:
+            _ = usleep(1000)
+            spins += 1
+        assert_equal(ready.unsafe_offset(0)[], 1, "the writer holds the lock")
+        moment.unsafe_offset(0)[] = _ms_from_now(100)
+        assert_equal(
+            pthread_rwlock_timedrdlock(rwlock, moment),
+            Int32(ETIMEDOUT),
+            "a reader waits the moment out while a writer holds it",
+        )
+        moment.unsafe_offset(0)[] = _ms_from_now(100)
+        assert_equal(
+            pthread_rwlock_timedwrlock(rwlock, moment),
+            Int32(ETIMEDOUT),
+            "and so does a writer",
+        )
+        release.unsafe_offset(0)[] = 1
+        assert_equal(
+            pthread_join(id.unsafe_offset(0)[], answer),
+            0,
+            "the writer is joined",
+        )
+        assert_equal(
+            room.unsafe_offset(TIMED_LOCK_TOOK_OFFSET)
+            .unsafe_bitcast[Int32]()
+            .unsafe_offset(0)[],
+            0,
+            "the writer took the lock it said it did",
+        )
+        assert_equal(
+            room.unsafe_offset(TIMED_LOCK_UNLOCKED_OFFSET)
+            .unsafe_bitcast[Int32]()
+            .unsafe_offset(0)[],
+            0,
+            "and let go of it",
+        )
+        assert_equal(
+            pthread_rwlock_destroy(rwlock), 0, "and the lock goes away"
+        )
+        moment.unsafe_free()
+        answer.unsafe_free()
+        id.unsafe_free()
+        past.unsafe_free()
+        room.unsafe_free()
+
+
 def main() raises:
     test_a_condition_makes_and_goes_away()
     test_a_condition_wait_is_woken_by_the_process_that_holds_the_lock()
@@ -668,4 +915,5 @@ def main() raises:
     test_a_read_write_lock_takes_for_reading_and_writing()
     test_a_read_write_lock_can_be_made_from_attributes()
     test_the_rwlock_attribute_object_is_the_size_it_has_to_be()
+    test_the_read_write_lock_takes_a_deadline()
     print("test_sync: ok")

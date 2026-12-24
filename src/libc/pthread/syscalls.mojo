@@ -1665,6 +1665,92 @@ def pthread_rwlock_unlock(rwlock: c_ptr[pthread_rwlock_t]) -> Int32:
     ](rwlock)
 
 
+def pthread_rwlock_timedrdlock(
+    rwlock: c_ptr[pthread_rwlock_t], abs_timeout: c_ptr[timespec]
+) -> Int32:
+    """C library <pthread.h> function `pthread_rwlock_timedrdlock`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_rwlock_timedrdlock.3p.html
+
+    Prototype:
+        int pthread_rwlock_timedrdlock(
+            pthread_rwlock_t *restrict rwlock,
+            const struct timespec *restrict abs_timeout)
+
+    Description:
+        Takes `rwlock` to read, waiting no later than `abs_timeout`
+        where a writer holds it.
+
+    Args:
+        rwlock: The lock.
+        abs_timeout: The moment to give up at, as `timespec`, on the
+            `CLOCK_REALTIME` clock.
+
+    Returns:
+        0 on success, `ETIMEDOUT` where the moment came first, or
+        the error number on failure.
+
+    Notes:
+        A lock that can be taken at once is taken whatever the moment
+        says -- a deadline already gone only matters where something
+        stands in the way. Darwin's libSystem has no symbols for the
+        timed read-write lock calls.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_rwlock_timedrdlock",
+            Int32,
+            c_ptr[pthread_rwlock_t],
+            c_ptr[timespec],
+        ](rwlock, abs_timeout)
+    else:
+        return Int32(-1)
+
+
+def pthread_rwlock_timedwrlock(
+    rwlock: c_ptr[pthread_rwlock_t], abs_timeout: c_ptr[timespec]
+) -> Int32:
+    """C library <pthread.h> function `pthread_rwlock_timedwrlock`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_rwlock_timedwrlock.3p.html
+
+    Prototype:
+        int pthread_rwlock_timedwrlock(
+            pthread_rwlock_t *restrict rwlock,
+            const struct timespec *restrict abs_timeout)
+
+    Description:
+        Takes `rwlock` to write, waiting no later than `abs_timeout`
+        where anybody holds it.
+
+    Args:
+        rwlock: The lock.
+        abs_timeout: The moment to give up at, as `timespec`, on the
+            `CLOCK_REALTIME` clock.
+
+    Returns:
+        0 on success, `ETIMEDOUT` where the moment came first, or
+        the error number on failure.
+
+    Notes:
+        A lock that can be taken at once is taken whatever the moment
+        says -- a deadline already gone only matters where something
+        stands in the way. Darwin's libSystem has no symbols for the
+        timed read-write lock calls.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_rwlock_timedwrlock",
+            Int32,
+            c_ptr[pthread_rwlock_t],
+            c_ptr[timespec],
+        ](rwlock, abs_timeout)
+    else:
+        return Int32(-1)
+
+
 def pthread_rwlockattr_init(attr: c_ptr[pthread_rwlockattr_t]) -> Int32:
     """C library <pthread.h> function `pthread_rwlockattr_init`.
 
