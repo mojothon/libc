@@ -222,6 +222,16 @@ All notable changes to this project are documented here. The format follows
   clock, and `pthread_clockjoin_np` waits until a moment on the
   clock named. Darwin's libSystem has no symbols for any of them.
 
+- **`libc.pthread` adds the explicit-clock read-write lock waits and
+  the lock-kind attributes.**
+  `pthread_rwlock_clockrdlock` and `pthread_rwlock_clockwrlock` take a
+  read-write lock or give up at a moment on the clock named, and
+  `pthread_rwlockattr_getkind_np` / `pthread_rwlockattr_setkind_np`
+  read and choose what a lock prefers where readers and a writer both
+  wait, with `PTHREAD_RWLOCK_PREFER_*_NP` and
+  `PTHREAD_RWLOCK_DEFAULT_NP` naming the kinds. Darwin's libSystem has
+  no symbols for any of them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

@@ -453,6 +453,18 @@ comptime PTHREAD_EXPLICIT_SCHED: Int32 = 2 if CompilationTarget.is_macos() else 
 comptime PTHREAD_SCOPE_SYSTEM: Int32 = 1 if CompilationTarget.is_macos() else 0
 comptime PTHREAD_SCOPE_PROCESS: Int32 = 2 if CompilationTarget.is_macos() else 1
 
+# What a read-write lock made from an attribute object prefers where
+# readers and a writer are both waiting: readers (0), writers (1), or
+# writers with readers not taking it again while one waits (2).
+# DEFAULT is readers, which is where the attributes start. glibc
+# accepts WRITER and reads it back but ignores it; the nonrecursive
+# kind is the one that keeps a writer from starving. Darwin's
+# libSystem has none of the names and no call that asks.
+comptime PTHREAD_RWLOCK_PREFER_READER_NP: Int32 = 0
+comptime PTHREAD_RWLOCK_PREFER_WRITER_NP: Int32 = 1
+comptime PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP: Int32 = 2
+comptime PTHREAD_RWLOCK_DEFAULT_NP = PTHREAD_RWLOCK_PREFER_READER_NP
+
 
 struct pthread_mutex_t:
     """An opaque `pthread_mutex_t` from `<pthread.h>`.
@@ -2017,6 +2029,107 @@ def pthread_rwlock_timedwrlock(
         return Int32(-1)
 
 
+def pthread_rwlock_clockrdlock(
+    rwlock: c_ptr[pthread_rwlock_t], clockid: c_int, abstime: c_ptr[timespec]
+) -> Int32:
+    """C library <pthread.h> function `pthread_rwlock_clockrdlock`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_rwlock_timedrdlock.3p.html
+
+    Prototype:
+        int pthread_rwlock_clockrdlock(
+            pthread_rwlock_t *restrict rwlock,
+            clockid_t clockid,
+            const struct timespec *restrict abstime)
+
+    Description:
+        Takes `rwlock` to read, waiting no later than `abstime` as
+        counted by `clockid` where a writer holds it.
+
+    Args:
+        rwlock: The lock.
+        clockid: The clock the moment is read from, such as
+            `CLOCK_MONOTONIC` or `CLOCK_REALTIME`.
+        abstime: The moment to give up at, as `timespec` on `clockid`.
+
+    Returns:
+        0 on success, `ETIMEDOUT` where the moment came first,
+        `EINVAL` where the clock is not one the system keeps or the
+        moment's nanoseconds are out of range, or another error
+        number.
+
+    Notes:
+        A lock that can be taken at once is taken whatever the moment
+        says -- a deadline already gone only matters where a writer
+        stands in the way. The moment itself is checked first: unlike
+        `pthread_mutex_clocklock`, a `timespec` whose nanoseconds are
+        out of range is refused with `EINVAL` even where the lock is
+        free. Darwin's libSystem has no symbols for the explicit-clock
+        read-write lock calls.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_rwlock_clockrdlock",
+            Int32,
+            c_ptr[pthread_rwlock_t],
+            c_int,
+            c_ptr[timespec],
+        ](rwlock, clockid, abstime)
+    else:
+        return Int32(-1)
+
+
+def pthread_rwlock_clockwrlock(
+    rwlock: c_ptr[pthread_rwlock_t], clockid: c_int, abstime: c_ptr[timespec]
+) -> Int32:
+    """C library <pthread.h> function `pthread_rwlock_clockwrlock`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_rwlock_timedrdlock.3p.html
+
+    Prototype:
+        int pthread_rwlock_clockwrlock(
+            pthread_rwlock_t *restrict rwlock,
+            clockid_t clockid,
+            const struct timespec *restrict abstime)
+
+    Description:
+        Takes `rwlock` to write, waiting no later than `abstime` as
+        counted by `clockid` where anybody holds it.
+
+    Args:
+        rwlock: The lock.
+        clockid: The clock the moment is read from, such as
+            `CLOCK_MONOTONIC` or `CLOCK_REALTIME`.
+        abstime: The moment to give up at, as `timespec` on `clockid`.
+
+    Returns:
+        0 on success, `ETIMEDOUT` where the moment came first,
+        `EINVAL` where the clock is not one the system keeps or the
+        moment's nanoseconds are out of range, or another error
+        number.
+
+    Notes:
+        A lock that can be taken at once is taken whatever the moment
+        says -- a deadline already gone only matters where a reader or
+        a writer stands in the way. The moment is checked even where
+        the lock is free, so out-of-range nanoseconds answer `EINVAL`
+        there too. Darwin's libSystem has no symbols for the
+        explicit-clock read-write lock calls.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_rwlock_clockwrlock",
+            Int32,
+            c_ptr[pthread_rwlock_t],
+            c_int,
+            c_ptr[timespec],
+        ](rwlock, clockid, abstime)
+    else:
+        return Int32(-1)
+
+
 def pthread_rwlockattr_init(attr: c_ptr[pthread_rwlockattr_t]) -> Int32:
     """C library <pthread.h> function `pthread_rwlockattr_init`.
 
@@ -2130,6 +2243,95 @@ def pthread_rwlockattr_setpshared(
         c_ptr[pthread_rwlockattr_t],
         Int32,
     ](attr, pshared)
+
+
+def pthread_rwlockattr_getkind_np(
+    attr: c_ptr[pthread_rwlockattr_t], kind: c_ptr[Int32]
+) -> Int32:
+    """C library <pthread.h> function `pthread_rwlockattr_getkind_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_rwlockattr_getkind_np.3.html
+
+    Prototype:
+        int pthread_rwlockattr_getkind_np(
+            const pthread_rwlockattr_t *restrict attr,
+            int *restrict pref)
+
+    Description:
+        Reads what `attr` says a read-write lock made from it is to
+        prefer where readers and a writer are both waiting.
+
+    Args:
+        attr: The attributes.
+        kind: Where the answer is to be written, compared against
+            `PTHREAD_RWLOCK_PREFER_READER_NP`,
+            `PTHREAD_RWLOCK_PREFER_WRITER_NP` and
+            `PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP`.
+
+    Returns:
+        0 on success, or the error number on failure.
+
+    Notes:
+        The answer is written straight through the pointer, which is
+        not checked for null. The kinds are glibc's own and Darwin's
+        libSystem has no symbol for this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_rwlockattr_getkind_np",
+            Int32,
+            c_ptr[pthread_rwlockattr_t],
+            c_ptr[Int32],
+        ](attr, kind)
+    else:
+        return Int32(-1)
+
+
+def pthread_rwlockattr_setkind_np(
+    attr: c_ptr[pthread_rwlockattr_t], kind: Int32
+) -> Int32:
+    """C library <pthread.h> function `pthread_rwlockattr_setkind_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_rwlockattr_getkind_np.3.html
+
+    Prototype:
+        int pthread_rwlockattr_setkind_np(pthread_rwlockattr_t *attr,
+                                          int pref)
+
+    Description:
+        Says what a read-write lock made from `attr` is to prefer
+        where readers and a writer are both waiting: readers, writers,
+        or writers over readers that would take the lock again.
+
+    Args:
+        attr: The attributes, from `pthread_rwlockattr_init`.
+        kind: `PTHREAD_RWLOCK_PREFER_READER_NP` (the default),
+            `PTHREAD_RWLOCK_PREFER_WRITER_NP` or
+            `PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP`.
+
+    Returns:
+        0 on success, or `EINVAL` where `kind` is none of them.
+
+    Notes:
+        A kind the call does not know is refused and the attributes
+        are left as they were. glibc accepts WRITER and reads it back
+        but ignores it: a reader can still take the lock while a
+        writer waits, because recursive readers would otherwise
+        deadlock. The nonrecursive kind is the one that keeps a
+        writer from starving. Darwin's libSystem has no symbol for
+        this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_rwlockattr_setkind_np",
+            Int32,
+            c_ptr[pthread_rwlockattr_t],
+            Int32,
+        ](attr, kind)
+    else:
+        return Int32(-1)
 
 
 def pthread_attr_getschedparam(

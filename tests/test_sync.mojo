@@ -39,6 +39,10 @@ from libc.pthread import (
     PTHREAD_MUTEX_STALLED,
     PTHREAD_PROCESS_PRIVATE,
     PTHREAD_PROCESS_SHARED,
+    PTHREAD_RWLOCK_DEFAULT_NP,
+    PTHREAD_RWLOCK_PREFER_READER_NP,
+    PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP,
+    PTHREAD_RWLOCK_PREFER_WRITER_NP,
     pthread_attr_t,
     pthread_cond_broadcast,
     pthread_cond_clockwait,
@@ -71,6 +75,8 @@ from libc.pthread import (
     pthread_mutexattr_setpshared,
     pthread_mutexattr_setrobust,
     pthread_mutexattr_t,
+    pthread_rwlock_clockrdlock,
+    pthread_rwlock_clockwrlock,
     pthread_rwlock_destroy,
     pthread_rwlock_init,
     pthread_rwlock_rdlock,
@@ -82,8 +88,10 @@ from libc.pthread import (
     pthread_rwlock_unlock,
     pthread_rwlock_wrlock,
     pthread_rwlockattr_destroy,
+    pthread_rwlockattr_getkind_np,
     pthread_rwlockattr_getpshared,
     pthread_rwlockattr_init,
+    pthread_rwlockattr_setkind_np,
     pthread_rwlockattr_setpshared,
     pthread_rwlockattr_t,
     pthread_t,
@@ -1404,6 +1412,312 @@ def test_the_robust_mutex_says_when_its_owner_ended() raises:
         attr.unsafe_free()
 
 
+def test_the_clock_read_write_lock_takes_a_deadline() raises:
+    """`pthread_rwlock_clockrdlock` and `pthread_rwlock_clockwrlock`
+    take the lock, or give up at a moment on the clock they are handed.
+
+    A free lock is taken at once whatever the moment says, though the
+    moment itself is checked first: out-of-range nanoseconds or a clock
+    the system does not keep are refused even where the lock is free,
+    unlike `pthread_mutex_clocklock`. While a reader holds the lock
+    another reader gets in at a moment a tenth of a second away while
+    a writer waits it out; while a writer holds it both wait it out.
+    Darwin's libSystem has no symbols for either call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var room_size = TIMED_LOCK_OBJECT_OFFSET + size_of[pthread_rwlock_t]()
+        var room = unsafe_alloc[UInt8](room_size)
+        for i in range(room_size):
+            room.unsafe_offset(i)[] = 0
+        var rwlock = room.unsafe_offset(
+            TIMED_LOCK_OBJECT_OFFSET
+        ).unsafe_bitcast[pthread_rwlock_t]()
+        assert_equal(
+            pthread_rwlock_init(rwlock, null_ptr[pthread_rwlockattr_t]()),
+            0,
+            "the lock initialises",
+        )
+        var gone = unsafe_alloc[timespec](1)
+        gone.unsafe_offset(0)[] = _moment_gone_on(CLOCK_MONOTONIC)
+        assert_equal(
+            pthread_rwlock_clockrdlock(rwlock, CLOCK_MONOTONIC, gone),
+            0,
+            "a free lock is taken to read at a moment that has gone",
+        )
+        assert_equal(pthread_rwlock_unlock(rwlock), 0, "and given up")
+        assert_equal(
+            pthread_rwlock_clockwrlock(rwlock, CLOCK_MONOTONIC, gone),
+            0,
+            "a free lock is taken to write at a moment that has gone",
+        )
+        assert_equal(pthread_rwlock_unlock(rwlock), 0, "and given up")
+        var moment = unsafe_alloc[timespec](1)
+        moment.unsafe_offset(0)[] = _moment_after_on(CLOCK_MONOTONIC, 100)
+        assert_equal(
+            pthread_rwlock_clockrdlock(rwlock, Int32(12345), moment),
+            Int32(EINVAL),
+            "a clock the system does not keep is refused for a reader",
+        )
+        assert_equal(
+            pthread_rwlock_clockwrlock(rwlock, Int32(12345), moment),
+            Int32(EINVAL),
+            "and for a writer",
+        )
+        var bad = unsafe_alloc[timespec](1)
+        bad.unsafe_offset(0)[] = timespec(0, 1_000_000_000)
+        assert_equal(
+            pthread_rwlock_clockrdlock(rwlock, CLOCK_MONOTONIC, bad),
+            Int32(EINVAL),
+            "nanoseconds past the second are refused even on a free lock",
+        )
+        assert_equal(
+            pthread_rwlock_clockwrlock(rwlock, CLOCK_MONOTONIC, bad),
+            Int32(EINVAL),
+            "for a writer too",
+        )
+        var id = unsafe_alloc[pthread_t](1)
+        var answer = unsafe_alloc[c_ptr[c_void]](1)
+        var holder: def(c_ptr[c_void]) thin -> c_ptr[
+            c_void
+        ] = _the_timed_lock_holder
+        var ready = room.unsafe_offset(TIMED_LOCK_READY_OFFSET).unsafe_bitcast[
+            Int32
+        ]()
+        var release = room.unsafe_offset(
+            TIMED_LOCK_RELEASE_OFFSET
+        ).unsafe_bitcast[Int32]()
+        room.unsafe_offset(TIMED_LOCK_MODE_OFFSET)[] = 1
+        assert_equal(
+            pthread_create(
+                id,
+                null_ptr[pthread_attr_t](),
+                holder,
+                room.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a reader is started",
+        )
+        var spins = 0
+        while ready.unsafe_offset(0)[] == 0 and spins < 10000:
+            _ = usleep(1000)
+            spins += 1
+        assert_equal(ready.unsafe_offset(0)[], 1, "the reader holds the lock")
+        moment.unsafe_offset(0)[] = _moment_after_on(CLOCK_MONOTONIC, 100)
+        assert_equal(
+            pthread_rwlock_clockrdlock(rwlock, CLOCK_MONOTONIC, moment),
+            0,
+            "another reader gets in while a reader holds it",
+        )
+        assert_equal(pthread_rwlock_unlock(rwlock), 0, "and gives up")
+        moment.unsafe_offset(0)[] = _moment_after_on(CLOCK_MONOTONIC, 100)
+        assert_equal(
+            pthread_rwlock_clockwrlock(rwlock, CLOCK_MONOTONIC, moment),
+            Int32(ETIMEDOUT),
+            "a writer waits the moment out while a reader holds it",
+        )
+        assert_equal(
+            pthread_rwlock_clockwrlock(rwlock, CLOCK_MONOTONIC, bad),
+            Int32(EINVAL),
+            "and a bad moment is refused while it waits",
+        )
+        release.unsafe_offset(0)[] = 1
+        assert_equal(
+            pthread_join(id.unsafe_offset(0)[], answer),
+            0,
+            "the reader is joined",
+        )
+        assert_equal(
+            room.unsafe_offset(TIMED_LOCK_TOOK_OFFSET)
+            .unsafe_bitcast[Int32]()
+            .unsafe_offset(0)[],
+            0,
+            "the reader took the lock it said it did",
+        )
+        assert_equal(
+            room.unsafe_offset(TIMED_LOCK_UNLOCKED_OFFSET)
+            .unsafe_bitcast[Int32]()
+            .unsafe_offset(0)[],
+            0,
+            "and let go of it",
+        )
+        ready.unsafe_offset(0)[] = 0
+        release.unsafe_offset(0)[] = 0
+        room.unsafe_offset(TIMED_LOCK_TOOK_OFFSET).unsafe_bitcast[
+            Int32
+        ]().unsafe_offset(0)[] = 0
+        room.unsafe_offset(TIMED_LOCK_UNLOCKED_OFFSET).unsafe_bitcast[
+            Int32
+        ]().unsafe_offset(0)[] = 0
+        room.unsafe_offset(TIMED_LOCK_MODE_OFFSET)[] = 2
+        assert_equal(
+            pthread_create(
+                id,
+                null_ptr[pthread_attr_t](),
+                holder,
+                room.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a writer is started",
+        )
+        spins = 0
+        while ready.unsafe_offset(0)[] == 0 and spins < 10000:
+            _ = usleep(1000)
+            spins += 1
+        assert_equal(ready.unsafe_offset(0)[], 1, "the writer holds the lock")
+        moment.unsafe_offset(0)[] = _moment_after_on(CLOCK_MONOTONIC, 100)
+        assert_equal(
+            pthread_rwlock_clockrdlock(rwlock, CLOCK_MONOTONIC, moment),
+            Int32(ETIMEDOUT),
+            "a reader waits the moment out while a writer holds it",
+        )
+        moment.unsafe_offset(0)[] = _moment_after_on(CLOCK_MONOTONIC, 100)
+        assert_equal(
+            pthread_rwlock_clockwrlock(rwlock, CLOCK_MONOTONIC, moment),
+            Int32(ETIMEDOUT),
+            "and so does a writer",
+        )
+        release.unsafe_offset(0)[] = 1
+        assert_equal(
+            pthread_join(id.unsafe_offset(0)[], answer),
+            0,
+            "the writer is joined",
+        )
+        assert_equal(
+            room.unsafe_offset(TIMED_LOCK_TOOK_OFFSET)
+            .unsafe_bitcast[Int32]()
+            .unsafe_offset(0)[],
+            0,
+            "the writer took the lock it said it did",
+        )
+        assert_equal(
+            room.unsafe_offset(TIMED_LOCK_UNLOCKED_OFFSET)
+            .unsafe_bitcast[Int32]()
+            .unsafe_offset(0)[],
+            0,
+            "and let go of it",
+        )
+        assert_equal(
+            pthread_rwlock_destroy(rwlock), 0, "and the lock goes away"
+        )
+        bad.unsafe_free()
+        moment.unsafe_free()
+        gone.unsafe_free()
+        answer.unsafe_free()
+        id.unsafe_free()
+        room.unsafe_free()
+
+
+def test_the_read_write_lock_attributes_prefer_a_kind() raises:
+    """`pthread_rwlockattr_getkind_np` and `pthread_rwlockattr_setkind_np`
+    read and choose what a read-write lock prefers where readers and a
+    writer both wait.
+
+    The attributes start at the default, which is readers. Writer and
+    non-recursive writer are taken and read back, a kind neither the
+    call knows nor the constants name is refused with `EINVAL` and
+    leaves the attributes as they were, and readers is chosen again.
+    Darwin's libSystem has no symbols for either call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var attr = unsafe_alloc[pthread_rwlockattr_t](1)
+        attr.unsafe_offset(0)[] = pthread_rwlockattr_t()
+        assert_equal(
+            pthread_rwlockattr_init(attr), 0, "the attributes are ready"
+        )
+        var kind = unsafe_alloc[Int32](1)
+        kind.unsafe_offset(0)[] = -1
+        assert_equal(
+            pthread_rwlockattr_getkind_np(attr, kind),
+            0,
+            "the kind is read",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_RWLOCK_DEFAULT_NP,
+            "and starts at the default",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_RWLOCK_PREFER_READER_NP,
+            "which is preferring readers",
+        )
+        assert_equal(
+            pthread_rwlockattr_setkind_np(
+                attr, PTHREAD_RWLOCK_PREFER_WRITER_NP
+            ),
+            0,
+            "preferring writers is chosen",
+        )
+        kind.unsafe_offset(0)[] = -1
+        assert_equal(
+            pthread_rwlockattr_getkind_np(attr, kind),
+            0,
+            "and read back",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_RWLOCK_PREFER_WRITER_NP,
+            "saying writers",
+        )
+        assert_equal(
+            pthread_rwlockattr_setkind_np(attr, 7),
+            Int32(EINVAL),
+            "a kind none of the names is is refused",
+        )
+        kind.unsafe_offset(0)[] = -1
+        assert_equal(
+            pthread_rwlockattr_getkind_np(attr, kind),
+            0,
+            "and reads back again",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_RWLOCK_PREFER_WRITER_NP,
+            "leaving what was there before",
+        )
+        assert_equal(
+            pthread_rwlockattr_setkind_np(
+                attr, PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP
+            ),
+            0,
+            "preferring writers without recursive readers is chosen",
+        )
+        kind.unsafe_offset(0)[] = -1
+        assert_equal(
+            pthread_rwlockattr_getkind_np(attr, kind),
+            0,
+            "and read back",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP,
+            "saying writers without recursive readers",
+        )
+        assert_equal(
+            pthread_rwlockattr_setkind_np(
+                attr, PTHREAD_RWLOCK_PREFER_READER_NP
+            ),
+            0,
+            "preferring readers is chosen again",
+        )
+        kind.unsafe_offset(0)[] = -1
+        assert_equal(
+            pthread_rwlockattr_getkind_np(attr, kind),
+            0,
+            "and read back",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_RWLOCK_PREFER_READER_NP,
+            "saying readers",
+        )
+        assert_equal(
+            pthread_rwlockattr_destroy(attr), 0, "and the attributes go"
+        )
+        kind.unsafe_free()
+        attr.unsafe_free()
+
+
 def main() raises:
     test_a_condition_makes_and_goes_away()
     test_a_condition_wait_is_woken_by_the_process_that_holds_the_lock()
@@ -1416,6 +1730,8 @@ def main() raises:
     test_a_read_write_lock_can_be_made_from_attributes()
     test_the_rwlock_attribute_object_is_the_size_it_has_to_be()
     test_the_read_write_lock_takes_a_deadline()
+    test_the_clock_read_write_lock_takes_a_deadline()
+    test_the_read_write_lock_attributes_prefer_a_kind()
     test_the_mutex_takes_a_deadline()
     test_the_condition_wait_counts_an_explicit_clock()
     test_the_robust_mutex_says_when_its_owner_ended()
