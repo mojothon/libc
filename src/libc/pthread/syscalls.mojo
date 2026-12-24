@@ -370,12 +370,15 @@ def pthread_attr_setstackaddr(
         stackaddr: The address the stack is to start at.
 
     Returns:
-        0 on success, or an error number.
+        0 on success, or `EINVAL` where the address is not one the
+        system can use.
 
     Notes:
         This is the older form of the stack address question;
         `pthread_attr_setstack` also writes the size beside it. POSIX
         marks this pair obsolete and the C library keeps the symbols.
+        Darwin's libSystem asks that `stackaddr` be a multiple of the
+        system page size, and answers `EINVAL` when it is not.
     """
     return external_call[
         "pthread_attr_setstackaddr",

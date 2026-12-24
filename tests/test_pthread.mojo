@@ -243,7 +243,13 @@ def test_the_old_stack_address_reads_back() raises:
     assert_equal(
         Int(out.unsafe_offset(0)[]), 0, "and a new one leaves it to the system"
     )
-    var marker = unsafe_alloc[Int](1)
+    # Darwin asks for a page-aligned stack address and refuses anything
+    # else with EINVAL, so put the marker on a 16 KiB boundary; that is a
+    # page on Apple Silicon as well as a multiple of a 4 KiB page.
+    comptime PAGE = 16384
+    var room = unsafe_alloc[UInt8](2 * PAGE)
+    var aligned = (Int(room.unsafe_bitcast[c_void]()) + PAGE - 1) & ~(PAGE - 1)
+    var marker = c_ptr[UInt8](unsafe_from_address=aligned)
     marker.unsafe_offset(0)[] = 7
     var address = marker.unsafe_bitcast[c_void]()
     assert_equal(
@@ -261,7 +267,7 @@ def test_the_old_stack_address_reads_back() raises:
         "and the choice is left to the system again",
     )
     assert_equal(pthread_attr_destroy(attr), 0, "destroy takes it back")
-    marker.unsafe_free()
+    room.unsafe_free()
     out.unsafe_free()
     attr.unsafe_free()
 
