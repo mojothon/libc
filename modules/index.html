@@ -908,7 +908,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.pthread</code></td>
 <td><code>&lt;pthread.h&gt;</code></td>
-<td>143</td>
+<td>148</td>
 </tr>
 <tr>
 <td><code>libc.threads</code></td>
@@ -1203,7 +1203,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1315 bindings are asked something, and the 3 that are not have a reason.
+<p>1318 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1267,6 +1267,10 @@ other platform's C library has no such call.</p>
 <li><code>pthread_cond_clockwait</code> and <code>sem_clockwait</code> wait on a
   condition variable or a semaphore until a moment on the clock
   named; Darwin's libSystem has no symbol for either.</li>
+<li><code>pthread_mutexattr_getrobust</code>, <code>pthread_mutexattr_setrobust</code>
+  and <code>pthread_mutex_consistent</code> read, choose and repair a
+  mutex whose owner ended while holding it; Darwin's libSystem
+  declares no robust mutex calls and has no symbol for any.</li>
 <li><code>posix_spawnattr_getschedpolicy</code>,
   <code>posix_spawnattr_setschedpolicy</code>,
   <code>posix_spawnattr_getschedparam</code> and
@@ -1840,7 +1844,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 188 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 191 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
