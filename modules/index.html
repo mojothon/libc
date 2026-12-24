@@ -908,7 +908,7 @@ the bottom.</p>
 <tr>
 <td><code>libc.pthread</code></td>
 <td><code>&lt;pthread.h&gt;</code></td>
-<td>148</td>
+<td>159</td>
 </tr>
 <tr>
 <td><code>libc.threads</code></td>
@@ -1203,7 +1203,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1318 bindings are asked something, and the 3 that are not have a reason.
+<p>1325 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1271,6 +1271,17 @@ other platform's C library has no such call.</p>
   and <code>pthread_mutex_consistent</code> read, choose and repair a
   mutex whose owner ended while holding it; Darwin's libSystem
   declares no robust mutex calls and has no symbol for any.</li>
+<li><code>pthread_tryjoin_np</code>, <code>pthread_timedjoin_np</code> and
+  <code>pthread_clockjoin_np</code> join a thread only once it has
+  ended or give up at a moment, on the clock named where one
+  is; Darwin's libSystem has no symbols for any of them.</li>
+<li><code>pthread_rwlock_clockrdlock</code> and <code>pthread_rwlock_clockwrlock</code>
+  take a read-write lock or give up at a moment on the clock
+  named; Darwin's libSystem has no symbols for either.</li>
+<li><code>pthread_rwlockattr_getkind_np</code> and
+  <code>pthread_rwlockattr_setkind_np</code> read and choose what a
+  read-write lock prefers where readers and a writer both
+  wait; Darwin's libSystem has no symbols for either.</li>
 <li><code>posix_spawnattr_getschedpolicy</code>,
   <code>posix_spawnattr_setschedpolicy</code>,
   <code>posix_spawnattr_getschedparam</code> and
@@ -1844,7 +1855,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 191 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 198 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
