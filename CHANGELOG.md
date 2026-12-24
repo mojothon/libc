@@ -188,6 +188,14 @@ All notable changes to this project are documented here. The format follows
   ask only where a thread's stack starts, the older pair beside
   `pthread_attr_getstack` and `pthread_attr_setstack`.
 
+- **`libc.spawn` adds the scheduling attributes.**
+  `posix_spawnattr_getschedpolicy`,
+  `posix_spawnattr_setschedpolicy`,
+  `posix_spawnattr_getschedparam` and
+  `posix_spawnattr_setschedparam` read and choose the scheduling
+  of a spawned process. Darwin's <spawn.h> puts them behind
+  `#if 0` and libSystem has no symbol for them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

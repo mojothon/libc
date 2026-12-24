@@ -12,8 +12,10 @@
 # and are only ever passed by address.
 # ----------------------------------
 from std.ffi import external_call
+from std.sys import CompilationTarget
 
 from libc.constant import c_char, c_int, c_ptr, c_short, c_uint
+from libc.sched import sched_param
 
 
 # The first four are the same number on both platforms, which is not the
@@ -674,3 +676,163 @@ def posix_spawnattr_getsigmask(
         c_ptr[posix_spawnattr_t],
         c_ptr[UInt8],
     ](attr, sigmask)
+
+
+def posix_spawnattr_getschedpolicy(
+    attr: c_ptr[posix_spawnattr_t], schedpolicy: c_ptr[c_int]
+) -> c_int:
+    """C library <spawn.h> function `posix_spawnattr_getschedpolicy`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/posix_spawnattr_getschedpolicy.3.html
+
+    Prototype:
+        int posix_spawnattr_getschedpolicy(
+            const posix_spawnattr_t *restrict attr,
+            int *restrict schedpolicy)
+
+    Description:
+        Reads back the scheduling policy the new process is to start
+        with, writing the number through `schedpolicy`.
+
+    Args:
+        attr: The handle.
+        schedpolicy: Where the policy number is to be written, as one
+            of `SCHED_OTHER`, `SCHED_FIFO` or `SCHED_RR`.
+
+    Returns:
+        0, or the error number itself.
+
+    Notes:
+        Darwin's <spawn.h> puts the scheduling attribute calls behind
+        `#if 0` and libSystem has no symbol for them; a call here
+        changes nothing and answers -1.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "posix_spawnattr_getschedpolicy",
+            c_int,
+            c_ptr[posix_spawnattr_t],
+            c_ptr[c_int],
+        ](attr, schedpolicy)
+    else:
+        return c_int(-1)
+
+
+def posix_spawnattr_setschedpolicy(
+    attr: c_ptr[posix_spawnattr_t], schedpolicy: c_int
+) -> c_int:
+    """C library <spawn.h> function `posix_spawnattr_setschedpolicy`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/posix_spawnattr_setschedpolicy.3.html
+
+    Prototype:
+        int posix_spawnattr_setschedpolicy(posix_spawnattr_t *attr,
+                                           int schedpolicy)
+
+    Description:
+        Chooses the scheduling policy the new process is to start with.
+
+    Args:
+        attr: The handle.
+        schedpolicy: `SCHED_OTHER`, `SCHED_FIFO` or `SCHED_RR`.
+
+    Returns:
+        0, or `EINVAL` where the policy is none of those.
+
+    Notes:
+        Only honoured where `POSIX_SPAWN_SETSCHEDULER` is among the
+        flags. Darwin's <spawn.h> puts the scheduling attribute calls
+        behind `#if 0` and has no symbol for them; a call here changes
+        nothing and answers -1.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "posix_spawnattr_setschedpolicy",
+            c_int,
+            c_ptr[posix_spawnattr_t],
+            c_int,
+        ](attr, schedpolicy)
+    else:
+        return c_int(-1)
+
+
+def posix_spawnattr_getschedparam(
+    attr: c_ptr[posix_spawnattr_t], schedparam: c_ptr[sched_param]
+) -> c_int:
+    """C library <spawn.h> function `posix_spawnattr_getschedparam`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/posix_spawnattr_getschedparam.3.html
+
+    Prototype:
+        int posix_spawnattr_getschedparam(
+            const posix_spawnattr_t *restrict attr,
+            struct sched_param *restrict schedparam)
+
+    Description:
+        Reads back the scheduling parameters the new process is to
+        start with, writing the priority through `schedparam`.
+
+    Args:
+        attr: The handle.
+        schedparam: Where the parameters are to be written.
+
+    Returns:
+        0, or the error number itself.
+
+    Notes:
+        Darwin's <spawn.h> puts the scheduling attribute calls behind
+        `#if 0` and libSystem has no symbol for them; a call here
+        changes nothing and answers -1.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "posix_spawnattr_getschedparam",
+            c_int,
+            c_ptr[posix_spawnattr_t],
+            c_ptr[sched_param],
+        ](attr, schedparam)
+    else:
+        return c_int(-1)
+
+
+def posix_spawnattr_setschedparam(
+    attr: c_ptr[posix_spawnattr_t], schedparam: c_ptr[sched_param]
+) -> c_int:
+    """C library <spawn.h> function `posix_spawnattr_setschedparam`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/posix_spawnattr_setschedparam.3.html
+
+    Prototype:
+        int posix_spawnattr_setschedparam(posix_spawnattr_t *attr,
+                                          const struct sched_param *schedparam)
+
+    Description:
+        Chooses the scheduling parameters the new process is to start
+        with, reading the priority out of `schedparam`.
+
+    Args:
+        attr: The handle.
+        schedparam: The parameters, as `sched_param` above.
+
+    Returns:
+        0, or the error number itself.
+
+    Notes:
+        Only honoured where `POSIX_SPAWN_SETSCHEDPARAM` is among the
+        flags. Darwin's <spawn.h> puts the scheduling attribute calls
+        behind `#if 0` and has no symbol for them; a call here changes
+        nothing and answers -1.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "posix_spawnattr_setschedparam",
+            c_int,
+            c_ptr[posix_spawnattr_t],
+            c_ptr[sched_param],
+        ](attr, schedparam)
+    else:
+        return c_int(-1)

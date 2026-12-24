@@ -7,7 +7,7 @@ exit code back, or write into a pipe whose other end is held here.
 from std.memory.alloc import unsafe_alloc
 from std.testing import assert_equal, assert_true
 
-from std.sys import size_of
+from std.sys import CompilationTarget, size_of
 from libc.constant import c_int, c_ptr, c_short, c_uint
 from libc.fcntl import O_CREAT, O_RDONLY, O_TRUNC, O_WRONLY, open
 from libc.file import close, read
@@ -23,16 +23,21 @@ from libc.spawn import (
     posix_spawnattr_destroy,
     posix_spawnattr_getflags,
     posix_spawnattr_getpgroup,
+    posix_spawnattr_getschedparam,
+    posix_spawnattr_getschedpolicy,
     posix_spawnattr_getsigdefault,
     posix_spawnattr_getsigmask,
     posix_spawnattr_init,
     posix_spawnattr_setflags,
     posix_spawnattr_setpgroup,
+    posix_spawnattr_setschedparam,
+    posix_spawnattr_setschedpolicy,
     posix_spawnattr_setsigdefault,
     posix_spawnattr_setsigmask,
     posix_spawnattr_t,
     posix_spawnp,
 )
+from libc.sched import SCHED_FIFO, SCHED_OTHER, sched_param
 from libc.signal import SIGSEGV, sigemptyset, sigfillset, signal
 from libc.stdlib import exit
 from libc.unistd import fork
@@ -558,6 +563,81 @@ def test_the_file_actions_take_a_mess_and_answer_for_it() raises:
     status.unsafe_free()
 
 
+def test_the_scheduling_attributes_read_back() raises:
+    """The scheduling policy and the priority in a spawn handle, each
+    put in and read back without disturbing the other. A new handle
+    asks for `SCHED_OTHER` and a priority of zero; Darwin's <spawn.h>
+    has no symbol for any of the four calls.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var attr = unsafe_alloc[posix_spawnattr_t](1)
+        assert_equal(Int(posix_spawnattr_init(attr)), 0, "the handle is ready")
+        var policy = unsafe_alloc[c_int](1)
+        var param = unsafe_alloc[sched_param](1)
+        param[] = sched_param()
+        assert_equal(
+            Int(posix_spawnattr_getschedpolicy(attr, policy)), 0, "policy reads"
+        )
+        assert_equal(
+            Int(policy[]), Int(SCHED_OTHER), "and starts at the default"
+        )
+        assert_equal(
+            Int(posix_spawnattr_getschedparam(attr, param)), 0, "param reads"
+        )
+        assert_equal(
+            Int(param[].sched_priority()), 0, "and starts at no priority"
+        )
+        assert_equal(
+            Int(posix_spawnattr_setschedpolicy(attr, SCHED_FIFO)),
+            0,
+            "a policy is chosen",
+        )
+        assert_equal(
+            Int(posix_spawnattr_getschedpolicy(attr, policy)), 0, "and read"
+        )
+        assert_equal(Int(policy[]), Int(SCHED_FIFO), "as the chosen policy")
+        param[] = sched_param(7)
+        assert_equal(
+            Int(posix_spawnattr_setschedparam(attr, param)),
+            0,
+            "a priority is chosen",
+        )
+        param[] = sched_param()
+        assert_equal(
+            Int(posix_spawnattr_getschedparam(attr, param)), 0, "and read"
+        )
+        assert_equal(Int(param[].sched_priority()), 7, "as the chosen priority")
+        assert_equal(
+            Int(posix_spawnattr_getschedpolicy(attr, policy)),
+            0,
+            "the policy still reads",
+        )
+        assert_equal(
+            Int(policy[]),
+            Int(SCHED_FIFO),
+            "and the priority did not change it",
+        )
+        assert_equal(
+            Int(posix_spawnattr_setschedpolicy(attr, SCHED_OTHER)),
+            0,
+            "the default policy goes back",
+        )
+        assert_equal(
+            Int(posix_spawnattr_getschedparam(attr, param)),
+            0,
+            "the priority still reads",
+        )
+        assert_equal(
+            Int(param[].sched_priority()),
+            7,
+            "and the policy did not change it",
+        )
+        assert_equal(Int(posix_spawnattr_destroy(attr)), 0, "and released")
+        param.unsafe_free()
+        policy.unsafe_free()
+        attr.unsafe_free()
+
+
 def main() raises:
     test_the_file_actions_take_a_mess_and_answer_for_it()
     test_posix_spawnp_runs_the_program_its_arguments_name()
@@ -569,4 +649,5 @@ def main() raises:
     test_the_attributes_hold_the_group_and_the_flags_they_are_given()
     test_the_signal_sets_the_handle_is_given_come_back_out()
     test_the_two_signal_sets_are_two_things()
+    test_the_scheduling_attributes_read_back()
     print("test_spawn: ok")

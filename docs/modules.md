@@ -38,7 +38,7 @@ the bottom.
 | `libc.complex` | `<complex.h>` | 46 |
 | `libc.sched` | `<sched.h>` | 21 |
 | `libc.signal` | `<signal.h>` an action, and a handler as its number | 74 |
-| `libc.spawn` | `<spawn.h>` start a process without fork | 25 |
+| `libc.spawn` | `<spawn.h>` start a process without fork | 29 |
 | `libc.locale` | `<locale.h>` | 23 |
 | `libc.sys.epoll` | `<sys/epoll.h>` | 9 |
 | `libc.search` | `<search.h>` | 21 |
@@ -184,7 +184,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1305 bindings are asked something, and the 3 that are not have a reason.
+1309 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -242,6 +242,12 @@ other platform's C library has no such call.
 - `pthread_condattr_getclock` and `pthread_condattr_setclock`
   choose which clock a condition variable counts time by; Darwin's
   libSystem declares neither and has no symbol for either.
+- `posix_spawnattr_getschedpolicy`,
+  `posix_spawnattr_setschedpolicy`,
+  `posix_spawnattr_getschedparam` and
+  `posix_spawnattr_setschedparam` read and choose the scheduling of
+  a spawned process; Darwin's <spawn.h> puts them behind `#if 0`
+  and libSystem has no symbol for any of them.
 - `pthread_setname_np` is the naming again of one thread by the name it is given; Darwin's
   libSystem has a call of the same name that takes only the name -- the naming of the
   thread that asks and no other -- so the thread-taking one is asked where the kernel
@@ -774,7 +780,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 178 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 182 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
