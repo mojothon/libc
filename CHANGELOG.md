@@ -257,6 +257,15 @@ All notable changes to this project are documented here. The format follows
   concurrency on both platforms. Darwin's libSystem has no symbols
   for the default attribute pair.
 
+- **`libc.pthread` gains `pthread_once` with `pthread_once_t`,
+  `pthread_setschedprio` and `pthread_sigqueue`.**
+  `pthread_once` calls an initialiser once for a control shared
+  by threads, and `pthread_once_t()` carries the platform's
+  `PTHREAD_ONCE_INIT` bytes. `pthread_setschedprio` sets one
+  thread's priority without naming a policy, and
+  `pthread_sigqueue` queues a signal with an eight-byte value to
+  one thread. Darwin's libSystem has no symbols for the last two.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

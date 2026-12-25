@@ -2,7 +2,7 @@
 
 This is a binding, so what it can call is a subset of what C can call and
 will stay that way. What can be counted exactly is how much is here: this
-binds 1338 C symbols, every one checked against the header it comes from. C
+binds 1341 C symbols, every one checked against the header it comes from. C
 offers more, and calling more of it is not what this is for.
 
 How much of what C offers that is, is not a number that holds still. `nm -D
@@ -232,8 +232,8 @@ member on every `_set_string`, into whatever the struct holds next.
 | what a struct does with its members | how many |
 | --- | --- |
 | places one by hand, at an offset listed in `OFFSETS` | 168 |
-| declares them in order and leaves the layout to Mojo | 220 |
-| reads none of them, and claims only a size | 24 |
+| declares them in order and leaves the layout to Mojo | 221 |
+| reads none of them, and claims only a size | 25 |
 | has a struct only Linux has | 37 |
 | gives itself a fixed room to read or write a member | 4 |
 
@@ -338,7 +338,7 @@ What is left is counted rather than trusted silently, and it splits in two.
 The members of a struct Mojo lays out itself rest on the order they are
 declared in, which is C's arrangement when the order is and says nothing
 when it is not. The ones that hold their bytes in a buffer and read no member
-at all are the other half — the eight pthread handles and attributes,
+at all are the other half — the pthread handles and attributes,
 `fenv_t` and `fexcept_t`, the two spawn types, `fpos_t`, `mbstate_t`,
 `fd_set`, `msqid_ds` and `shmid_ds`. Not one of them is a layout with numbers
 in it: nothing here ever reads a field that C's header names, so there is no

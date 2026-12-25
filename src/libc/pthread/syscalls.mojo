@@ -4697,3 +4697,143 @@ def pthread_barrierattr_setpshared(
         c_ptr[pthread_barrierattr_t],
         Int32,
     ](attr, pshared)
+
+
+struct pthread_once_t:
+    """An opaque `pthread_once_t` from `<pthread.h>`.
+
+    glibc's is a four-byte int whose `PTHREAD_ONCE_INIT` is zero.
+    Darwin's is sixteen bytes -- a signature word, then the once word
+    -- whose `PTHREAD_ONCE_INIT` starts at `0x30B1BCBA`. Building one
+    with `pthread_once_t()` gives the bytes the platform's
+    `PTHREAD_ONCE_INIT` gives, so it is ready for `pthread_once`
+    without an initialiser call; storage zeroed any other way is not
+    Darwin's `PTHREAD_ONCE_INIT`.
+    """
+
+    var _opaque: Array[UInt64, 2]
+
+    def __init__(out self):
+        """Builds one as `PTHREAD_ONCE_INIT` builds it."""
+        self._opaque = Array[UInt64, 2](fill=0)
+        comptime if CompilationTarget.is_macos():
+            self._opaque[0] = 0x30B1BCBA
+
+
+def pthread_once(
+    once_control: c_ptr[pthread_once_t], init_routine: def() thin -> None
+) -> Int32:
+    """C library <pthread.h> function `pthread_once`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_once.3.html
+
+    Prototype:
+        int pthread_once(pthread_once_t *once_control, void (*init_routine)(void))
+
+    Description:
+        Calls `init_routine` the first time it is given a particular
+        once control, and never calls it again for that control, so
+        whoever asks first does the initialising and the others find
+        it already done.
+
+    Args:
+        once_control: A once control built by `pthread_once_t()`,
+            which carries the platform's starting bytes.
+        init_routine: The function to call once, taking nothing and
+            answering nothing.
+
+    Returns:
+        0 on success; POSIX says this call does not return an error
+        number.
+
+    Notes:
+        A thread asking with a control whose initialiser another
+        thread is still running waits for that initialiser to finish
+        rather than running it again. On glibc the control is a
+        single int, and on Darwin it is a signature word beside the
+        once word; building it with `pthread_once_t()` is what gets
+        the platform's own starting bytes right.
+    """
+    return external_call[
+        "pthread_once", Int32, c_ptr[pthread_once_t], def() thin -> None
+    ](once_control, init_routine)
+
+
+def pthread_setschedprio(thread: pthread_t, prio: Int32) -> Int32:
+    """C library <pthread.h> function `pthread_setschedprio`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_setschedprio.3.html
+
+    Prototype:
+        int pthread_setschedprio(pthread_t thread, int prio)
+
+    Description:
+        Gives one thread a new scheduling priority without naming or
+        changing the scheduling policy it runs under.
+
+    Args:
+        thread: The thread whose priority is set, which is
+            `pthread_self()` for the asking one.
+        prio: The new priority, which has to be one the thread's
+            policy allows.
+
+    Returns:
+        0 on success, or an error number -- `EINVAL` for a priority
+        the policy does not allow -- said by the return and not by
+        `errno`.
+
+    Notes:
+        Unlike `pthread_setschedparam`, no policy is passed and none
+        is changed. The wrapper has been in the C library since
+        2.3.4; Darwin's libSystem has no symbol for this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["pthread_setschedprio", Int32, pthread_t, Int32](
+            thread, prio
+        )
+    else:
+        return Int32(-1)
+
+
+def pthread_sigqueue(thread: pthread_t, sig: Int32, value: Int64) -> Int32:
+    """C library <signal.h> function `pthread_sigqueue`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_sigqueue.3.html
+
+    Prototype:
+        int pthread_sigqueue(pthread_t thread, int sig,
+                             const union sigval value)
+
+    Description:
+        Queues one signal with an eight-byte value to one thread, as
+        `sigqueue` does for a process and `pthread_kill` does without
+        a value. The signal is taken with `sigwaitinfo` or a handler
+        that takes the signal's information, and the value rides with
+        it.
+
+    Args:
+        thread: The thread to send it to, which is `pthread_self()`
+            for the asking one.
+        sig: The signal to send; it has to be one that exists.
+        value: The value to carry, the eight bytes of `union sigval`
+            as `sigqueue` takes them.
+
+    Returns:
+        0 on success, or an error number -- `EINVAL` for a signal
+        that does not exist -- said by the return and not by `errno`.
+
+    Notes:
+        Since glibc 2.11, GNU's own; Darwin's libSystem has no symbol
+        for this call. The signal is queued, so it is taken once and
+        only once; a thread blocking it finds it with `sigwaitinfo`
+        rather than a handler.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_sigqueue", Int32, pthread_t, Int32, Int64
+        ](thread, sig, value)
+    else:
+        return Int32(-1)

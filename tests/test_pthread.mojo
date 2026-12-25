@@ -89,6 +89,7 @@ from libc.pthread import (
     pthread_self,
     pthread_getcpuclockid,
     pthread_setschedparam,
+    pthread_setschedprio,
     pthread_setcancelstate,
     pthread_setcanceltype,
     pthread_setspecific,
@@ -121,12 +122,15 @@ from libc.pthread import (
     pthread_spinlock_t,
     pthread_getname_np,
     pthread_getconcurrency,
+    pthread_once,
+    pthread_once_t,
     pthread_getattr_np,
     pthread_getattr_default_np,
     pthread_getaffinity_np,
     pthread_setattr_default_np,
     pthread_setaffinity_np,
     pthread_setconcurrency,
+    pthread_sigqueue,
     pthread_setname_np,
     pthread_barrier_destroy,
     pthread_barrier_init,
@@ -140,13 +144,18 @@ from libc.pthread import (
 )
 from libc.signal import (
     SIGWINCH,
+    SIGUSR1,
     SIG_BLOCK,
+    SIG_SETMASK,
     SIG_UNBLOCK,
     sigaddset,
     sigemptyset,
     sigismember,
+    siginfo_t,
 )
 from libc.sched import SCHED_FIFO, SCHED_OTHER, sched_param
+from libc.sys.sigqueue import SI_QUEUE, sigwaitinfo
+from libc.sys.stat import umask
 from libc.utils import is_null, null_ptr
 
 # A megabyte of stack and one page in front of it: more than any of them
@@ -1906,6 +1915,157 @@ def test_the_concurrency_level_can_be_asked_and_set() raises:
     )
 
 
+def _the_once_routine_sets_the_mask() -> None:
+    _ = umask(0o077)
+
+
+def test_the_once_routine_runs_only_once() raises:
+    """`pthread_once` calls the initialiser the first time it is asked
+    with a control, and never calls it again for that control.
+
+    The initialiser sets the process's mask so its having run can be
+    read back with `umask`: the first call leaves it at what the
+    routine set, and the second call leaves it alone. The mask the
+    test itself started with is put back at the end, and the control
+    is built with `pthread_once_t()`, which is what carries the
+    platform's `PTHREAD_ONCE_INIT` bytes.
+    """
+    var was = umask(0o022)
+    var once = unsafe_alloc[pthread_once_t](1)
+    once.unsafe_offset(0)[] = pthread_once_t()
+    var start: def() thin -> None = _the_once_routine_sets_the_mask
+    assert_equal(
+        pthread_once(once, start),
+        0,
+        "the first call runs the initialiser and answers zero",
+    )
+    assert_equal(
+        umask(0o022),
+        0o077,
+        "which set the mask it sets",
+    )
+    assert_equal(
+        pthread_once(once, start),
+        0,
+        "a second call answers zero too",
+    )
+    assert_equal(
+        umask(0o022),
+        0o022,
+        "but does not run the initialiser again",
+    )
+    assert_equal(
+        umask(was),
+        0o022,
+        "and the mask the test started with goes back",
+    )
+    assert_equal(
+        umask(was),
+        was,
+        "which is the mask it read at the start",
+    )
+    once.unsafe_free()
+
+
+def test_a_thread_sets_its_priority_without_naming_a_policy() raises:
+    """`pthread_setschedprio` sets the priority of one thread and
+    leaves its policy alone, where `pthread_setschedparam` names a
+    policy too.
+
+    The priority the thread already has is allowed, and a number no
+    policy allows is refused with `EINVAL`. Darwin's libSystem has no
+    symbol for the call, so this runs only for Linux.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var policy = unsafe_alloc[Int32](1)
+        var param = unsafe_alloc[sched_param](1)
+        param.unsafe_offset(0)[] = sched_param()
+        assert_equal(
+            pthread_getschedparam(pthread_self(), policy, param),
+            0,
+            "the scheduling settings of this thread are read",
+        )
+        assert_equal(
+            Int(policy.unsafe_offset(0)[]),
+            Int(SCHED_OTHER),
+            "and its policy is the one every thread starts under",
+        )
+        var prio = param.unsafe_offset(0)[].sched_priority()
+        assert_equal(
+            pthread_setschedprio(pthread_self(), prio),
+            0,
+            "setting the priority it already has is allowed",
+        )
+        assert_equal(
+            pthread_setschedprio(pthread_self(), SIGWINCH),
+            Int32(EINVAL),
+            "a number the policy does not allow is refused",
+        )
+        policy.unsafe_free()
+        param.unsafe_free()
+
+
+def test_a_signal_with_a_value_can_be_queued_to_a_thread() raises:
+    """`pthread_sigqueue` queues one signal and its eight-byte value
+    to one thread, and the signal is taken with `sigwaitinfo`.
+
+    The signal is blocked before it is queued, so it waits for
+    `sigwaitinfo` rather than a handler; what comes back says the
+    signal was queued rather than sent by the kernel and carries the
+    low half of the value where `si_value` reads it. A signal that
+    does not exist is refused with `EINVAL`. Darwin's libSystem has
+    no symbol for the call, so this runs only for Linux.
+    """
+    comptime if not CompilationTarget.is_macos():
+        comptime BOTH_HALVES: Int64 = 0x1122334455667788
+        comptime LOW_HALF = 0x55667788
+        var set = empty_set()
+        var was = empty_set()
+        assert_equal(
+            sigaddset(set, SIGUSR1),
+            0,
+            "a set with a signal in it is made",
+        )
+        assert_equal(
+            pthread_sigmask(SIG_BLOCK, set, was),
+            0,
+            "and the signal is blocked in this thread",
+        )
+        assert_equal(
+            pthread_sigqueue(pthread_self(), SIGUSR1, BOTH_HALVES),
+            0,
+            "an eight-byte value is queued with the signal to this thread",
+        )
+        var info = unsafe_alloc[siginfo_t](1)
+        info.unsafe_offset(0)[] = siginfo_t()
+        assert_equal(
+            sigwaitinfo(set, info),
+            SIGUSR1,
+            "and the signal comes back out",
+        )
+        assert_equal(
+            Int(info.unsafe_offset(0)[].si_value()),
+            LOW_HALF,
+            "with the low four bytes of the value where si_value reads them",
+        )
+        assert_equal(
+            Int(info.unsafe_offset(0)[].si_code()),
+            Int(SI_QUEUE),
+            "saying it was queued rather than sent by the kernel",
+        )
+        info.unsafe_free()
+        assert_equal(
+            pthread_sigqueue(pthread_self(), Int32(-1), 0),
+            Int32(EINVAL),
+            "a signal that does not exist is refused",
+        )
+        assert_equal(
+            pthread_sigmask(SIG_SETMASK, was, null_ptr[UInt8]()),
+            0,
+            "and the mask this thread started with is put back",
+        )
+
+
 def main() raises:
     test_the_attribute_object()
     test_the_old_stack_address_reads_back()
@@ -1928,6 +2088,9 @@ def main() raises:
     test_the_attributes_of_a_running_thread_can_be_read()
     test_the_default_attributes_can_be_read_and_replaced()
     test_the_concurrency_level_can_be_asked_and_set()
+    test_the_once_routine_runs_only_once()
+    test_a_thread_sets_its_priority_without_naming_a_policy()
+    test_a_signal_with_a_value_can_be_queued_to_a_thread()
     test_the_moment_the_waiting_gives_up()
     test_the_unnamed_one_in_the_room_the_caller_has()
     test_the_refusal_for_a_semaphore_the_room_says_is_busy()

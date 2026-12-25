@@ -1098,6 +1098,8 @@ def test_a_batch_of_messages_in_one_descent() raises:
         pieces_two.unsafe_offset(0)[] = iovec(second, UInt64(1))
 
         var outgoing = unsafe_alloc[Mmsghdr](2)
+        outgoing.unsafe_offset(0)[] = Mmsghdr()
+        outgoing.unsafe_offset(1)[] = Mmsghdr()
         outgoing.unsafe_offset(0)[].set_msg_iov(pieces_one)
         outgoing.unsafe_offset(0)[].set_msg_iovlen(1)
         outgoing.unsafe_offset(1)[].set_msg_iov(pieces_two)
@@ -1120,6 +1122,8 @@ def test_a_batch_of_messages_in_one_descent() raises:
         )
 
         var coming = unsafe_alloc[Mmsghdr](2)
+        coming.unsafe_offset(0)[] = Mmsghdr()
+        coming.unsafe_offset(1)[] = Mmsghdr()
         var back_one = unsafe_alloc[UInt8](2)
         var back_two = unsafe_alloc[UInt8](2)
         var arriving_one = unsafe_alloc[iovec](1)

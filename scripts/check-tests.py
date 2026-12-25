@@ -165,6 +165,8 @@ ASKED_ON_ONE_PLATFORM = {
     "pthread_attr_setsigmask_np": "choosing the signal mask a thread made from attributes begins with -- Darwin's libSystem has no symbols for the attribute signal mask calls",
     "pthread_getattr_np": "filling attributes from an already running thread -- Darwin's libSystem has no symbols for the attribute signal mask calls",
     "pthread_getattr_default_np": "reading the default attributes used by pthread_create -- Darwin's libSystem has no symbols for the default thread attribute calls",
+    "pthread_setschedprio": "setting the scheduling priority of one thread without naming a policy -- Darwin's libSystem has no symbol for the call",
+    "pthread_sigqueue": "queueing a signal with an eight-byte value to one thread -- Darwin's libSystem has no symbol for the call",
     "pthread_setattr_default_np": "replacing the default attributes used by pthread_create -- Darwin's libSystem has no symbols for the default thread attribute calls",
     "pthread_rwlock_timedrdlock": "taking a read-write lock to read, giving up at a moment -- Darwin's libSystem has no symbol for the timed read-write lock calls",
     "pthread_rwlock_timedwrlock": "taking a read-write lock to write, giving up at a moment -- Darwin's libSystem has no symbol for the timed read-write lock calls",
