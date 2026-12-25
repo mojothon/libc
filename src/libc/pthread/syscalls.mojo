@@ -465,6 +465,10 @@ comptime PTHREAD_RWLOCK_PREFER_WRITER_NP: Int32 = 1
 comptime PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP: Int32 = 2
 comptime PTHREAD_RWLOCK_DEFAULT_NP = PTHREAD_RWLOCK_PREFER_READER_NP
 
+# What `pthread_attr_getsigmask_np` answers when the attribute
+# object holds no signal mask of its own.
+comptime PTHREAD_ATTR_NO_SIGMASK_NP: Int32 = -1
+
 
 struct pthread_mutex_t:
     """An opaque `pthread_mutex_t` from `<pthread.h>`.
@@ -4131,6 +4135,130 @@ def pthread_getaffinity_np(
             c_size_t,
             c_ptr[Int32],
         ](thread, cpusetsize, cpuset)
+    else:
+        return Int32(-1)
+
+
+def pthread_attr_setsigmask_np(
+    attr: c_ptr[pthread_attr_t], sigmask: c_ptr[UInt8]
+) -> Int32:
+    """C library <pthread.h> function `pthread_attr_setsigmask_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_attr_getsigmask_np.3.html
+
+    Prototype:
+        int pthread_attr_setsigmask_np(pthread_attr_t *attr,
+                                       const sigset_t *sigmask)
+
+    Description:
+        Says what signal mask a thread made from `attr` is to start
+        with.
+
+    Args:
+        attr: The attributes.
+        sigmask: A block of bytes big enough for `sigset_t` and
+            filled by `sigemptyset` / `sigaddset`, or a null pointer
+            to clear the signal mask attribute. `sigset_t` is not
+            laid out here, so the set is kept as bytes.
+
+    Returns:
+        0 on success, `ENOMEM` where the set could not be kept, or
+        another error number.
+
+    Notes:
+        A thread made with these attributes begins with the mask that
+        was set. Since glibc 2.32; Darwin's libSystem has no symbol
+        for this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_attr_setsigmask_np",
+            Int32,
+            c_ptr[pthread_attr_t],
+            c_ptr[UInt8],
+        ](attr, sigmask)
+    else:
+        return Int32(-1)
+
+
+def pthread_attr_getsigmask_np(
+    attr: c_ptr[pthread_attr_t], sigmask: c_ptr[UInt8]
+) -> Int32:
+    """C library <pthread.h> function `pthread_attr_getsigmask_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_attr_getsigmask_np.3.html
+
+    Prototype:
+        int pthread_attr_getsigmask_np(const pthread_attr_t *attr,
+                                       sigset_t *sigmask)
+
+    Description:
+        Reads the signal mask kept in `attr`, if one was set there.
+
+    Args:
+        attr: The attributes.
+        sigmask: Where the mask is written as bytes, big enough for
+            `sigset_t` and to be filled with `sigemptyset` and
+            `sigaddset`; `sigset_t` is not laid out here.
+
+    Returns:
+        0 where a mask was written, `PTHREAD_ATTR_NO_SIGMASK_NP` (-1)
+        where the attribute holds no mask of its own.
+
+    Notes:
+        An attribute object from `pthread_attr_init` holds no signal
+        mask, so this answers `PTHREAD_ATTR_NO_SIGMASK_NP` until
+        `pthread_attr_setsigmask_np` has been given one, and answers
+        it again after a null pointer clears one. Since glibc 2.32;
+        Darwin's libSystem has no symbol for this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_attr_getsigmask_np",
+            Int32,
+            c_ptr[pthread_attr_t],
+            c_ptr[UInt8],
+        ](attr, sigmask)
+    else:
+        return Int32(-1)
+
+
+def pthread_getattr_np(thread: pthread_t, attr: c_ptr[pthread_attr_t]) -> Int32:
+    """C library <pthread.h> function `pthread_getattr_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_getattr_np.3.html
+
+    Prototype:
+        int pthread_getattr_np(pthread_t thread, pthread_attr_t *attr)
+
+    Description:
+        Fills an uninitialized attribute object with the attributes of
+        an already running thread.
+
+    Args:
+        thread: The thread to ask about.
+        attr: Uninitialized storage for the attributes, to be given
+            to `pthread_attr_destroy` when done.
+
+    Returns:
+        0 on success, or the error number on failure.
+
+    Notes:
+        `attr` has to be uninitialized: this call sets it up rather
+        than writing into one from `pthread_attr_init`. On glibc the
+        object filled in here does not carry the thread's signal
+        mask, so `pthread_attr_getsigmask_np` on it answers
+        `PTHREAD_ATTR_NO_SIGMASK_NP`; `pthread_sigmask` with a null
+        set is how a thread's current mask is read. Darwin's
+        libSystem has no symbol for this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_getattr_np", Int32, pthread_t, c_ptr[pthread_attr_t]
+        ](thread, attr)
     else:
         return Int32(-1)
 

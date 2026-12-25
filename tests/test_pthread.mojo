@@ -40,6 +40,7 @@ from libc.pthread import (
     PTHREAD_CANCEL_ASYNCHRONOUS,
     PTHREAD_CANCEL_DEFERRED,
     PTHREAD_CANCEL_DISABLE,
+    PTHREAD_ATTR_NO_SIGMASK_NP,
     PTHREAD_CANCEL_ENABLE,
     PTHREAD_CREATE_DETACHED,
     PTHREAD_CREATE_JOINABLE,
@@ -47,6 +48,7 @@ from libc.pthread import (
     PTHREAD_INHERIT_SCHED,
     PTHREAD_SCOPE_SYSTEM,
     pthread_attr_destroy,
+    pthread_attr_getsigmask_np,
     pthread_attr_getaffinity_np,
     pthread_attr_getdetachstate,
     pthread_attr_getguardsize,
@@ -58,6 +60,7 @@ from libc.pthread import (
     pthread_attr_getstackaddr,
     pthread_attr_getstacksize,
     pthread_attr_init,
+    pthread_attr_setsigmask_np,
     pthread_attr_setaffinity_np,
     pthread_attr_setdetachstate,
     pthread_attr_setguardsize,
@@ -117,6 +120,7 @@ from libc.pthread import (
     PTHREAD_PROCESS_SHARED,
     pthread_spinlock_t,
     pthread_getname_np,
+    pthread_getattr_np,
     pthread_getaffinity_np,
     pthread_setaffinity_np,
     pthread_setname_np,
@@ -1641,6 +1645,157 @@ def test_the_attribute_carries_which_processors_a_thread_may_run_on() raises:
         mask.unsafe_free()
 
 
+def _the_thread_that_reports_its_signal_mask(
+    arg: c_ptr[c_void],
+) -> c_ptr[c_void]:
+    """What the second thread runs: it asks which signals are blocked
+    for it and writes the mask into the block it is handed.
+
+    Args:
+        arg: A block of 128 bytes for the `sigset_t`, as a `void *`.
+
+    Returns:
+        The same pointer, which is what `pthread_join` hands back.
+    """
+    var mask = arg.unsafe_bitcast[UInt8]()
+    _ = pthread_sigmask(SIG_BLOCK, null_ptr[UInt8](), mask)
+    return arg
+
+
+def test_the_attributes_keep_a_signal_mask_of_their_own() raises:
+    """`pthread_attr_getsigmask_np` and `pthread_attr_setsigmask_np`
+    read and choose the signal mask a thread made from attributes
+    begins with.
+
+    A fresh attribute object holds no mask and answers
+    `PTHREAD_ATTR_NO_SIGMASK_NP`, a mask put on it is read back byte
+    for byte, a null pointer clears it back to no mask, and a thread
+    made with the attributes starts with that signal blocked. Darwin's
+    libSystem declares no such calls and has no symbols for them.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var attr = unsafe_alloc[pthread_attr_t](1)
+        attr.unsafe_offset(0)[] = pthread_attr_t()
+        assert_equal(pthread_attr_init(attr), 0, "the attributes are ready")
+        var mask = empty_set()
+        assert_equal(
+            pthread_attr_getsigmask_np(attr, mask),
+            Int32(PTHREAD_ATTR_NO_SIGMASK_NP),
+            "a fresh attribute object holds no signal mask",
+        )
+        var winch = empty_set()
+        assert_equal(
+            sigaddset(winch, SIGWINCH), 0, "a set with one signal in it"
+        )
+        assert_equal(
+            pthread_attr_setsigmask_np(attr, winch),
+            0,
+            "a signal mask is put on the attributes",
+        )
+        assert_equal(
+            pthread_attr_getsigmask_np(attr, mask),
+            0,
+            "and read back",
+        )
+        var same = True
+        for i in range(128):
+            if mask.unsafe_load(i) != winch.unsafe_load(i):
+                same = False
+        assert_true(same, "saying the very mask that was put on them")
+        assert_equal(
+            pthread_attr_setsigmask_np(attr, null_ptr[UInt8]()),
+            0,
+            "a null mask clears it",
+        )
+        assert_equal(
+            pthread_attr_getsigmask_np(attr, mask),
+            Int32(PTHREAD_ATTR_NO_SIGMASK_NP),
+            "and there is no signal mask again",
+        )
+        assert_equal(
+            pthread_attr_setsigmask_np(attr, winch),
+            0,
+            "the mask is put back",
+        )
+        var block = unsafe_alloc[UInt8](128)
+        for i in range(128):
+            block.unsafe_store(i, UInt8(0))
+        var id = unsafe_alloc[pthread_t](1)
+        var answer = unsafe_alloc[c_ptr[c_void]](1)
+        var start: def(c_ptr[c_void]) thin -> c_ptr[
+            c_void
+        ] = _the_thread_that_reports_its_signal_mask
+        assert_equal(
+            pthread_create(
+                id,
+                attr,
+                start,
+                block.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a thread is made with the attributes",
+        )
+        assert_equal(
+            pthread_join(id.unsafe_offset(0)[], answer),
+            0,
+            "and joined",
+        )
+        assert_equal(
+            sigismember(block, SIGWINCH),
+            1,
+            "the new thread started with that signal blocked",
+        )
+        answer.unsafe_free()
+        id.unsafe_free()
+        block.unsafe_free()
+        winch.unsafe_free()
+        mask.unsafe_free()
+        assert_equal(pthread_attr_destroy(attr), 0, "the attributes go")
+        attr.unsafe_free()
+
+
+def test_the_attributes_of_a_running_thread_can_be_read() raises:
+    """`pthread_getattr_np` fills an uninitialized attribute object
+    with the attributes of a thread that is already running.
+
+    The stack it reports has an address and a nonzero size. On glibc
+    the object does not carry the thread's signal mask, so reading
+    that attribute answers `PTHREAD_ATTR_NO_SIGMASK_NP` rather than
+    the mask in force; the mask is had from `pthread_sigmask`.
+    Darwin's libSystem has no symbol for this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var attr = unsafe_alloc[pthread_attr_t](1)
+        assert_equal(
+            pthread_getattr_np(pthread_self(), attr),
+            0,
+            "the running thread's attributes are filled in",
+        )
+        var addr = unsafe_alloc[c_ptr[c_void]](1)
+        var size = unsafe_alloc[Int](1)
+        assert_equal(
+            pthread_attr_getstack(attr, addr, size),
+            0,
+            "and it has a stack",
+        )
+        assert_true(
+            size.unsafe_offset(0)[] > 0, "with a size greater than zero"
+        )
+        var mask = empty_set()
+        assert_equal(
+            pthread_attr_getsigmask_np(attr, mask),
+            Int32(PTHREAD_ATTR_NO_SIGMASK_NP),
+            "though glibc does not put the signal mask there",
+        )
+        mask.unsafe_free()
+        size.unsafe_free()
+        addr.unsafe_free()
+        assert_equal(
+            pthread_attr_destroy(attr), 0, "the filled-in attributes go"
+        )
+        attr.unsafe_free()
+
+
 def main() raises:
     test_the_attribute_object()
     test_the_old_stack_address_reads_back()
@@ -1659,6 +1814,8 @@ def main() raises:
     test_the_join_calls_give_up_at_a_moment()
     test_a_thread_reads_and_sets_which_processors_it_may_run_on()
     test_the_attribute_carries_which_processors_a_thread_may_run_on()
+    test_the_attributes_keep_a_signal_mask_of_their_own()
+    test_the_attributes_of_a_running_thread_can_be_read()
     test_the_moment_the_waiting_gives_up()
     test_the_unnamed_one_in_the_room_the_caller_has()
     test_the_refusal_for_a_semaphore_the_room_says_is_busy()

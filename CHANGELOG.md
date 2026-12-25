@@ -240,6 +240,14 @@ All notable changes to this project are documented here. The format follows
   libSystem declares no affinity calls and has no symbols for any of
   them.
 
+- **`libc.pthread` adds the attribute signal mask calls and
+  `pthread_getattr_np`.**
+  `pthread_getattr_np` fills attributes from a running thread,
+  and `pthread_attr_getsigmask_np` / `pthread_attr_setsigmask_np`
+  read and choose the signal mask a new thread begins with, with
+  `PTHREAD_ATTR_NO_SIGMASK_NP` saying there is none. Darwin's
+  libSystem has no symbols for any of them.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --
