@@ -836,7 +836,7 @@
 <h1 id="what-is-here-that-c-does-not-have">What is here that C does not have<a class="headerlink" href="#what-is-here-that-c-does-not-have" title="Permanent link">&para;</a></h1>
 <p>This is a binding, so what it can call is a subset of what C can call and
 will stay that way. What can be counted exactly is how much is here: this
-binds 1334 C symbols, every one checked against the header it comes from. C
+binds 1341 C symbols, every one checked against the header it comes from. C
 offers more, and calling more of it is not what this is for.</p>
 <p>How much of what C offers that is, is not a number that holds still. <code>nm -D
 --defined-only</code> over <code>libc</code>, <code>libm</code>, <code>libdl</code> and <code>librt</code> lists more functions
@@ -1044,11 +1044,11 @@ member on every <code>_set_string</code>, into whatever the struct holds next.</
 </tr>
 <tr>
 <td>declares them in order and leaves the layout to Mojo</td>
-<td>220</td>
+<td>221</td>
 </tr>
 <tr>
 <td>reads none of them, and claims only a size</td>
-<td>24</td>
+<td>25</td>
 </tr>
 <tr>
 <td>has a struct only Linux has</td>
@@ -1152,7 +1152,7 @@ a value with something in its upper half tells them apart, which is what the
 The members of a struct Mojo lays out itself rest on the order they are
 declared in, which is C's arrangement when the order is and says nothing
 when it is not. The ones that hold their bytes in a buffer and read no member
-at all are the other half — the eight pthread handles and attributes,
+at all are the other half — the pthread handles and attributes,
 <code>fenv_t</code> and <code>fexcept_t</code>, the two spawn types, <code>fpos_t</code>, <code>mbstate_t</code>,
 <code>fd_set</code>, <code>msqid_ds</code> and <code>shmid_ds</code>. Not one of them is a layout with numbers
 in it: nothing here ever reads a field that C's header names, so there is no
