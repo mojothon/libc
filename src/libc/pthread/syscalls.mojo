@@ -4263,6 +4263,122 @@ def pthread_getattr_np(thread: pthread_t, attr: c_ptr[pthread_attr_t]) -> Int32:
         return Int32(-1)
 
 
+def pthread_setconcurrency(level: Int32) -> Int32:
+    """C library <pthread.h> function `pthread_setconcurrency`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_setconcurrency.3.html
+
+    Prototype:
+        int pthread_setconcurrency(int level)
+
+    Description:
+        Hints how many threads the implementation should keep ready
+        to run simultaneously.
+
+    Args:
+        level: The desired level of concurrency, or 0 to leave the
+            choice to the implementation.
+
+    Returns:
+        0 on success, `EINVAL` if `level` is negative.
+
+    Notes:
+        On glibc this is a no-op: it accepts any nonnegative level
+        and changes nothing. Darwin declares the same call.
+    """
+    return external_call["pthread_setconcurrency", Int32, Int32](level)
+
+
+def pthread_getconcurrency() -> Int32:
+    """C library <pthread.h> function `pthread_getconcurrency`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_getconcurrency.3.html
+
+    Prototype:
+        int pthread_getconcurrency(void)
+
+    Description:
+        Reads the level of concurrency previously set by
+        `pthread_setconcurrency`.
+
+    Returns:
+        The current concurrency level, or 0 if none was set.
+
+    Notes:
+        On glibc the concurrency level is a no-op, so this always
+        answers 0. Darwin declares the same call.
+    """
+    return external_call["pthread_getconcurrency", Int32]()
+
+
+def pthread_setattr_default_np(attr: c_ptr[pthread_attr_t]) -> Int32:
+    """C library <pthread.h> function `pthread_setattr_default_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_getattr_default_np.3.html
+
+    Prototype:
+        int pthread_setattr_default_np(const pthread_attr_t *attr)
+
+    Description:
+        Makes `attr` the default attributes used by `pthread_create`
+        when it is given a null attribute pointer.
+
+    Args:
+        attr: The attributes to make the process default; glibc
+            dereferences this pointer, so a null pointer is not
+            allowed.
+
+    Returns:
+        0 on success, or an error number.
+
+    Notes:
+        A copy is kept, so `attr` may be destroyed afterwards; the
+        change lasts until another call replaces it. Since glibc
+        2.34; Darwin's libSystem has no symbol for this call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_setattr_default_np", Int32, c_ptr[pthread_attr_t]
+        ](attr)
+    else:
+        return Int32(-1)
+
+
+def pthread_getattr_default_np(attr: c_ptr[pthread_attr_t]) -> Int32:
+    """C library <pthread.h> function `pthread_getattr_default_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_getattr_default_np.3.html
+
+    Prototype:
+        int pthread_getattr_default_np(pthread_attr_t *attr)
+
+    Description:
+        Copies the default attributes used by `pthread_create` into
+        `attr`.
+
+    Args:
+        attr: Uninitialized storage for the attributes, to be given
+            to `pthread_attr_destroy` when done.
+
+    Returns:
+        0 on success, or an error number.
+
+    Notes:
+        Since glibc 2.34; Darwin's libSystem has no symbol for this
+        call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_getattr_default_np", Int32, c_ptr[pthread_attr_t]
+        ](attr)
+    else:
+        return Int32(-1)
+
+
 def pthread_getname_np(
     thread: pthread_t, name: c_ptr[UInt8], length: c_size_t
 ) -> c_int:

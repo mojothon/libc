@@ -248,6 +248,15 @@ All notable changes to this project are documented here. The format follows
   `PTHREAD_ATTR_NO_SIGMASK_NP` saying there is none. Darwin's
   libSystem has no symbols for any of them.
 
+- **`libc.pthread` adds the default attribute pair and the
+  concurrency pair.**
+  `pthread_getattr_default_np` and `pthread_setattr_default_np`
+  read and replace the attributes `pthread_create` uses when given
+  no attributes, while `pthread_getconcurrency` and
+  `pthread_setconcurrency` ask for and hint the level of
+  concurrency on both platforms. Darwin's libSystem has no symbols
+  for the default attribute pair.
+
 ## [0.14.5] - 2026-12-08
 
 - **`libc.sys.uio` gains the carrying between address spaces --

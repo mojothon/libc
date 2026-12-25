@@ -120,9 +120,13 @@ from libc.pthread import (
     PTHREAD_PROCESS_SHARED,
     pthread_spinlock_t,
     pthread_getname_np,
+    pthread_getconcurrency,
     pthread_getattr_np,
+    pthread_getattr_default_np,
     pthread_getaffinity_np,
+    pthread_setattr_default_np,
     pthread_setaffinity_np,
+    pthread_setconcurrency,
     pthread_setname_np,
     pthread_barrier_destroy,
     pthread_barrier_init,
@@ -1796,6 +1800,112 @@ def test_the_attributes_of_a_running_thread_can_be_read() raises:
         attr.unsafe_free()
 
 
+def test_the_default_attributes_can_be_read_and_replaced() raises:
+    """`pthread_getattr_default_np` and `pthread_setattr_default_np`
+    read and replace the attributes `pthread_create` uses when given
+    a null attribute pointer.
+
+    The process default's stack size is read, a copy with a
+    two-megabyte stack is made the default and read back, and the
+    original default is then put back and read back again. A new
+    thread's stack is not asked for: the Mojo runtime interposes
+    `pthread_create` and fixes the stack size of threads it starts.
+    Darwin's libSystem has no symbols for either call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var orig = unsafe_alloc[pthread_attr_t](1)
+        orig.unsafe_offset(0)[] = pthread_attr_t()
+        assert_equal(
+            pthread_getattr_default_np(orig),
+            0,
+            "the process default attributes are read",
+        )
+        var orig_size = unsafe_alloc[Int](1)
+        assert_equal(
+            pthread_attr_getstacksize(orig, orig_size),
+            0,
+            "and they have a stack size",
+        )
+        assert_true(orig_size.unsafe_offset(0)[] > 0, "greater than zero")
+        var mod = unsafe_alloc[pthread_attr_t](1)
+        mod.unsafe_offset(0)[] = pthread_attr_t()
+        assert_equal(pthread_attr_init(mod), 0, "the new attributes are ready")
+        assert_equal(
+            pthread_attr_setstacksize(mod, 2 << 20),
+            0,
+            "a two-megabyte stack is chosen",
+        )
+        assert_equal(
+            pthread_setattr_default_np(mod),
+            0,
+            "and made the process default",
+        )
+        var check = unsafe_alloc[pthread_attr_t](1)
+        check.unsafe_offset(0)[] = pthread_attr_t()
+        assert_equal(
+            pthread_getattr_default_np(check),
+            0,
+            "the new default is read back",
+        )
+        var size = unsafe_alloc[Int](1)
+        assert_equal(
+            pthread_attr_getstacksize(check, size),
+            0,
+            "and its stack size is had",
+        )
+        assert_equal(size.unsafe_offset(0)[], 2 << 20, "saying two megabytes")
+        assert_equal(
+            pthread_setattr_default_np(orig),
+            0,
+            "the original default is put back",
+        )
+        assert_equal(
+            pthread_getattr_default_np(check),
+            0,
+            "and the original default is read back",
+        )
+        assert_equal(
+            pthread_attr_getstacksize(check, size),
+            0,
+            "with its stack size",
+        )
+        assert_equal(
+            size.unsafe_offset(0)[],
+            orig_size.unsafe_offset(0)[],
+            "saying the stack size it started with",
+        )
+        size.unsafe_free()
+        assert_equal(pthread_attr_destroy(check), 0, "the read-back copy goes")
+        check.unsafe_free()
+        assert_equal(pthread_attr_destroy(mod), 0, "the new attributes go")
+        mod.unsafe_free()
+        assert_equal(pthread_attr_destroy(orig), 0, "the original copy goes")
+        orig_size.unsafe_free()
+        orig.unsafe_free()
+
+
+def test_the_concurrency_level_can_be_asked_and_set() raises:
+    """`pthread_getconcurrency` and `pthread_setconcurrency` read and
+    hint how many threads should be ready to run at once.
+
+    A level of 0 leaves the choice to the implementation, and a
+    negative level is refused with `EINVAL`. On glibc the concurrency
+    level is a no-op, so asking after setting still answers 0.
+    """
+    assert_true(pthread_getconcurrency() >= 0, "a level is reported")
+    assert_equal(
+        pthread_setconcurrency(0),
+        0,
+        "zero leaves the choice to the implementation",
+    )
+    assert_true(pthread_getconcurrency() >= 0, "and a level is reported again")
+    assert_equal(
+        pthread_setconcurrency(Int32(-1)),
+        Int32(EINVAL),
+        "a negative level is refused",
+    )
+
+
 def main() raises:
     test_the_attribute_object()
     test_the_old_stack_address_reads_back()
@@ -1816,6 +1926,8 @@ def main() raises:
     test_the_attribute_carries_which_processors_a_thread_may_run_on()
     test_the_attributes_keep_a_signal_mask_of_their_own()
     test_the_attributes_of_a_running_thread_can_be_read()
+    test_the_default_attributes_can_be_read_and_replaced()
+    test_the_concurrency_level_can_be_asked_and_set()
     test_the_moment_the_waiting_gives_up()
     test_the_unnamed_one_in_the_room_the_caller_has()
     test_the_refusal_for_a_semaphore_the_room_says_is_busy()
