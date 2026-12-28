@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+- **`libc.dlfcn` gains `dlvsym`, and `libc.fenv` gains `fegetmode`,
+  `fesetmode`, `fesetexcept` and `fetestexceptflag` with `femode_t`.**
+  `dlvsym` looks up a symbol at a version the loaded object names,
+  and the four `fenv` words save and restore control modes or raise
+  and test exception flags without an operation. All five are glibc
+  extensions; Darwin's library has no symbols behind them.
+
 ## [0.14.6] - 2026-12-28
 
 - **Mojo 1.3 compatibility.** Mojo 1.3 refuses address 0 in

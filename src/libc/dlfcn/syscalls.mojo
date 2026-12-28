@@ -317,3 +317,42 @@ def dlinfo(handle: c_ptr[c_void], request: c_int, info: c_ptr[c_void]) -> c_int:
         ](handle, request, info)
     else:
         return c_int(-1)
+
+
+def dlvsym(
+    handle: c_ptr[UInt8], symbol: c_ptr[UInt8], version: c_ptr[UInt8]
+) -> c_ptr[UInt8]:
+    """GNU libc <dlfcn.h> function `dlvsym`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/dlvsym.3.html
+
+    Prototype:
+        void *dlvsym(void *handle, const char *symbol, const char *version)
+
+    Description:
+        Looks up a symbol under a particular version in an object that
+        `dlopen` opened. Two objects can carry the same name at different
+        versions, and `dlsym` answers with the default one; this asks for
+        the one the version string names.
+
+    Args:
+        handle: A handle `dlopen` returned.
+        symbol: The name, NUL terminated, from `string_to_char_ptr`.
+        version: The version, NUL terminated, from `string_to_char_ptr`.
+
+    Returns:
+        The address of the symbol, or null when the object holds no
+        symbol at that version; `dlerror` says which.
+
+    Notes:
+        This is a GNU word: where the C library has no symbol behind it,
+        the asking is answered with a null pointer and `dlerror` is not
+        set.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "dlvsym", c_ptr[UInt8], c_ptr[UInt8], c_ptr[UInt8], c_ptr[UInt8]
+        ](handle, symbol, version)
+    else:
+        return null_ptr[UInt8]()

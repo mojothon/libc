@@ -17,14 +17,19 @@ from libc.fenv import (
     fegetenv,
     fegetexcept,
     fegetexceptflag,
+    fegetmode,
     fegetround,
     feholdexcept,
     fenv_t,
+    femode_t,
     feraiseexcept,
     fesetenv,
+    fesetexcept,
     fesetexceptflag,
+    fesetmode,
     fesetround,
     fetestexcept,
+    fetestexceptflag,
     feupdateenv,
     fexcept_t,
 )
@@ -197,10 +202,92 @@ def test_a_trap_is_turned_on_and_then_off() raises:
         )
 
 
+def test_the_control_modes_and_saved_flags() raises:
+    """`fegetmode`/`fesetmode` save control modes; `fesetexcept` and
+    `fetestexceptflag` raise and test exception flags without a trap.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var mode = unsafe_alloc[femode_t](1)
+        mode[] = femode_t()
+        assert_equal(
+            fegetmode(mode),
+            0,
+            "the control modes are saved",
+        )
+        assert_equal(
+            fesetround(FE_UPWARD),
+            0,
+            "a different rounding mode is set",
+        )
+        assert_equal(
+            fegetmode(mode),
+            0,
+            "and the modes are saved again with it",
+        )
+        assert_equal(
+            fesetround(FE_TONEAREST),
+            0,
+            "the rounding mode goes back to what it was",
+        )
+        assert_equal(
+            fesetmode(mode),
+            0,
+            "the saved modes are put back",
+        )
+        assert_equal(
+            fegetround(),
+            FE_UPWARD,
+            "and the upward rounding mode is back",
+        )
+        assert_equal(
+            fesetround(FE_TONEAREST),
+            0,
+            "the rounding mode is restored",
+        )
+        mode.unsafe_free()
+        assert_equal(
+            feclearexcept(FE_ALL_EXCEPT),
+            0,
+            "the exception flags start clear",
+        )
+        assert_equal(
+            fesetexcept(FE_INEXACT),
+            0,
+            "a flag is raised without an operation",
+        )
+        assert_true(
+            fetestexcept(FE_INEXACT) != 0,
+            "and the live flags show it",
+        )
+        var flag = unsafe_alloc[fexcept_t](1)
+        flag[] = fexcept_t()
+        assert_equal(
+            fegetexceptflag(flag, FE_ALL_EXCEPT),
+            0,
+            "the flags are saved",
+        )
+        assert_true(
+            fetestexceptflag(flag, FE_INEXACT) != 0,
+            "the saved flags answer for the flag that was raised",
+        )
+        assert_equal(
+            fetestexceptflag(flag, FE_DIVBYZERO),
+            0,
+            "and answer nothing for one that was not",
+        )
+        flag.unsafe_free()
+        assert_equal(
+            feclearexcept(FE_ALL_EXCEPT),
+            0,
+            "the flags are cleared again",
+        )
+
+
 def main() raises:
     test_rounding_modes()
     test_exception_flags()
     test_exceptflag_round_trip()
     test_environment_round_trip()
     test_a_trap_is_turned_on_and_then_off()
+    test_the_control_modes_and_saved_flags()
     print("test_fenv: ok")

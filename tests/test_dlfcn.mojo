@@ -17,6 +17,7 @@ from libc.dlfcn import (
     dlmopen,
     dlopen,
     dlsym,
+    dlvsym,
 )
 from libc.stdlib import exit
 from libc.sys.wait import waitpid
@@ -237,10 +238,39 @@ def test_namespace_of_a_loaded_object() raises:
         assert_equal(dlclose(handle), 0, "and the handle goes back")
 
 
+def test_a_versioned_symbol_is_named() raises:
+    """`dlvsym` asks for a symbol at a particular version."""
+    comptime if not CompilationTarget.is_macos():
+        var handle = _the_c_library()
+        assert_true(Int(UInt(handle)) != 0, "the C library is open")
+        var name = string_to_char_ptr("malloc")
+        var version = string_to_char_ptr(
+            "GLIBC_2.2.5" if CompilationTarget.is_x86() else "GLIBC_2.17"
+        )
+        var by_version = dlvsym(handle, name, version)
+        var by_name = dlsym(handle, name)
+        assert_true(
+            Int(UInt(by_version)) != 0,
+            "the versioned name is found",
+        )
+        assert_equal(
+            Int(UInt(by_version)),
+            Int(UInt(by_name)),
+            "and it is the address `dlsym` answers with",
+        )
+        var unknown = string_to_char_ptr("GLIBC_9.9.9")
+        assert_true(
+            is_null(dlvsym(handle, name, unknown)),
+            "a version the library does not carry answers nothing",
+        )
+        assert_equal(dlclose(handle), 0, "and the handle goes back")
+
+
 def main() raises:
     test_namespace_of_a_loaded_object()
     test_an_address_is_named_back_with_extra()
     test_a_namespace_that_does_not_exist()
     test_loading_the_c_library()
     test_an_address_is_named_back()
+    test_a_versioned_symbol_is_named()
     print("test_dlfcn: ok")

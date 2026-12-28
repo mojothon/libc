@@ -345,3 +345,121 @@ def fegetexcept() -> Int32:
         not link.
     """
     return external_call["fegetexcept", Int32]()
+
+
+struct femode_t:
+    """A C `femode_t`: the floating-point control modes alone.
+
+    glibc's is 8 bytes on x86-64, holding the x87 control word and the
+    MXCSR register, and 4 bytes on aarch64, holding the FPCR; the members
+    are not exposed because a binding cannot say which machine's registers
+    they are. Every call takes it by pointer and libc only writes into it.
+
+    Like `fenv_t`, this is not the C default-mode pointer constant: take a
+    copy with `fegetmode` at the start and hand that to `fesetmode` to put
+    the modes back.
+    """
+
+    var _opaque: Array[UInt32, 2 if CompilationTarget.is_x86() else 1]
+
+    def __init__(out self):
+        """Zeroes the object, which is what `memset` would leave behind."""
+        self._opaque = Array[UInt32, 2 if CompilationTarget.is_x86() else 1](
+            fill=0
+        )
+
+
+def fegetmode(modep: c_ptr[femode_t]) -> Int32:
+    """Libc `fegetmode`, which saves the floating-point control modes.
+
+    Args:
+        modep: Where the modes are written, from `unsafe_alloc[femode_t](1)`.
+
+    Returns:
+        0 on success, non-zero on error.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/fegetmode.3.html).
+        Fn signature: `int fegetmode(femode_t *modep)`.
+
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with -1 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fegetmode", Int32, c_ptr[femode_t]](modep)
+    else:
+        return Int32(-1)
+
+
+def fesetmode(modep: c_ptr[femode_t]) -> Int32:
+    """Libc `fesetmode`, which sets the floating-point control modes.
+
+    Args:
+        modep: The modes to set, saved earlier by `fegetmode`.
+
+    Returns:
+        0 on success, non-zero on error.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/fegetmode.3.html).
+        Fn signature: `int fesetmode(const femode_t *modep)`.
+
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with -1 and nothing is changed.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fesetmode", Int32, c_ptr[femode_t]](modep)
+    else:
+        return Int32(-1)
+
+
+def fesetexcept(excepts: Int32) -> Int32:
+    """Libc `fesetexcept`, which raises exception flags without trapping.
+
+    Unlike `feraiseexcept`, this sets the flags without executing the
+    operation that would raise them, and without invoking any trap that
+    is enabled for them.
+
+    Args:
+        excepts: The `FE_*` exception bits to raise.
+
+    Returns:
+        0 on success, non-zero on error.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/fesetexcept.3.html).
+        Fn signature: `int fesetexcept(int excepts)`.
+
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with -1 and nothing is raised.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fesetexcept", Int32, Int32](excepts)
+    else:
+        return Int32(-1)
+
+
+def fetestexceptflag(flagp: c_ptr[fexcept_t], excepts: Int32) -> Int32:
+    """Libc `fetestexceptflag`, which tests flags saved by `fegetexceptflag`.
+
+    Args:
+        flagp: The saved flags, from `fegetexceptflag`.
+        excepts: The `FE_*` exception bits to ask about.
+
+    Returns:
+        The subset of `excepts` that is set in the saved flags, or -1 on
+        error.
+
+    Notes:
+        [Reference](https://man7.org/linux/man-pages/man3/fetestexceptflag.3.html).
+        Fn signature: `int fetestexceptflag(const fexcept_t *flagp, int excepts)`.
+
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with -1.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fetestexceptflag", Int32, c_ptr[fexcept_t], Int32
+        ](flagp, excepts)
+    else:
+        return Int32(-1)

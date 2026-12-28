@@ -19,7 +19,7 @@ platform gaps are named at the bottom.
 | `libc.sys.stat` | `<sys/stat.h>` | 73 |
 | `libc.sys.times` | `<sys/times.h>` | 2 |
 | `libc.time` | `<time.h>` | 44 |
-| `libc.fenv` | `<fenv.h>` | 26 |
+| `libc.fenv` | `<fenv.h>` | 31 |
 | `libc.sys.mman` | `<sys/mman.h>` | 19 |
 | `libc.sys.sigqueue` | `<signal.h>` a signal sent with a number, and the two waits | 5 |
 | `libc.sys.inotify` | `<sys/inotify.h>` watching files for what happens | 24 |
@@ -63,7 +63,7 @@ platform gaps are named at the bottom.
 | `libc.pty` | `<pty.h>` a terminal a program can hold | 4 |
 | `libc.fcntl` | `<fcntl.h>` | 73 |
 | `libc.getopt` | `<getopt.h>` taking a command line apart | 12 |
-| `libc.dlfcn` | `<dlfcn.h>` | 13 |
+| `libc.dlfcn` | `<dlfcn.h>` | 14 |
 | `libc.wchar` | `<wchar.h>` | 100 |
 | `libc.wordexp` | `<wordexp.h>` shell-style word splitting | 6 |
 | `libc.wctype` | `<wctype.h>` | 5 |
@@ -184,7 +184,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1339 bindings are asked something, and the 3 that are not have a reason.
+1344 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -703,6 +703,18 @@ other platform's C library has no such call.
   an asking needs them: a hint answered with zero, while a number
   that names no file is refused. It is Linux's own word.
 
+- `dlvsym` looks up a symbol at a version the loaded object names,
+  rather than the default one `dlsym` answers with; a version the
+  object does not carry answers nothing. It is a GNU word.
+
+- `fegetmode` and `fesetmode` save and put back the floating-point
+  control modes in a `femode_t`, leaving the raised exception flags
+  alone; `fesetexcept` raises a flag without an operation and without
+  tripping an enabled trap, and `fetestexceptflag` tests the flags
+  saved earlier by `fegetexceptflag`. `femode_t` carries the control
+  modes alone, and all four are glibc's C23 words, which Darwin's
+  library does not provide.
+
 - `initgroups` sets the groups a process answers to, taking those of a
   named user along with the one the asking gives; naming a user nothing
   knows, or lacking the privilege, is refused.
@@ -823,7 +835,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 209 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 214 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
