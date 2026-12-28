@@ -447,6 +447,22 @@ SAME_ORDER = {
         "`fmax` is commutative, including for a NaN, where both orders answer "
         "the one number"
     ),
+    "fmaxmag:x <-> y": (
+        "the number of greater magnitude does not know which was written first: "
+        "when the magnitudes tie, `fmaxmag` answers the larger of the two, "
+        "which is the same either way round"
+    ),
+    "fmaxmagf:x <-> y": (
+        "the float twin of `fmaxmag`, and the same tie-break makes it commutative"
+    ),
+    "fminmag:x <-> y": (
+        "the number of smaller magnitude does not know which was written first: "
+        "when the magnitudes tie, `fminmag` answers the smaller of the two, "
+        "which is the same either way round"
+    ),
+    "fminmagf:x <-> y": (
+        "the float twin of `fminmag`, and the same tie-break makes it commutative"
+    ),
     "hypot:x <-> y": (
         "the square root of the sum of two squares does not know which addend "
         "came first, and the host order is one addition on top of the other"

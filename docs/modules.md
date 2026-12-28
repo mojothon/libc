@@ -6,7 +6,7 @@ platform gaps are named at the bottom.
 
 | Module | C header | Symbols |
 | --- | --- | --- |
-| `libc.math` | `<math.h>` | 127 |
+| `libc.math` | `<math.h>` | 151 |
 | `libc.stdlib` | `<stdlib.h>` | 106 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
@@ -184,7 +184,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1344 bindings are asked something, and the 3 that are not have a reason.
+1368 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -699,6 +699,20 @@ other platform's C library has no such call.
   which returns a number, so the asking is made only where the
   pointer is the answer.
 
+- **`libc.math` gains 24 C23 floating-point words** (twelve doubles and
+  twelve floats), all of them glibc's own where Darwin's libSystem has
+  no such symbols:
+
+  - `exp10`, `exp10f`, `roundeven`, `roundevenf`, `nextup`, `nextupf`, `nextdown`, `nextdownf` -- the C23 exponentials, even rounding and neighbour steps
+  
+  - `fmaxmag`, `fmaxmagf`, `fminmag`, `fminmagf` -- the C23 choice of the number with the greater or smaller magnitude
+  
+  - `canonicalize`, `canonicalizef`, `getpayload`, `getpayloadf` -- the C23 canonical form and the reading of a NaN's payload
+  
+  - `setpayload`, `setpayloadf`, `setpayloadsig`, `setpayloadsigf` -- the C23 writing of quiet and signalling NaNs with a payload
+  
+  - `totalorder`, `totalorderf`, `totalordermag`, `totalordermagf` -- the C23 total ordering of numbers and of their magnitudes
+
 - `readahead` tells the system to bring a file's pages in before
   an asking needs them: a hint answered with zero, while a number
   that names no file is refused. It is Linux's own word.
@@ -835,7 +849,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 214 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 238 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked

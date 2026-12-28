@@ -131,6 +131,30 @@ from libc.math import (
     y0,
     y1,
     yn,
+    canonicalize,
+    canonicalizef,
+    exp10,
+    exp10f,
+    fmaxmag,
+    fmaxmagf,
+    fminmag,
+    fminmagf,
+    getpayload,
+    getpayloadf,
+    nextdown,
+    nextdownf,
+    nextup,
+    nextupf,
+    roundeven,
+    roundevenf,
+    setpayload,
+    setpayloadf,
+    setpayloadsig,
+    setpayloadsigf,
+    totalorder,
+    totalorderf,
+    totalordermag,
+    totalordermagf,
 )
 
 
@@ -707,6 +731,132 @@ def test_the_sine_and_cosine_together() raises:
         )
 
 
+def test_the_c23_exponential_rounding_and_neighbours() raises:
+    """`exp10`, `roundeven`, `nextup` and `nextdown` and their float halves."""
+    comptime if not CompilationTarget.is_macos():
+        assert_equal(exp10(2.0), 100.0, "ten to the exponent")
+        assert_equal(Float64(exp10f(2.0)), 100.0, "and the float half")
+        assert_equal(roundeven(2.5), 2.0, "halfway goes to the even whole")
+        assert_equal(roundeven(3.5), 4.0, "the other side of halfway")
+        assert_equal(
+            Float64(roundevenf(Float32(-2.5))), -2.0, "and for a float"
+        )
+        assert_true(nextup(1.0) > 1.0, "the next number up is above")
+        assert_true(nextdown(1.0) < 1.0, "and the next number down below")
+        assert_equal(nextdown(nextup(1.0)), 1.0, "and stepping back returns")
+        assert_equal(
+            Float64(nextdownf(nextupf(Float32(1.0)))),
+            1.0,
+            "the same for the float halves",
+        )
+
+
+def test_the_c23_magnitude_choice() raises:
+    """`fmaxmag` and `fminmag` choose by magnitude and keep the sign."""
+    comptime if not CompilationTarget.is_macos():
+        assert_equal(
+            fmaxmag(3.0, -3.0),
+            3.0,
+            "when magnitudes tie the greater number wins, so the order is seen",
+        )
+        assert_equal(
+            fminmag(3.0, -3.0),
+            -3.0,
+            "and the lesser number wins for the minimum",
+        )
+        assert_equal(
+            fmaxmag(-3.0, 2.0), -3.0, "the greater magnitude keeps its sign"
+        )
+        assert_equal(
+            Float64(fmaxmagf(Float32(-3.0), Float32(2.0))),
+            -3.0,
+            "and the float half does the same",
+        )
+        assert_equal(fminmag(-3.0, 2.0), 2.0, "the smaller magnitude wins")
+        assert_equal(
+            Float64(fminmagf(Float32(-3.0), Float32(2.0))),
+            2.0,
+            "and so does its float half",
+        )
+
+
+def test_the_c23_canonical_and_payloads() raises:
+    """`canonicalize` writes the canonical form, and the `payload` words
+    put a payload into a NaN and read it back.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var x = unsafe_alloc[Float64](1)
+        var out = unsafe_alloc[Float64](1)
+        x[] = 1.5
+        out[] = 0.0
+        _ = canonicalize(out, x)
+        assert_equal(out[], 1.5, "the canonical form is written into the room")
+        var xf = unsafe_alloc[Float32](1)
+        var outf = unsafe_alloc[Float32](1)
+        xf[] = 1.5
+        outf[] = 0.0
+        _ = canonicalizef(outf, xf)
+        assert_equal(Float64(outf[]), 1.5, "and the float half too")
+        var num = unsafe_alloc[Float64](1)
+        num[] = 0.0
+        _ = setpayload(num, 3.0)
+        assert_true(num[] != num[], "a quiet NaN is written")
+        assert_equal(getpayload(num), 3.0, "and its payload is read back")
+        _ = setpayloadsig(num, 5.0)
+        assert_equal(
+            getpayload(num), 5.0, "a signalling NaN carries its payload"
+        )
+        var numf = unsafe_alloc[Float32](1)
+        numf[] = 0.0
+        _ = setpayloadf(numf, 3.0)
+        assert_true(numf[] != numf[], "the float half writes a quiet NaN")
+        assert_equal(Float64(getpayloadf(numf)), 3.0, "and reads its payload")
+        _ = setpayloadsigf(numf, 5.0)
+        assert_equal(
+            Float64(getpayloadf(numf)),
+            5.0,
+            "and the signalling NaN's payload",
+        )
+        num.unsafe_free()
+        numf.unsafe_free()
+        x.unsafe_free()
+        out.unsafe_free()
+        xf.unsafe_free()
+        outf.unsafe_free()
+
+
+def test_the_c23_total_order() raises:
+    """`totalorder` and `totalordermag` put every float in an order."""
+    comptime if not CompilationTarget.is_macos():
+        var a = unsafe_alloc[Float64](1)
+        var b = unsafe_alloc[Float64](1)
+        a[] = 1.0
+        b[] = 2.0
+        assert_true(totalorder(a, b) != 0, "one comes before two")
+        assert_equal(totalorder(b, a), 0, "and two does not come before one")
+        a[] = -1.0
+        assert_true(
+            totalordermag(a, b) != 0, "by magnitude minus one is below two"
+        )
+        a[] = 1.0
+        b[] = -2.0
+        assert_true(
+            totalordermag(a, b) != 0, "and one is below minus two by magnitude"
+        )
+        assert_equal(totalordermag(b, a), 0, "but not the other way round")
+        var af = unsafe_alloc[Float32](1)
+        var bf = unsafe_alloc[Float32](1)
+        af[] = 1.0
+        bf[] = 2.0
+        assert_true(totalorderf(af, bf) != 0, "the float half orders them")
+        af[] = -1.0
+        assert_true(totalordermagf(af, bf) != 0, "and orders by magnitude")
+        a.unsafe_free()
+        b.unsafe_free()
+        af.unsafe_free()
+        bf.unsafe_free()
+
+
 def main() raises:
     test_the_sine_and_cosine_together()
     test_abs()
@@ -730,4 +880,8 @@ def main() raises:
     test_the_three_whose_neighbour_was_asked()
     test_the_bessel_functions_and_two_to_a_power()
     test_the_other_half_of_the_error_function()
+    test_the_c23_exponential_rounding_and_neighbours()
+    test_the_c23_magnitude_choice()
+    test_the_c23_canonical_and_payloads()
+    test_the_c23_total_order()
     print("test_math: ok")

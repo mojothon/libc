@@ -2991,3 +2991,639 @@ def erfcf(arg: Float32) -> Float32:
         for a float-sized agreement rather than an exact one.
     """
     return external_call["erfcf", Float32, Float32](arg)
+
+
+def exp10(x: Float64) -> Float64:
+    """Libc C23 `<math.h>` function `exp10`.
+
+    Prototype:
+        double exp10<built-in function >(double x)
+
+    Description:
+        Ten raised to `x`, the base-ten counterpart of `exp`.
+
+    Args:
+        x: The exponent.
+
+    Returns:
+        Ten to the power `x`, as a `Float64`.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["exp10", Float64, Float64](x)
+    else:
+        return 0.0
+
+
+def roundeven(x: Float64) -> Float64:
+    """Libc C23 `<math.h>` function `roundeven`.
+
+    Prototype:
+        double roundeven(double x)
+
+    Description:
+        The nearest integer to `x`, with halfway cases going to the even integer.
+
+    Args:
+        x: The number to round.
+
+    Returns:
+        The nearest whole number, as a `Float64`.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["roundeven", Float64, Float64](x)
+    else:
+        return 0.0
+
+
+def nextup(x: Float64) -> Float64:
+    """Libc C23 `<math.h>` function `nextup`.
+
+    Prototype:
+        double nextup(double x)
+
+    Description:
+        The next representable number above `x` in the direction of positive infinity.
+
+    Args:
+        x: The starting number.
+
+    Returns:
+        The representable number immediately above `x`.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["nextup", Float64, Float64](x)
+    else:
+        return 0.0
+
+
+def nextdown(x: Float64) -> Float64:
+    """Libc C23 `<math.h>` function `nextdown`.
+
+    Prototype:
+        double nextdown(double x)
+
+    Description:
+        The next representable number below `x` in the direction of negative infinity.
+
+    Args:
+        x: The starting number.
+
+    Returns:
+        The representable number immediately below `x`.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["nextdown", Float64, Float64](x)
+    else:
+        return 0.0
+
+
+def fmaxmag(x: Float64, y: Float64) -> Float64:
+    """Libc C23 `<math.h>` function `fmaxmag`.
+
+    Prototype:
+        double fmaxmag(double x, double y)
+
+    Description:
+        Whichever of `x` and `y` has the greater magnitude; when the magnitudes tie, the greater of the two.
+
+    Args:
+        x: The first number.
+        y: The second number.
+
+    Returns:
+        The number of greater magnitude, with sign kept.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fmaxmag", Float64, Float64, Float64](x, y)
+    else:
+        return 0.0
+
+
+def fminmag(x: Float64, y: Float64) -> Float64:
+    """Libc C23 `<math.h>` function `fminmag`.
+
+    Prototype:
+        double fminmag(double x, double y)
+
+    Description:
+        Whichever of `x` and `y` has the smaller magnitude; when the magnitudes tie, the lesser of the two.
+
+    Args:
+        x: The first number.
+        y: The second number.
+
+    Returns:
+        The number of smaller magnitude, with sign kept.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fminmag", Float64, Float64, Float64](x, y)
+    else:
+        return 0.0
+
+
+def canonicalize(cx: c_ptr[Float64], x: c_ptr[Float64]) -> Int32:
+    """Libc C23 `<math.h>` function `canonicalize`.
+
+    Prototype:
+        int canonicalize(double *cx, const double *x)
+
+    Description:
+        Writes the canonical form of `x` into the room at `cx`.
+
+    Args:
+        cx: Where the canonical number is written, from `unsafe_alloc[Float64](1)`.
+        x: The number to canonicalize.
+
+    Returns:
+        0 when the writing succeeded, non-zero otherwise.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "canonicalize", Int32, c_ptr[Float64], c_ptr[Float64]
+        ](cx, x)
+    else:
+        return Int32(-1)
+
+
+def getpayload(x: c_ptr[Float64]) -> Float64:
+    """Libc C23 `<math.h>` function `getpayload`.
+
+    Prototype:
+        double getpayload(const double *x)
+
+    Description:
+        The quiet NaN payload carried by the number at `x`.
+
+    Args:
+        x: The number to read, from `unsafe_alloc[Float64](1)`.
+
+    Returns:
+        The payload as a number when `x` is a NaN, and a negative value otherwise.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["getpayload", Float64, c_ptr[Float64]](x)
+    else:
+        return 0.0
+
+
+def setpayload(x: c_ptr[Float64], payload: Float64) -> Int32:
+    """Libc C23 `<math.h>` function `setpayload`.
+
+    Prototype:
+        int setpayload(double *x, double payload)
+
+    Description:
+        Writes a quiet NaN carrying `payload` into the room at `x`.
+
+    Args:
+        x: Where the NaN is written, from `unsafe_alloc[Float64](1)`.
+        payload: The payload to carry.
+
+    Returns:
+        0 on glibc when the writing succeeded, non-zero otherwise.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["setpayload", Int32, c_ptr[Float64], Float64](
+            x, payload
+        )
+    else:
+        return Int32(-1)
+
+
+def setpayloadsig(x: c_ptr[Float64], payload: Float64) -> Int32:
+    """Libc C23 `<math.h>` function `setpayloadsig`.
+
+    Prototype:
+        int setpayloadsig(double *x, double payload)
+
+    Description:
+        Writes a signalling NaN carrying `payload` into the room at `x`.
+
+    Args:
+        x: Where the NaN is written, from `unsafe_alloc[Float64](1)`.
+        payload: The payload to carry.
+
+    Returns:
+        0 on glibc when the writing succeeded, non-zero otherwise.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["setpayloadsig", Int32, c_ptr[Float64], Float64](
+            x, payload
+        )
+    else:
+        return Int32(-1)
+
+
+def totalorder(x: c_ptr[Float64], y: c_ptr[Float64]) -> Int32:
+    """Libc C23 `<math.h>` function `totalorder`.
+
+    Prototype:
+        int totalorder(const double *x, const double *y)
+
+    Description:
+        Total ordering of two numbers, including NaNs and signed zeroes, as the
+        floating-point standard defines it.
+
+    Args:
+        x: The first number, from `unsafe_alloc[Float64](1)`.
+        y: The second number.
+
+    Returns:
+        Non-zero when `x` comes before `y` in the total order, zero otherwise.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "totalorder", Int32, c_ptr[Float64], c_ptr[Float64]
+        ](x, y)
+    else:
+        return Int32(-1)
+
+
+def totalordermag(x: c_ptr[Float64], y: c_ptr[Float64]) -> Int32:
+    """Libc C23 `<math.h>` function `totalordermag`.
+
+    Prototype:
+        int totalordermag(const double *x, const double *y)
+
+    Description:
+        Total ordering of the magnitudes of two numbers, ignoring their signs.
+
+    Args:
+        x: The first number, from `unsafe_alloc[Float64](1)`.
+        y: The second number.
+
+    Returns:
+        Non-zero when the magnitude of `x` comes before that of `y`, zero otherwise.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "totalordermag", Int32, c_ptr[Float64], c_ptr[Float64]
+        ](x, y)
+    else:
+        return Int32(-1)
+
+
+def exp10f(x: Float32) -> Float32:
+    """Libc C23 `<math.h>` function `exp10f`.
+
+    Prototype:
+        float exp10<built-in function >(float x)
+
+    Description:
+        Ten raised to `x`, the base-ten counterpart of `exp`.
+
+    Args:
+        x: The exponent.
+
+    Returns:
+        Ten to the power `x`, as a `Float32`.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["exp10f", Float32, Float32](x)
+    else:
+        return 0.0
+
+
+def roundevenf(x: Float32) -> Float32:
+    """Libc C23 `<math.h>` function `roundevenf`.
+
+    Prototype:
+        float roundevenf(float x)
+
+    Description:
+        The nearest integer to `x`, with halfway cases going to the even integer.
+
+    Args:
+        x: The number to round.
+
+    Returns:
+        The nearest whole number, as a `Float32`.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["roundevenf", Float32, Float32](x)
+    else:
+        return 0.0
+
+
+def nextupf(x: Float32) -> Float32:
+    """Libc C23 `<math.h>` function `nextupf`.
+
+    Prototype:
+        float nextupf(float x)
+
+    Description:
+        The next representable number above `x` in the direction of positive infinity.
+
+    Args:
+        x: The starting number.
+
+    Returns:
+        The representable number immediately above `x`.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["nextupf", Float32, Float32](x)
+    else:
+        return 0.0
+
+
+def nextdownf(x: Float32) -> Float32:
+    """Libc C23 `<math.h>` function `nextdownf`.
+
+    Prototype:
+        float nextdownf(float x)
+
+    Description:
+        The next representable number below `x` in the direction of negative infinity.
+
+    Args:
+        x: The starting number.
+
+    Returns:
+        The representable number immediately below `x`.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["nextdownf", Float32, Float32](x)
+    else:
+        return 0.0
+
+
+def fmaxmagf(x: Float32, y: Float32) -> Float32:
+    """Libc C23 `<math.h>` function `fmaxmagf`.
+
+    Prototype:
+        float fmaxmagf(float x, float y)
+
+    Description:
+        Whichever of `x` and `y` has the greater magnitude; when the magnitudes tie, the greater of the two.
+
+    Args:
+        x: The first number.
+        y: The second number.
+
+    Returns:
+        The number of greater magnitude, with sign kept.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fmaxmagf", Float32, Float32, Float32](x, y)
+    else:
+        return 0.0
+
+
+def fminmagf(x: Float32, y: Float32) -> Float32:
+    """Libc C23 `<math.h>` function `fminmagf`.
+
+    Prototype:
+        float fminmagf(float x, float y)
+
+    Description:
+        Whichever of `x` and `y` has the smaller magnitude; when the magnitudes tie, the lesser of the two.
+
+    Args:
+        x: The first number.
+        y: The second number.
+
+    Returns:
+        The number of smaller magnitude, with sign kept.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fminmagf", Float32, Float32, Float32](x, y)
+    else:
+        return 0.0
+
+
+def canonicalizef(cx: c_ptr[Float32], x: c_ptr[Float32]) -> Int32:
+    """Libc C23 `<math.h>` function `canonicalizef`.
+
+    Prototype:
+        int canonicalizef(float *cx, const float *x)
+
+    Description:
+        Writes the canonical form of `x` into the room at `cx`.
+
+    Args:
+        cx: Where the canonical number is written, from `unsafe_alloc[Float32](1)`.
+        x: The number to canonicalize.
+
+    Returns:
+        0 when the writing succeeded, non-zero otherwise.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "canonicalizef", Int32, c_ptr[Float32], c_ptr[Float32]
+        ](cx, x)
+    else:
+        return Int32(-1)
+
+
+def getpayloadf(x: c_ptr[Float32]) -> Float32:
+    """Libc C23 `<math.h>` function `getpayloadf`.
+
+    Prototype:
+        float getpayloadf(const float *x)
+
+    Description:
+        The quiet NaN payload carried by the number at `x`.
+
+    Args:
+        x: The number to read, from `unsafe_alloc[Float32](1)`.
+
+    Returns:
+        The payload as a number when `x` is a NaN, and a negative value otherwise.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["getpayloadf", Float32, c_ptr[Float32]](x)
+    else:
+        return 0.0
+
+
+def setpayloadf(x: c_ptr[Float32], payload: Float32) -> Int32:
+    """Libc C23 `<math.h>` function `setpayloadf`.
+
+    Prototype:
+        int setpayloadf(float *x, float payload)
+
+    Description:
+        Writes a quiet NaN carrying `payload` into the room at `x`.
+
+    Args:
+        x: Where the NaN is written, from `unsafe_alloc[Float32](1)`.
+        payload: The payload to carry.
+
+    Returns:
+        0 on glibc when the writing succeeded, non-zero otherwise.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["setpayloadf", Int32, c_ptr[Float32], Float32](
+            x, payload
+        )
+    else:
+        return Int32(-1)
+
+
+def setpayloadsigf(x: c_ptr[Float32], payload: Float32) -> Int32:
+    """Libc C23 `<math.h>` function `setpayloadsigf`.
+
+    Prototype:
+        int setpayloadsigf(float *x, float payload)
+
+    Description:
+        Writes a signalling NaN carrying `payload` into the room at `x`.
+
+    Args:
+        x: Where the NaN is written, from `unsafe_alloc[Float32](1)`.
+        payload: The payload to carry.
+
+    Returns:
+        0 on glibc when the writing succeeded, non-zero otherwise.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["setpayloadsigf", Int32, c_ptr[Float32], Float32](
+            x, payload
+        )
+    else:
+        return Int32(-1)
+
+
+def totalorderf(x: c_ptr[Float32], y: c_ptr[Float32]) -> Int32:
+    """Libc C23 `<math.h>` function `totalorderf`.
+
+    Prototype:
+        int totalorderf(const float *x, const float *y)
+
+    Description:
+        Total ordering of two numbers, including NaNs and signed zeroes, as the
+        floating-point standard defines it.
+
+    Args:
+        x: The first number, from `unsafe_alloc[Float32](1)`.
+        y: The second number.
+
+    Returns:
+        Non-zero when `x` comes before `y` in the total order, zero otherwise.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "totalorderf", Int32, c_ptr[Float32], c_ptr[Float32]
+        ](x, y)
+    else:
+        return Int32(-1)
+
+
+def totalordermagf(x: c_ptr[Float32], y: c_ptr[Float32]) -> Int32:
+    """Libc C23 `<math.h>` function `totalordermagf`.
+
+    Prototype:
+        int totalordermagf(const float *x, const float *y)
+
+    Description:
+        Total ordering of the magnitudes of two numbers, ignoring their signs.
+
+    Args:
+        x: The first number, from `unsafe_alloc[Float32](1)`.
+        y: The second number.
+
+    Returns:
+        Non-zero when the magnitude of `x` comes before that of `y`, zero otherwise.
+
+    Notes:
+        A glibc C23 word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "totalordermagf", Int32, c_ptr[Float32], c_ptr[Float32]
+        ](x, y)
+    else:
+        return Int32(-1)

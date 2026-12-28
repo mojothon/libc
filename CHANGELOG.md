@@ -10,6 +10,12 @@ All notable changes to this project are documented here. The format follows
   and test exception flags without an operation. All five are glibc
   extensions; Darwin's library has no symbols behind them.
 
+- **`libc.math` gains 24 C23 floating-point words**: `exp10`, `roundeven`,
+  `nextup`, `nextdown`, `fmaxmag`, `fminmag`, `canonicalize`, `getpayload`,
+  `setpayload`, `setpayloadsig`, `totalorder` and `totalordermag`, each
+  with its float half. They are glibc's own; Darwin's libSystem has no
+  symbols behind them.
+
 ## [0.14.6] - 2026-12-28
 
 - **Mojo 1.3 compatibility.** Mojo 1.3 refuses address 0 in
