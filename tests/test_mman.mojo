@@ -122,7 +122,10 @@ def test_mmap_hands_back_memory() raises:
     var ended_by = WTERMSIG(status.unsafe_load())
     assert_true(
         ended_by == SIGSEGV or ended_by == SIGABRT,
-        "which is a write to a read-only page, however the run time reports it",
+        "which is a write to a read-only page, however the run time reports it"
+        " (got "
+        + str(ended_by)
+        + ")",
     )
     status.unsafe_free()
 
