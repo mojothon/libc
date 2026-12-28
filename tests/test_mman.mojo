@@ -34,7 +34,7 @@ from libc.constant import (
 )
 from libc.constant import c_ptr
 from libc.errno import get_errno, set_errno
-from libc.signal import SIGABRT, SIGSEGV, signal
+from libc.signal import SIGABRT, SIGBUS, SIGSEGV, signal
 from libc.sys.mman import (
     madvise,
     mincore,
@@ -116,12 +116,13 @@ def test_mmap_hands_back_memory() raises:
         "the write it tried ended it, rather than landing",
     )
     # Which signal that is belongs to the run time rather than to the kernel:
-    # Linux lets the fault through as `SIGSEGV`, and on Darwin the crash
-    # reporter catches it and answers with an abort. Either is the write not
-    # landing, which is the thing being asked.
+    # Linux lets the fault through as `SIGSEGV`; on Darwin the crash
+    # reporter catches it and answers with an abort under Mojo 1.2 or
+    # `SIGBUS` under 1.3. Any of them is the write not landing, which is
+    # the thing being asked.
     var ended_by = WTERMSIG(status.unsafe_load())
     assert_true(
-        ended_by == SIGSEGV or ended_by == SIGABRT,
+        ended_by == SIGSEGV or ended_by == SIGABRT or ended_by == SIGBUS,
         "which is a write to a read-only page, however the run time reports it"
         " (got "
         + String(ended_by)
