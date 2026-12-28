@@ -124,7 +124,7 @@ def test_mmap_hands_back_memory() raises:
         ended_by == SIGSEGV or ended_by == SIGABRT,
         "which is a write to a read-only page, however the run time reports it"
         " (got "
-        + str(ended_by)
+        + String(ended_by)
         + ")",
     )
     status.unsafe_free()
