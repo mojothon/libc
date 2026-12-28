@@ -2,7 +2,7 @@ from std.sys import CompilationTarget
 from std.ffi import external_call
 
 from libc.constant import c_int, c_ptr
-from libc.utils import char_ptr_to_string
+from libc.utils import char_ptr_to_string, ptr_from_address
 
 
 # Where each member of C's `struct ttyent` sits. Both platforms agree on
@@ -61,7 +61,7 @@ struct ttyent:
         var held = self._member(offset)
         if held == 0:
             return String("")
-        return char_ptr_to_string(c_ptr[UInt8](unsafe_from_address=Int(held)))
+        return char_ptr_to_string(ptr_from_address[UInt8](Int(held)))
 
     def ty_name(self) raises -> String:
         """The terminal's name, as in `console` or `ttyv0`."""

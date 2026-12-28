@@ -7,6 +7,7 @@ from std.ffi import external_call
 from std.sys import CompilationTarget
 from std.memory import Pointer
 from libc.constant import c_ptr
+from libc.utils import ptr_from_address
 
 
 # The signal numbers, which is how `kill` and `craise` are told which one.
@@ -1309,6 +1310,4 @@ struct siginfo_t:
             reason the rest are: it is not this package's to read
             through, and `Int` of it is the number that was sent.
         """
-        return c_ptr[UInt8](
-            unsafe_from_address=Int(self._u64(SIGINFO_VALUE_OFFSET))
-        )
+        return ptr_from_address[UInt8](Int(self._u64(SIGINFO_VALUE_OFFSET)))

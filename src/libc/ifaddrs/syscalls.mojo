@@ -7,7 +7,7 @@ from std.ffi import external_call
 
 from libc.constant import c_ptr
 from libc.sys.socket import socketaddr
-from libc.utils import char_ptr_to_string
+from libc.utils import char_ptr_to_string, ptr_from_address
 
 
 # The five `IFF_*` flags both platforms give the same number, which is
@@ -79,9 +79,7 @@ struct ifaddrs:
         all; `getifaddrs` gives the head, `freeifaddrs` is the only
         release and it takes the head too.
         """
-        return c_ptr[ifaddrs](
-            unsafe_from_address=Int(self._member(IFADDRS_NEXT_OFFSET))
-        )
+        return ptr_from_address[ifaddrs](Int(self._member(IFADDRS_NEXT_OFFSET)))
 
     def ifa_name(self) raises -> String:
         """The name of the interface, as in `lo0` on Darwin or `lo` on
@@ -90,7 +88,7 @@ struct ifaddrs:
         var held = self._member(IFADDRS_NAME_OFFSET)
         if held == 0:
             return String("")
-        return char_ptr_to_string(c_ptr[UInt8](unsafe_from_address=Int(held)))
+        return char_ptr_to_string(ptr_from_address[UInt8](Int(held)))
 
     def ifa_flags(self) -> UInt32:
         """The bits from `SIOCGIFFLAGS`, which is what `ifconfig` shows
@@ -107,16 +105,16 @@ struct ifaddrs:
         the second one for the loopback, the IPv6 one. Read the family
         with `family` on `socketaddr`.
         """
-        return c_ptr[socketaddr](
-            unsafe_from_address=Int(self._member(IFADDRS_ADDR_OFFSET))
+        return ptr_from_address[socketaddr](
+            Int(self._member(IFADDRS_ADDR_OFFSET))
         )
 
     def ifa_netmask(self) -> c_ptr[socketaddr]:
         """The netmask for the address, in the same family. Null when
         there is no address, the loopback's IPv6 one for instance.
         """
-        return c_ptr[socketaddr](
-            unsafe_from_address=Int(self._member(IFADDRS_NETMASK_OFFSET))
+        return ptr_from_address[socketaddr](
+            Int(self._member(IFADDRS_NETMASK_OFFSET))
         )
 
     def ifa_dstaddr(self) -> c_ptr[socketaddr]:
@@ -125,17 +123,15 @@ struct ifaddrs:
         header's macros make them two names for one. Null for any
         interface that is neither.
         """
-        return c_ptr[socketaddr](
-            unsafe_from_address=Int(self._member(IFADDRS_DSTADDR_OFFSET))
+        return ptr_from_address[socketaddr](
+            Int(self._member(IFADDRS_DSTADDR_OFFSET))
         )
 
     def ifa_data(self) -> c_ptr[UInt8]:
         """Address-specific data, mostly for `AF_LINK` on Darwin and
         seldom useful from the outside. Null on most entries.
         """
-        return c_ptr[UInt8](
-            unsafe_from_address=Int(self._member(IFADDRS_DATA_OFFSET))
-        )
+        return ptr_from_address[UInt8](Int(self._member(IFADDRS_DATA_OFFSET)))
 
 
 def getifaddrs(ifap: c_ptr[c_ptr[ifaddrs]]) -> Int32:

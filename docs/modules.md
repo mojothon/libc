@@ -1,8 +1,8 @@
 # Modules
 
 `Symbols` counts the public declarations in each sub-package. Treat a low count
-as "only the essentials are wired up"; the one remaining stub is described at
-the bottom.
+as "only the essentials are wired up"; the calls left unasked and the
+platform gaps are named at the bottom.
 
 | Module | C header | Symbols |
 | --- | --- | --- |

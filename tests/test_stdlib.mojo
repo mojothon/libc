@@ -136,7 +136,13 @@ from libc.stdlib import (
     ptsname_r,
 )
 from libc.locale import LC_ALL_MASK, Locale, freelocale, newlocale
-from libc.utils import char_ptr_to_string, is_null, null_ptr, string_to_char_ptr
+from libc.utils import (
+    char_ptr_to_string,
+    is_null,
+    null_ptr,
+    string_to_char_ptr,
+    ptr_from_address,
+)
 
 
 def test_malloc() raises:
@@ -1977,7 +1983,7 @@ def test_a_storage_asked_by_the_count_and_the_size() raises:
     """
     set_errno(0)
     var nothing = unsafe_alloc[c_ptr[c_void]](1)
-    nothing.unsafe_offset(0)[] = c_ptr[c_void](unsafe_from_address=Int(0))
+    nothing.unsafe_offset(0)[] = ptr_from_address[c_void](Int(0))
     var fresh = reallocarray(nothing.unsafe_offset(0)[], 4, 16)
     assert_equal(
         Int(get_errno()), 0, "the making of something new is not an error"
@@ -1988,7 +1994,7 @@ def test_a_storage_asked_by_the_count_and_the_size() raises:
         Int(get_errno()), 0, "and the making bigger is not an error either"
     )
     assert_true(Int(grown) != 0, "and something is had for that asking too")
-    var bytes = c_ptr[UInt8](unsafe_from_address=Int(grown))
+    var bytes = ptr_from_address[UInt8](Int(grown))
     for i in range(128):
         bytes.unsafe_offset(i)[] = UInt8(i & 0xFF)
     for i in range(128):
@@ -2035,7 +2041,7 @@ def test_the_length_the_allocator_keeps() raises:
             kept >= 100,
             "the answer is at least the number the asking was made with",
         )
-        var bytes = c_ptr[UInt8](unsafe_from_address=Int(room))
+        var bytes = ptr_from_address[UInt8](Int(room))
         for i in range(kept):
             bytes.unsafe_offset(i)[] = UInt8(i & 0xFF)
         for i in range(kept):

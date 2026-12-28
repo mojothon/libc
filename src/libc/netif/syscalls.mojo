@@ -6,7 +6,7 @@
 from std.ffi import external_call
 
 from libc.constant import c_int, c_ptr, c_uint
-from libc.utils import char_ptr_to_string
+from libc.utils import char_ptr_to_string, ptr_from_address
 
 
 # Sixteen on both, and the longest name an interface may have.
@@ -70,7 +70,7 @@ struct IfNameindex:
         var held = self._bytes[IFNAMEINDEX_NAME_OFFSET // 8]
         if held == 0:
             return String("")
-        return char_ptr_to_string(c_ptr[UInt8](unsafe_from_address=Int(held)))
+        return char_ptr_to_string(ptr_from_address[UInt8](Int(held)))
 
 
 def if_nametoindex(ifname: c_ptr[UInt8]) -> c_uint:

@@ -24,6 +24,7 @@ from std.sys import CompilationTarget
 
 from libc.constant import c_int, c_ptr, c_ssize_t
 from libc.time import timespec
+from libc.utils import ptr_from_address
 
 
 # Where each member of C's `struct aiocb` sits, and how much room one
@@ -140,7 +141,7 @@ struct Aiocb:
 
     def buf(self) -> c_ptr[UInt8]:
         """Where in memory it goes to, or comes from."""
-        return c_ptr[UInt8](unsafe_from_address=Int(self._u64(AIOCB_BUF)))
+        return ptr_from_address[UInt8](Int(self._u64(AIOCB_BUF)))
 
     def set_buf(mut self, buf: c_ptr[UInt8]):
         """Sets where in memory it goes to, or comes from. The bytes

@@ -232,12 +232,12 @@ def test_what_this_one_keeps_of_its_own() raises:
     # The word is Linux's own; Darwin's library has no call that
     # says it, so there is nothing the asking can be said to prove.
     comptime if not CompilationTarget.is_macos():
-        var where = unsafe_alloc[UInt8](512)
+        var cwd = unsafe_alloc[UInt8](512)
         for i in range(512):
-            where.unsafe_offset(i)[] = 0
-        var said = Int(getcwd(where, 512))
+            cwd.unsafe_offset(i)[] = 0
+        var said = Int(getcwd(cwd, 512))
         assert_true(said > 0, "the asking knows where it is")
-        var parent_desk = char_ptr_to_string(where)
+        var parent_desk = char_ptr_to_string(cwd)
 
         var child = fork()
         assert_true(child >= 0, "the word is said by one of its own")
@@ -258,7 +258,9 @@ def test_what_this_one_keeps_of_its_own() raises:
             child,
             "the one that keeps apart is waited for",
         )
-        assert_true(WIFEXITED(status.unsafe_load()), "and it went of its own accord")
+        assert_true(
+            WIFEXITED(status.unsafe_load()), "and it went of its own accord"
+        )
         assert_equal(
             Int(WEXITSTATUS(status.unsafe_load())),
             0,
@@ -269,19 +271,19 @@ def test_what_this_one_keeps_of_its_own() raises:
         # the desk the one that keeps apart moved to is not the desk
         # the asking is still at
         for i in range(512):
-            where.unsafe_offset(i)[] = 0
-        said = Int(getcwd(where, 512))
+            cwd.unsafe_offset(i)[] = 0
+        said = Int(getcwd(cwd, 512))
         assert_true(said > 0, "the asking still knows where it is")
         assert_true(
-            char_ptr_to_string(where) != "/tmp",
+            char_ptr_to_string(cwd) != "/tmp",
             "the desk the one that keeps apart has is its own",
         )
         assert_equal(
-            char_ptr_to_string(where),
+            char_ptr_to_string(cwd),
             parent_desk,
             "and the asking's desk is where it was",
         )
-        where.unsafe_free()
+        cwd.unsafe_free()
 
         # what the word refuses: a file that is no namespace cannot
         # bring the asking anywhere

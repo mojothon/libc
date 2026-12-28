@@ -596,7 +596,9 @@ def test_naming_a_terminal_and_a_temporary() raises:
     var made = tempnam(null_ptr[c_char](), pfx)
     assert_true(Int(UInt(made)) != 0, "tempnam makes up a name")
     var whole = char_ptr_to_string(made)
-    assert_true(whole.find("mytmp") >= 0, "and the prefix asked for is in it")
+    assert_true(
+        len(whole.split("mytmp")) > 1, "and the prefix asked for is in it"
+    )
     assert_true(
         whole.byte_length() > 5, "and there is more to it than the prefix"
     )

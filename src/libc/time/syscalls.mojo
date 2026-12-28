@@ -11,7 +11,7 @@ from std.sys import CompilationTarget
 from libc.constant import Int32, c_int, c_long, c_ptr, c_size_t
 from libc.locale import locale_t
 from libc.sys.stat import timeval
-from libc.utils import char_ptr_to_string
+from libc.utils import char_ptr_to_string, ptr_from_address
 
 
 # What `clock` counts in. POSIX says a million, on both platforms.
@@ -107,9 +107,7 @@ struct tm(TrivialRegisterPassable):
         """
         if self.tm_zone == 0:
             return ""
-        return char_ptr_to_string(
-            c_ptr[UInt8](unsafe_from_address=self.tm_zone)
-        )
+        return char_ptr_to_string(ptr_from_address[UInt8](self.tm_zone))
 
 
 struct timespec(TrivialRegisterPassable):

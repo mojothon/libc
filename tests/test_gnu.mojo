@@ -15,7 +15,9 @@ def test_the_library_names_itself() raises:
     comptime if not CompilationTarget.is_macos():
         var version = char_ptr_to_string(gnu_get_libc_version())
         assert_true(version.byte_length() > 0, "the library has a version")
-        assert_true(version.find(".") >= 0, "the version is spelled with a dot")
+        assert_true(
+            len(version.split(".")) > 1, "the version is spelled with a dot"
+        )
         var release = char_ptr_to_string(gnu_get_libc_release())
         assert_true(release.byte_length() > 0, "the library has a release name")
 

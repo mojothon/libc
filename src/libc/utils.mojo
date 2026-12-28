@@ -15,7 +15,7 @@ from .constant import c_char, c_int, c_ptr, c_schar, c_void
 # a call that already had one, and `strlen` answered `Int` here where the
 # string module answers `size_t`. The one below is imported for
 # `char_ptr_to_string` and is the string module's.
-from libc.string import strlen
+from libc.string import memchr, strlen
 
 
 def string_to_char_ptr(s: String) -> c_ptr[UInt8]:
@@ -70,8 +70,11 @@ def null_ptr[T: AnyType]() -> c_ptr[T]:
 
     Mojo pointers are non-nullable, which leaves no spelling for the NULL
     plenty of libc entry points expect: `strtok`'s continuation call,
-    `time`'s destination, `nanosleep`'s remainder. Building one from the
-    address 0 at runtime is the way out.
+    `time`'s destination, `nanosleep`'s remainder. Mojo 1.3 rejects address
+    0 in `unsafe_from_address` outright, so ask C for one instead:
+    `memchr(p, 0, 0)` reads no bytes and answers with NULL. The C return
+    comes back through the ABI without Mojo's constructor check, and a
+    bitcast gives it the requested pointee type.
 
     Use it only as an argument. Never read through it.
 
@@ -79,7 +82,29 @@ def null_ptr[T: AnyType]() -> c_ptr[T]:
         A `c_ptr[T]` holding the address 0, which is what C means
         by NULL.
     """
-    var address: Int = 0
+    var address: Int = 1
+    var one = c_ptr[c_char](unsafe_from_address=address)
+    return memchr(one.unsafe_bitcast[NoneType](), c_int(0), 0).unsafe_bitcast[
+        T
+    ]()
+
+
+def ptr_from_address[T: AnyType](address: Int) -> c_ptr[T]:
+    """Build a `c_ptr[T]` from a C address, including NULL.
+
+    Mojo 1.3 refuses address 0 in `Pointer(unsafe_from_address=...)`,
+    while C struct members that hold pointers are often zero. Sending 0
+    through `null_ptr` and every other address straight through keeps
+    those accessors working on either side of 1.3.
+
+    Args:
+        address: The address C holds in an integer slot.
+
+    Returns:
+        The `c_ptr[T]` at that address, or NULL when it is 0.
+    """
+    if address == 0:
+        return null_ptr[T]()
     return c_ptr[T](unsafe_from_address=address)
 
 

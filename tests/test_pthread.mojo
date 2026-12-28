@@ -15,7 +15,7 @@ The mutexes are in `test_mutex.mojo`.
 from std.memory.alloc import unsafe_alloc
 from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
-from libc.utils import char_ptr_to_string
+from libc.utils import char_ptr_to_string, ptr_from_address
 
 from libc.constant import (
     EBUSY,
@@ -219,9 +219,9 @@ def test_the_attribute_object() raises:
     assert_equal(pthread_attr_getstacksize(attr, size), 0)
     assert_equal(size.unsafe_load(), STACK, "the stack size likewise")
 
-    var guard = unsafe_alloc[UInt64](1)
+    var guard_size = unsafe_alloc[UInt64](1)
     assert_equal(pthread_attr_setguardsize(attr, GUARD), 0)
-    assert_equal(pthread_attr_getguardsize(attr, guard), 0)
+    assert_equal(pthread_attr_getguardsize(attr, guard_size), 0)
     # POSIX lets an implementation round a guard size up to whatever
     # granularity it keeps stacks on. glibc hands back what it was
     # given; Darwin answers in multiples of its 16 KiB page, so 4096
@@ -229,7 +229,7 @@ def test_the_attribute_object() raises:
     # back unchanged would fail the side that is within its rights,
     # so what is asked is that it is at least what was asked for.
     assert_true(
-        Int(guard.unsafe_load()) >= GUARD,
+        Int(guard_size.unsafe_load()) >= GUARD,
         "and a guard size no smaller than the one asked for",
     )
 
@@ -251,7 +251,7 @@ def test_the_attribute_object() raises:
 
     base.unsafe_free()
     size.unsafe_free()
-    guard.unsafe_free()
+    guard_size.unsafe_free()
     state.unsafe_free()
     attr.unsafe_free()
 
@@ -275,7 +275,7 @@ def test_the_old_stack_address_reads_back() raises:
     comptime PAGE = 16384
     var room = unsafe_alloc[UInt8](2 * PAGE)
     var aligned = (Int(room.unsafe_bitcast[c_void]()) + PAGE - 1) & ~(PAGE - 1)
-    var marker = c_ptr[UInt8](unsafe_from_address=aligned)
+    var marker = ptr_from_address[UInt8](aligned)
     marker.unsafe_offset(0)[] = 7
     var address = marker.unsafe_bitcast[c_void]()
     assert_equal(

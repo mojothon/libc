@@ -58,7 +58,7 @@ from libc.stdlib import exit
 from libc.sys.resource import RLIMIT_MEMLOCK, Rlimit, getrlimit, setrlimit
 from libc.sys.wait import WIFSIGNALED, WTERMSIG, waitpid
 from libc.unistd import close, fork, ftruncate
-from libc.utils import null_ptr, string_to_char_ptr
+from libc.utils import null_ptr, string_to_char_ptr, ptr_from_address
 
 
 def test_mmap_hands_back_memory() raises:
@@ -431,7 +431,7 @@ def test_a_refused_ask_comes_back_a_pointer_no_check_passes() raises:
         comptime RW: Int32 = PROT_READ | PROT_WRITE
 
         var refused = mremap(
-            c_ptr[UInt8](unsafe_from_address=Int(0x700000000000)),
+            ptr_from_address[UInt8](Int(0x700000000000)),
             4096,
             8192,
             MREMAP_MAYMOVE,

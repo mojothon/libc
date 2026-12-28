@@ -8,7 +8,7 @@ from std.sys import CompilationTarget
 
 from libc.constant import c_ptr, c_size_t, c_ushort
 from libc.network import htons, ntohs
-from libc.utils import char_ptr_to_string, is_null, null_ptr
+from libc.utils import char_ptr_to_string, is_null, null_ptr, ptr_from_address
 
 
 # What `getaddrinfo` is asked to prefer. The first three are the same on
@@ -92,9 +92,7 @@ struct addrinfo:
 
     def _ptr_at(self, offset: Int) -> c_ptr[UInt8]:
         """The `void *` held at byte `offset`, which is one of the three."""
-        return c_ptr[UInt8](
-            unsafe_from_address=Int(self._ptrs[(offset - 24) // 8])
-        )
+        return ptr_from_address[UInt8](Int(self._ptrs[(offset - 24) // 8]))
 
     def ai_canonname(self) -> c_ptr[UInt8]:
         """The canonical name of the host, when `AI_CANONNAME` asked for one.
@@ -125,7 +123,7 @@ struct addrinfo:
         Notes:
             Forty bytes in on both, the one of the three they agree on.
         """
-        return c_ptr[addrinfo](unsafe_from_address=Int(self._ptrs[2]))
+        return ptr_from_address[addrinfo](Int(self._ptrs[2]))
 
 
 def getaddrinfo(

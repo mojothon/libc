@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.14.6] - 2026-12-28
+
+- **Mojo 1.3 compatibility.** Mojo 1.3 refuses address 0 in
+  `Pointer(unsafe_from_address=...)` and reserves `guard` and
+  `where` as keywords, and its `String.find` answers with an
+  optional. `null_ptr` now asks C for NULL, the field accessors
+  that can hold a NULL address go through one helper, and the
+  tests avoid the new keywords, so the package builds and runs
+  on both Mojo 1.2 and 1.3.
+
 - **`libc.unistd` gains `readahead`.**
   Tell the system to bring a file's pages in before an asking needs
   them: the telling is a hint answered with zero, and a number that

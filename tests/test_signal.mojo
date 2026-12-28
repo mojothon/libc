@@ -49,7 +49,7 @@ from libc.signal import (
 from libc.stdlib import exit
 from libc.sys.wait import WEXITSTATUS, WIFEXITED, WIFSIGNALED, WTERMSIG, waitpid
 from libc.unistd import close, fork, getpgrp, getpid, pipe, read, ualarm, write
-from libc.utils import null_ptr, string_to_char_ptr
+from libc.utils import null_ptr, string_to_char_ptr, ptr_from_address
 
 
 def empty_set() -> c_ptr[UInt8]:
@@ -863,7 +863,7 @@ def test_the_saying_comes_back_as_the_answer() raises:
         # word: the word is held in a slot and read out as a pointer
         # SIG_IGN is 1, said as a pointer-sized word: the word
         # itself is the value the saying reads
-        var ignore = c_ptr[UInt8](unsafe_from_address=Int(SIG_IGN))
+        var ignore = ptr_from_address[UInt8](Int(SIG_IGN))
         # whatever stood before is the first answer, said back at the end
         var was = sigset(Int32(SIGUSR1), ignore)
         # said again: the answer is what the last saying left
@@ -943,8 +943,8 @@ def test_the_system_five_saying() raises:
     has no call that says it.
     """
     comptime if not CompilationTarget.is_macos():
-        var ignore = c_ptr[UInt8](unsafe_from_address=Int(SIG_IGN))
-        var dfl = c_ptr[UInt8](unsafe_from_address=Int(SIG_DFL))
+        var ignore = ptr_from_address[UInt8](Int(SIG_IGN))
+        var dfl = ptr_from_address[UInt8](Int(SIG_DFL))
         # what stood before is what comes back -- said here without
         # saying how it stood, for whatever the runtime stood here
         var was = sysv_signal(Int32(SIGUSR1), ignore)

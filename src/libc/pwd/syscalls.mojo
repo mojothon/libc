@@ -7,7 +7,7 @@ from std.ffi import external_call
 from std.sys import CompilationTarget
 
 from libc.constant import c_ptr, c_size_t
-from libc.utils import char_ptr_to_string
+from libc.utils import char_ptr_to_string, ptr_from_address
 
 
 # Where each member of C's `struct passwd` sits. POSIX fixes the order of
@@ -61,7 +61,7 @@ struct passwd:
         var held = self._member(offset)
         if held == 0:
             return String("")
-        return char_ptr_to_string(c_ptr[UInt8](unsafe_from_address=Int(held)))
+        return char_ptr_to_string(ptr_from_address[UInt8](Int(held)))
 
     def pw_name(self) raises -> String:
         """The user's login name, as in `root`."""

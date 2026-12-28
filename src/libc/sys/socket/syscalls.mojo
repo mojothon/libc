@@ -10,6 +10,7 @@ from std.utils.static_tuple import StaticTuple
 from libc.constant import c_int, c_ptr
 from libc.network import in_addr
 from libc.time import timespec
+from libc.utils import ptr_from_address
 
 
 # What `accept4` is asked for, and both of them differ: SOCK_NONBLOCK is
@@ -468,9 +469,7 @@ struct msghdr:
 
     def msg_name(self) -> c_ptr[UInt8]:
         """Where the address goes, or null for a connected socket."""
-        return c_ptr[UInt8](
-            unsafe_from_address=Int(self._at(MSGHDR_NAME_OFFSET))
-        )
+        return ptr_from_address[UInt8](Int(self._at(MSGHDR_NAME_OFFSET)))
 
     def set_msg_name(mut self, value: c_ptr[UInt8]) -> None:
         """Sets where the address comes from."""
@@ -486,9 +485,7 @@ struct msghdr:
 
     def msg_iov(self) -> c_ptr[iovec]:
         """The scatter/gather array of pieces the message is made of."""
-        return c_ptr[iovec](
-            unsafe_from_address=Int(self._at(MSGHDR_IOV_OFFSET))
-        )
+        return ptr_from_address[iovec](Int(self._at(MSGHDR_IOV_OFFSET)))
 
     def set_msg_iov(mut self, value: c_ptr[iovec]) -> None:
         """Sets the array of pieces."""
@@ -510,9 +507,7 @@ struct msghdr:
 
     def msg_control(self) -> c_ptr[UInt8]:
         """The ancillary data, or null when there is none."""
-        return c_ptr[UInt8](
-            unsafe_from_address=Int(self._at(MSGHDR_CONTROL_OFFSET))
-        )
+        return ptr_from_address[UInt8](Int(self._at(MSGHDR_CONTROL_OFFSET)))
 
     def set_msg_control(mut self, value: c_ptr[UInt8]) -> None:
         """Sets the ancillary data."""
@@ -603,9 +598,7 @@ struct Mmsghdr:
 
     def msg_name(self) -> c_ptr[UInt8]:
         """Where the address goes, or null for a connected socket."""
-        return c_ptr[UInt8](
-            unsafe_from_address=Int(self._at(MMSHDR_NAME_OFFSET))
-        )
+        return ptr_from_address[UInt8](Int(self._at(MMSHDR_NAME_OFFSET)))
 
     def set_msg_name(mut self, value: c_ptr[UInt8]) -> None:
         """Sets where the address comes from."""
@@ -621,9 +614,7 @@ struct Mmsghdr:
 
     def msg_iov(self) -> c_ptr[iovec]:
         """The scatter/gather array of pieces the message is made of."""
-        return c_ptr[iovec](
-            unsafe_from_address=Int(self._at(MMSHDR_IOV_OFFSET))
-        )
+        return ptr_from_address[iovec](Int(self._at(MMSHDR_IOV_OFFSET)))
 
     def set_msg_iov(mut self, value: c_ptr[iovec]) -> None:
         """Sets the array of pieces."""

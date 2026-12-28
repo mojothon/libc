@@ -501,12 +501,6 @@ def test_what_the_directory_says_raw() raises:
         _ = rmdir(string_to_char_ptr("/tmp/mojo_gd64"))
 
 
-
-
-
-
-
-
 def test_what_the_directory_says_with_where_next_starts() raises:
     """`getdirentries` -- what a directory
     keeps, read raw, with where the next
@@ -536,9 +530,7 @@ def test_what_the_directory_says_with_where_next_starts() raises:
         assert_true(fd >= 0, "the directory, open for the reading")
         var room = unsafe_alloc[UInt8](4096)
         var where_next = unsafe_alloc[c_long](1)
-        var said = Int(
-            getdirentries(Int32(fd), room, 4096, where_next)
-        )
+        var said = Int(getdirentries(Int32(fd), room, 4096, where_next))
         assert_true(
             said > 0, "the saying fills the room with what the directory keeps"
         )
@@ -562,11 +554,11 @@ def test_what_the_directory_says_with_where_next_starts() raises:
             walked, said, "the walk comes out even where the saying stopped"
         )
         # a directory read to the end says nothing the second time
-        var second = Int(
-            getdirentries(Int32(fd), room, 4096, where_next)
-        )
+        var second = Int(getdirentries(Int32(fd), room, 4096, where_next))
         assert_equal(
-            second, 0, "a directory read to the end says nothing the second time"
+            second,
+            0,
+            "a directory read to the end says nothing the second time",
         )
         _ = close(fd)
         # a fd that is not a directory
@@ -584,6 +576,8 @@ def test_what_the_directory_says_with_where_next_starts() raises:
         _ = rmdir(string_to_char_ptr("/tmp/mojo_gde"))
         room.unsafe_free()
         where_next.unsafe_free()
+
+
 # The sayings the walk is given, one to keep
 # walking and one to stop where the deep name is
 # said: what the walk brings back proves what the
@@ -592,19 +586,20 @@ def test_what_the_directory_says_with_where_next_starts() raises:
 def keep_walking(path: c_ptr[UInt8], about: c_ptr[Stat], kind: Int32) -> Int32:
     return 0
 
+
 def keep_walking_deep(
-    path: c_ptr[UInt8], about: c_ptr[Stat], kind: Int32, where: c_ptr[FTW]
+    path: c_ptr[UInt8], about: c_ptr[Stat], kind: Int32, flag: c_ptr[FTW]
 ) -> Int32:
     return 0
 
 
 def stop_at_the_deep_name(
-    path: c_ptr[UInt8], about: c_ptr[Stat], kind: Int32, where: c_ptr[FTW]
+    path: c_ptr[UInt8], about: c_ptr[Stat], kind: Int32, flag: c_ptr[FTW]
 ) -> Int32:
     if strcmp(path, string_to_char_ptr("/tmp/mojo_ftw/sub/beta")) == 0:
         # the name said deep in the room: the walk has
         # to have stood two levels down to say it
-        if Int(where.unsafe_offset(0)[].level) == 2:
+        if Int(flag.unsafe_offset(0)[].level) == 2:
             return 42
         return 7
     return 0
@@ -635,28 +630,51 @@ def test_the_tree_walked() raises:
     comptime if not CompilationTarget.is_macos():
         _ = mkdir(string_to_char_ptr("/tmp/mojo_ftw"), Int32(0o700))
         _ = mkdir(string_to_char_ptr("/tmp/mojo_ftw/sub"), Int32(0o700))
-        var a = open(string_to_char_ptr("/tmp/mojo_ftw/alpha"), O_CREAT | O_RDWR, 0o600)
+        var a = open(
+            string_to_char_ptr("/tmp/mojo_ftw/alpha"), O_CREAT | O_RDWR, 0o600
+        )
         assert_true(a >= 0, "a name said at the root")
         _ = close(a)
-        var b = open(string_to_char_ptr("/tmp/mojo_ftw/sub/beta"), O_CREAT | O_RDWR, 0o600)
+        var b = open(
+            string_to_char_ptr("/tmp/mojo_ftw/sub/beta"),
+            O_CREAT | O_RDWR,
+            0o600,
+        )
         assert_true(b >= 0, "a name said into the room")
         _ = close(b)
         # the newer word: a saying that keeps walking brings back nothing
         assert_equal(
-            Int(nftw(string_to_char_ptr("/tmp/mojo_ftw"), keep_walking_deep, 8, 0)),
+            Int(
+                nftw(
+                    string_to_char_ptr("/tmp/mojo_ftw"), keep_walking_deep, 8, 0
+                )
+            ),
             0,
             "a saying that keeps walking is walked whole",
         )
         # a saying that stops at the name said two levels down,
         # which the walk reaches and the `FTW` it is said proves
         assert_equal(
-            Int(nftw(string_to_char_ptr("/tmp/mojo_ftw"), stop_at_the_deep_name, 8, 0)),
+            Int(
+                nftw(
+                    string_to_char_ptr("/tmp/mojo_ftw"),
+                    stop_at_the_deep_name,
+                    8,
+                    0,
+                )
+            ),
             42,
             "the walk stands two levels down where the deep name is",
         )
         # the older word: the same walk, stopped at the name at the root
         assert_equal(
-            Int(ftw(string_to_char_ptr("/tmp/mojo_ftw"), stop_at_the_root_name, 8)),
+            Int(
+                ftw(
+                    string_to_char_ptr("/tmp/mojo_ftw"),
+                    stop_at_the_root_name,
+                    8,
+                )
+            ),
             42,
             "the older word walks the same walk and answers what it is told",
         )
@@ -666,13 +684,11 @@ def test_the_tree_walked() raises:
         _ = rmdir(string_to_char_ptr("/tmp/mojo_ftw"))
 
 
-
-
 def stop_at_the_deep_name_wide(
-    path: c_ptr[UInt8], about: c_ptr[Stat], kind: Int32, where: c_ptr[FTW]
+    path: c_ptr[UInt8], about: c_ptr[Stat], kind: Int32, flag: c_ptr[FTW]
 ) -> Int32:
     if strcmp(path, string_to_char_ptr("/tmp/mojo_ftw64/sub/beta")) == 0:
-        if Int(where.unsafe_offset(0)[].level) == 2:
+        if Int(flag.unsafe_offset(0)[].level) == 2:
             return 42
         return 7
     return 0
@@ -702,21 +718,40 @@ def test_the_wide_room_walk() raises:
     comptime if not CompilationTarget.is_macos():
         _ = mkdir(string_to_char_ptr("/tmp/mojo_ftw64"), Int32(0o700))
         _ = mkdir(string_to_char_ptr("/tmp/mojo_ftw64/sub"), Int32(0o700))
-        var a = open(string_to_char_ptr("/tmp/mojo_ftw64/alpha"), O_CREAT | O_RDWR, 0o600)
+        var a = open(
+            string_to_char_ptr("/tmp/mojo_ftw64/alpha"), O_CREAT | O_RDWR, 0o600
+        )
         assert_true(a >= 0, "a name said at the root")
         _ = close(a)
-        var b = open(string_to_char_ptr("/tmp/mojo_ftw64/sub/beta"), O_CREAT | O_RDWR, 0o600)
+        var b = open(
+            string_to_char_ptr("/tmp/mojo_ftw64/sub/beta"),
+            O_CREAT | O_RDWR,
+            0o600,
+        )
         assert_true(b >= 0, "a name said into the room")
         _ = close(b)
         # the newer word, said in the wide room's word
         assert_equal(
-            Int(nftw64(string_to_char_ptr("/tmp/mojo_ftw64"), stop_at_the_deep_name_wide, 8, 0)),
+            Int(
+                nftw64(
+                    string_to_char_ptr("/tmp/mojo_ftw64"),
+                    stop_at_the_deep_name_wide,
+                    8,
+                    0,
+                )
+            ),
             42,
             "the wide room's word walks the same walk and stands two deep",
         )
         # the older word, said the same way
         assert_equal(
-            Int(ftw64(string_to_char_ptr("/tmp/mojo_ftw64"), stop_at_the_root_name_wide, 8)),
+            Int(
+                ftw64(
+                    string_to_char_ptr("/tmp/mojo_ftw64"),
+                    stop_at_the_root_name_wide,
+                    8,
+                )
+            ),
             42,
             "the older word walks the same walk and answers what it is told",
         )
@@ -724,6 +759,8 @@ def test_the_wide_room_walk() raises:
         _ = unlink(string_to_char_ptr("/tmp/mojo_ftw64/sub/beta"))
         _ = rmdir(string_to_char_ptr("/tmp/mojo_ftw64/sub"))
         _ = rmdir(string_to_char_ptr("/tmp/mojo_ftw64"))
+
+
 def test_the_reading_done_at_a_number() raises:
     """`scandirat` -- the reading
     `scandir` does, done at a desk
@@ -744,8 +781,12 @@ def test_the_reading_done_at_a_number() raises:
         list.unsafe_offset(0)[] = null_ptr[c_ptr[dirent]]()
         var path = string_to_char_ptr("/tmp")
         # an absolute path is read as such: the number is not looked at
-        var n = scandirat(Int32(-1), path, list, null_ptr[UInt8](), null_ptr[UInt8]())
-        assert_true(Int(n) > 0, "an absolute path is read whoever the number is")
+        var n = scandirat(
+            Int32(-1), path, list, null_ptr[UInt8](), null_ptr[UInt8]()
+        )
+        assert_true(
+            Int(n) > 0, "an absolute path is read whoever the number is"
+        )
         var vector = list.unsafe_offset(0)[]
         for i in range(Int(n)):
             assert_true(
@@ -761,18 +802,28 @@ def test_the_reading_done_at_a_number() raises:
         list.unsafe_offset(0)[] = null_ptr[c_ptr[dirent]]()
         set_errno(0)
         assert_equal(
-            Int(scandirat(Int32(-1), dot, list, null_ptr[UInt8](), null_ptr[UInt8]())),
+            Int(
+                scandirat(
+                    Int32(-1), dot, list, null_ptr[UInt8](), null_ptr[UInt8]()
+                )
+            ),
             -1,
             "a name that needs the number is refused when there is no number",
         )
-        assert_equal(Int(get_errno()), EBADF, "and the saying of why is that there is no file")
+        assert_equal(
+            Int(get_errno()),
+            EBADF,
+            "and the saying of why is that there is no file",
+        )
         # the number's own directory, by ".": what `scandir` reads from
         # the way the process stands at, read from the number instead
         var fd = open(string_to_char_ptr("/tmp"), O_RDONLY | O_DIRECTORY)
         assert_true(fd >= 0, "the asking holds a desk of its own")
         list.unsafe_offset(0)[] = null_ptr[c_ptr[dirent]]()
         var m = scandirat(fd, dot, list, null_ptr[UInt8](), null_ptr[UInt8]())
-        assert_true(Int(m) > 0, "and the desk's own directory is read at the number")
+        assert_true(
+            Int(m) > 0, "and the desk's own directory is read at the number"
+        )
         vector = list.unsafe_offset(0)[]
         for i in range(Int(m)):
             _ = free(vector.unsafe_offset(i)[].unsafe_bitcast[c_void]())
@@ -780,8 +831,12 @@ def test_the_reading_done_at_a_number() raises:
         _ = close(fd)
         # AT_FDCWD is the desk the process stands at, said as a number
         list.unsafe_offset(0)[] = null_ptr[c_ptr[dirent]]()
-        var k = scandirat(AT_FDCWD, dot, list, null_ptr[UInt8](), null_ptr[UInt8]())
-        assert_true(Int(k) > 0, "the desk the process stands at is said by its number")
+        var k = scandirat(
+            AT_FDCWD, dot, list, null_ptr[UInt8](), null_ptr[UInt8]()
+        )
+        assert_true(
+            Int(k) > 0, "the desk the process stands at is said by its number"
+        )
         vector = list.unsafe_offset(0)[]
         for i in range(Int(k)):
             _ = free(vector.unsafe_offset(i)[].unsafe_bitcast[c_void]())

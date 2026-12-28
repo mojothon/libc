@@ -571,7 +571,7 @@ def test_confstr_answers_for_the_default_path() raises:
         "and the buffer holds something",
     )
     assert_true(
-        String(path).find(":") != -1,
+        len(String(path).split(":")) > 1,
         "and it is a search path, so it has a separator in it",
     )
     buf.unsafe_free()
