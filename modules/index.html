@@ -783,7 +783,7 @@ platform gaps are named at the bottom.</p>
 <tr>
 <td><code>libc.math</code></td>
 <td><code>&lt;math.h&gt;</code></td>
-<td>127</td>
+<td>151</td>
 </tr>
 <tr>
 <td><code>libc.stdlib</code></td>
@@ -1203,7 +1203,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1344 bindings are asked something, and the 3 that are not have a reason.
+<p>1368 bindings are asked something, and the 3 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1725,6 +1725,26 @@ other platform's C library has no such call.</p>
   pointer is the answer.</p>
 </li>
 <li>
+<p><strong><code>libc.math</code> gains 24 C23 floating-point words</strong> (twelve doubles and
+  twelve floats), all of them glibc's own where Darwin's libSystem has
+  no such symbols:</p>
+</li>
+<li>
+<p><code>exp10</code>, <code>exp10f</code>, <code>roundeven</code>, <code>roundevenf</code>, <code>nextup</code>, <code>nextupf</code>, <code>nextdown</code>, <code>nextdownf</code> -- the C23 exponentials, even rounding and neighbour steps</p>
+</li>
+<li>
+<p><code>fmaxmag</code>, <code>fmaxmagf</code>, <code>fminmag</code>, <code>fminmagf</code> -- the C23 choice of the number with the greater or smaller magnitude</p>
+</li>
+<li>
+<p><code>canonicalize</code>, <code>canonicalizef</code>, <code>getpayload</code>, <code>getpayloadf</code> -- the C23 canonical form and the reading of a NaN's payload</p>
+</li>
+<li>
+<p><code>setpayload</code>, <code>setpayloadf</code>, <code>setpayloadsig</code>, <code>setpayloadsigf</code> -- the C23 writing of quiet and signalling NaNs with a payload</p>
+</li>
+<li>
+<p><code>totalorder</code>, <code>totalorderf</code>, <code>totalordermag</code>, <code>totalordermagf</code> -- the C23 total ordering of numbers and of their magnitudes</p>
+</li>
+<li>
 <p><code>readahead</code> tells the system to bring a file's pages in before
   an asking needs them: a hint answered with zero, while a number
   that names no file is refused. It is Linux's own word.</p>
@@ -1887,7 +1907,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 214 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 238 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
