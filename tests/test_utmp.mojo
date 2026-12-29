@@ -59,6 +59,7 @@ def test_reading_the_login_record_database() raises:
             0,
             "an empty database is named",
         )
+        endutent()
         u.unsafe_free()
         out.unsafe_free()
         ux.unsafe_free()
