@@ -5,8 +5,7 @@ All notable changes to this project are documented here. The format follows
 
 - **The rest of the C library that can be asked something.** `libc.math`
   gains the legacy aliases (`drem`, `scalb`, `significand`, `llogb`, `isinf`,
-  `isnan`) and the C23 rounding words (`fadd`..`fsub`, `ffma`, `fsqrt`,
-  `fromfp`..`ufromfpx`); `libc.wchar` the unlocked wide stream words,
+  `isnan`) and the C23 rounding words (`fadd`..`fsub`, `ffma`, `fsqrt`); `libc.wchar` the unlocked wide stream words,
   `open_wmemstream` and the wide string words; `libc.wctype` and
   `libc.locale` the locale object tests; `libc.unistd`, `libc.time`,
   `libc.sys.stat`, `libc.signal` and `libc.sys.sem` the remnant process,

@@ -58,10 +58,6 @@ from libc.math import (
     fdiv,
     ffma,
     fmul,
-    fromfp,
-    fromfpf,
-    fromfpx,
-    fromfpxf,
     fsqrt,
     fsub,
     isinf,
@@ -74,10 +70,6 @@ from libc.math import (
     scalbf,
     significand,
     significandf,
-    ufromfp,
-    ufromfpf,
-    ufromfpx,
-    ufromfpxf,
 )
 from libc.ctype import fast_tolower, fast_toupper, isctype
 from libc.wctype import iswctype_l, towctrans_l, wctrans_l, wctype_l
@@ -136,14 +128,6 @@ def test_the_legacy_math_words_and_the_c23_rounding_words() raises:
         assert_equal(fdiv(9.0, 3.0), 3.0)
         assert_equal(fsqrt(9.0), 3.0)
         assert_equal(ffma(2.0, 3.0, 4.0), 10.0)
-        assert_equal(fromfp(3.75, 0, UInt32(32)), Int64(4))
-        assert_equal(fromfpf(Float32(3.75), 0, UInt32(32)), Int64(4))
-        assert_equal(fromfpx(3.75, 0, UInt32(32)), Int64(4))
-        assert_equal(fromfpxf(Float32(3.75), 0, UInt32(32)), Int64(4))
-        assert_equal(ufromfp(3.75, 0, UInt32(32)), UInt64(4))
-        assert_equal(ufromfpf(Float32(3.75), 0, UInt32(32)), UInt64(4))
-        assert_equal(ufromfpx(3.75, 0, UInt32(32)), UInt64(4))
-        assert_equal(ufromfpxf(Float32(3.75), 0, UInt32(32)), UInt64(4))
 
 
 def test_the_fast_case_conversions_and_the_class_bits() raises:

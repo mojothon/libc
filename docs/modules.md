@@ -6,7 +6,7 @@ platform gaps are named at the bottom.
 
 | Module | C header | Symbols |
 | --- | --- | --- |
-| `libc.math` | `<math.h>` | 200 |
+| `libc.math` | `<math.h>` | 192 |
 | `libc.stdlib` | `<stdlib.h>` | 124 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
@@ -135,7 +135,10 @@ nothing for a binding to link against whatever the callback situation is.
 
 `libc.math` has no `long double` variants — no `fabsl`, no `nexttoward` —
 because Mojo has no type to pass: on x86-64 the C type is the 80-bit x87
-format. `libc.locale` has no `FE_DFL_ENV`, see `fenv_t`.
+format. The C23 `fromfp` family is left out for a different reason: glibc
+2.35 lets GCC answer it without a declaration and return an integer, while
+glibc 2.39's header makes it answer a floating-point number, so one binding
+cannot say what it gets on both. `libc.locale` has no `FE_DFL_ENV`, see `fenv_t`.
 
 `libc.sys.epoll`, `libc.sys.prctl`, `libc.sys.sendfile`, `libc.sys.eventfd`, `libc.sys.timerfd`, `libc.sys.memfd`,
 `libc.sys.xattr`, `libc.sys.inotify`, `libc.sys.sigqueue`, `libc.sys.timer`, `libc.sys.auxv`,
@@ -184,7 +187,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1559 bindings are asked something, and the 50 that are not have a reason.
+1551 bindings are asked something, and the 50 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -850,7 +853,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 409 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 401 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
@@ -877,5 +880,5 @@ without a guard, which is the list being paid.
   on some processors, where asking ends the process with an illegal instruction.
 - `login`, `logout`, `logwtmp`, `pututline`, `updwtmp` and `updwtmpx` write
   to the system login-record database, which a test must not touch.
-- `_exit`, `drem`, `dremf`, `fadd`, `fast_tolower`, `fast_toupper`, `fdiv`, `ffma`, `fmul`, `fromfp`, `fromfpf`, `fromfpx`, `fromfpxf`, `fsqrt`, `fsub`, `futimesat`, `getfsent`, `getfsfile`, `getfsspec`, `gethostbyaddr_r`, `getpw`, `gnu_basename`, `isctype`, `isinf`, `isinff`, `isnan`, `isnanf`, `lchmod`, `llogb`, `llogbf`, `posix_spawn_file_actions_addchdir_np`, `posix_spawn_file_actions_addclosefrom_np`, `posix_spawn_file_actions_addfchdir_np`, `posix_spawn_file_actions_addtcsetpgrp_np`, `profil`, `pvalloc`, `readdir64_r`, `revoke`, `scalb`, `scalbf`, `significand`, `significandf`, `sigstack`, `ssignal`, `strfromd`, `strfromf`, `tgkill`, `timespec_getres`, `ufromfp`, `ufromfpf`, `ufromfpx`, `ufromfpxf` -- the remnant words asked under a Linux guard only
+- `_exit`, `drem`, `dremf`, `fadd`, `fast_tolower`, `fast_toupper`, `fdiv`, `ffma`, `fmul`, `fsqrt`, `fsub`, `futimesat`, `getfsent`, `getfsfile`, `getfsspec`, `gethostbyaddr_r`, `getpw`, `gnu_basename`, `isctype`, `isinf`, `isinff`, `isnan`, `isnanf`, `lchmod`, `llogb`, `llogbf`, `posix_spawn_file_actions_addchdir_np`, `posix_spawn_file_actions_addclosefrom_np`, `posix_spawn_file_actions_addfchdir_np`, `posix_spawn_file_actions_addtcsetpgrp_np`, `profil`, `pvalloc`, `readdir64_r`, `revoke`, `scalb`, `scalbf`, `significand`, `significandf`, `sigstack`, `ssignal`, `strfromd`, `strfromf`, `tgkill`, `timespec_getres`, `ufromfpxf` -- the remnant words asked under a Linux guard only
 

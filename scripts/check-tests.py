@@ -483,10 +483,6 @@ ASKED_ON_ONE_PLATFORM = {
     "fdiv": "glibc's own word, and Darwin's library has no symbol behind it",
     "ffma": "glibc's own word, and Darwin's library has no symbol behind it",
     "fmul": "glibc's own word, and Darwin's library has no symbol behind it",
-    "fromfp": "glibc's own word, and Darwin's library has no symbol behind it",
-    "fromfpf": "glibc's own word, and Darwin's library has no symbol behind it",
-    "fromfpx": "glibc's own word, and Darwin's library has no symbol behind it",
-    "fromfpxf": "glibc's own word, and Darwin's library has no symbol behind it",
     "fsqrt": "glibc's own word, and Darwin's library has no symbol behind it",
     "fsub": "glibc's own word, and Darwin's library has no symbol behind it",
     "futimesat": "glibc's own word, and Darwin's library has no symbol behind it",
@@ -522,10 +518,6 @@ ASKED_ON_ONE_PLATFORM = {
     "strfromf": "glibc's own word, and Darwin's library has no symbol behind it",
     "tgkill": "glibc's own word, and Darwin's library has no symbol behind it",
     "timespec_getres": "glibc's own word, and Darwin's library has no symbol behind it",
-    "ufromfp": "glibc's own word, and Darwin's library has no symbol behind it",
-    "ufromfpf": "glibc's own word, and Darwin's library has no symbol behind it",
-    "ufromfpx": "glibc's own word, and Darwin's library has no symbol behind it",
-    "ufromfpxf": "glibc's own word, and Darwin's library has no symbol behind it",
 }
 
 # Bindings that could be asked something and have not been. This is the list
