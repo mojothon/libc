@@ -138,6 +138,11 @@ TIMEOUT = int(os.environ.get("MUTATION_TIMEOUT", "120"))
 # thing twice, and writing it once, as this table did, left the other direction
 # excused by nothing.
 SAME_ANSWER = {
+    "fputc_unlocked->putc": (
+        "the standard puts `putc` at the same work as `fputc`, and with no "
+        "other thread touching the stream the unlocked and the locking word "
+        "write the same byte into the same room"
+    ),
     "scalbn->ldexp": (
         "`ldexp(x, n)` is `scalbn(x, n)` with FLT_RADIX written as 2, and "
         "FLT_RADIX is 2 on both platforms: the same call under two names"
@@ -441,6 +446,70 @@ SAME_ORDER = {
     "wcsnrtombs:nwc <-> length": (
         "the same two limits as `mbsnrtowcs`, in the other direction, and one "
         "byte per character here as well"
+    ),
+    "fmaximum:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fmaximum_mag:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fmaximum_num:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fmaximum_mag_num:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fminimum:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fminimum_mag:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fminimum_num:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fminimum_mag_num:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fmaximumf:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fmaximum_magf:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fmaximum_numf:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fmaximum_mag_numf:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fminimumf:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fminimum_magf:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fminimum_numf:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
+    ),
+    "fminimum_mag_numf:p0 <-> p1": (
+        "the choice between two numbers does not know which was written first: "
+        "the C23 extremum words are commutative, including for a NaN"
     ),
     "fmax:x <-> y": (
         "the larger of two numbers does not know which was written first: "

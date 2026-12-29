@@ -1,3 +1,6 @@
+from libc.utils import null_ptr
+from libc.utils import null_ptr
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -1150,3 +1153,309 @@ def asprintf(ret: c_ptr[c_ptr[c_char]], format: c_ptr[c_char]) -> c_int:
     return external_call[
         "asprintf", c_int, c_ptr[c_ptr[c_char]], c_ptr[c_char]
     ](ret, format)
+
+
+struct cookie_io_functions_t:
+    """A C `cookie_io_functions_t`: the four callbacks behind a cookie stream.
+    """
+
+    var _slots: Array[UInt64, 4]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 4](fill=0)
+
+
+def fflush_unlocked(p0: c_ptr[FILE]) -> c_int:
+    """Libc C function `fflush_unlocked`.
+
+    Prototype:
+        int fflush_unlocked(FILE *)
+
+    Description:
+        Writes out buffered bytes without taking the stream lock.
+
+    Args:
+        p0: The FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fflush_unlocked", c_int, c_ptr[FILE]](p0)
+    else:
+        return Int32(-1)
+
+
+def fgetc_unlocked(p0: c_ptr[FILE]) -> c_int:
+    """Libc C function `fgetc_unlocked`.
+
+    Prototype:
+        int fgetc_unlocked(FILE *)
+
+    Description:
+        Reads one character from a stream without taking the lock.
+
+    Args:
+        p0: The FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fgetc_unlocked", c_int, c_ptr[FILE]](p0)
+    else:
+        return Int32(-1)
+
+
+def fgets_unlocked(
+    p0: c_ptr[UInt8], p1: c_int, p2: c_ptr[FILE]
+) -> c_ptr[UInt8]:
+    """Libc C function `fgets_unlocked`.
+
+    Prototype:
+        char * fgets_unlocked(char *, int, FILE *)
+
+    Description:
+        Reads a line into the given room without taking the lock.
+
+    Args:
+        p0: The char * C takes.
+        p1: The int C takes.
+        p2: The FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[UInt8]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fgets_unlocked", c_ptr[UInt8], c_ptr[UInt8], c_int, c_ptr[FILE]
+        ](p0, p1, p2)
+    else:
+        return null_ptr[UInt8]()
+
+
+def fputc_unlocked(p0: c_int, p1: c_ptr[FILE]) -> c_int:
+    """Libc C function `fputc_unlocked`.
+
+    Prototype:
+        int fputc_unlocked(int, FILE *)
+
+    Description:
+        Writes one character without taking the lock.
+
+    Args:
+        p0: The int C takes.
+        p1: The FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fputc_unlocked", c_int, c_int, c_ptr[FILE]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def fputs_unlocked(p0: c_ptr[UInt8], p1: c_ptr[FILE]) -> c_int:
+    """Libc C function `fputs_unlocked`.
+
+    Prototype:
+        int fputs_unlocked(const char *, FILE *)
+
+    Description:
+        Writes a string without taking the lock.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fputs_unlocked", c_int, c_ptr[UInt8], c_ptr[FILE]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def fread_unlocked(
+    p0: c_ptr[c_void], p1: c_size_t, p2: c_size_t, p3: c_ptr[FILE]
+) -> c_size_t:
+    """Libc C function `fread_unlocked`.
+
+    Prototype:
+        size_t fread_unlocked(void *, size_t, size_t, FILE *)
+
+    Description:
+        Reads items into the given room without taking the lock.
+
+    Args:
+        p0: The void * C takes.
+        p1: The size_t C takes.
+        p2: The size_t C takes.
+        p3: The FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with c_size_t(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fread_unlocked",
+            c_size_t,
+            c_ptr[c_void],
+            c_size_t,
+            c_size_t,
+            c_ptr[FILE],
+        ](p0, p1, p2, p3)
+    else:
+        return c_size_t(0)
+
+
+def fwrite_unlocked(
+    p0: c_ptr[c_void], p1: c_size_t, p2: c_size_t, p3: c_ptr[FILE]
+) -> c_size_t:
+    """Libc C function `fwrite_unlocked`.
+
+    Prototype:
+        size_t fwrite_unlocked(const void *, size_t, size_t, FILE *)
+
+    Description:
+        Writes items from the given room without taking the lock.
+
+    Args:
+        p0: The const void * C takes.
+        p1: The size_t C takes.
+        p2: The size_t C takes.
+        p3: The FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with c_size_t(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fwrite_unlocked",
+            c_size_t,
+            c_ptr[c_void],
+            c_size_t,
+            c_size_t,
+            c_ptr[FILE],
+        ](p0, p1, p2, p3)
+    else:
+        return c_size_t(0)
+
+
+def tmpnam_r(p0: c_ptr[UInt8]) -> c_ptr[UInt8]:
+    """Libc C function `tmpnam_r`.
+
+    Prototype:
+        char * tmpnam_r(char *)
+
+    Description:
+        Writes a name for a file that does not exist into the given room.
+
+    Args:
+        p0: The char * C takes.
+
+    Returns:
+        A pointer to the result, or null when the name could not be made.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[UInt8]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["tmpnam_r", c_ptr[UInt8], c_ptr[UInt8]](p0)
+    else:
+        return null_ptr[UInt8]()
+
+
+def getpass(p0: c_ptr[UInt8]) -> c_ptr[UInt8]:
+    """Libc C function `getpass`.
+
+    Prototype:
+        char * getpass(const char *)
+
+    Description:
+        Prompts on the terminal for a password without echoing it.
+
+    Args:
+        p0: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[UInt8]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["getpass", c_ptr[UInt8], c_ptr[UInt8]](p0)
+    else:
+        return null_ptr[UInt8]()
+
+
+def fopencookie(
+    p0: c_ptr[c_void], p1: c_ptr[UInt8], p2: cookie_io_functions_t
+) -> c_ptr[FILE]:
+    """Libc C function `fopencookie`.
+
+    Prototype:
+        FILE * fopencookie(void *, const char *, cookie_io_functions_t)
+
+    Description:
+        Opens a stream backed by the given cookie and callbacks.
+
+    Args:
+        p0: The void * C takes.
+        p1: The const char * C takes.
+        p2: The cookie_io_functions_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[FILE]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fopencookie",
+            c_ptr[FILE],
+            c_ptr[c_void],
+            c_ptr[UInt8],
+            cookie_io_functions_t,
+        ](p0, p1, p2)
+    else:
+        return null_ptr[FILE]()

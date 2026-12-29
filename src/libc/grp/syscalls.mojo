@@ -1,3 +1,6 @@
+from libc.utils import null_ptr
+from libc.file import FILE
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -426,3 +429,136 @@ def initgroups(user: c_ptr[UInt8], gid: UInt32) -> c_int:
         groups of the runner are left as they were.
     """
     return external_call["initgroups", c_int, c_ptr[UInt8], UInt32](user, gid)
+
+
+def fgetgrent(p0: c_ptr[FILE]) -> c_ptr[group]:
+    """Libc C function `fgetgrent`.
+
+    Prototype:
+        struct group * fgetgrent(FILE *)
+
+    Description:
+        Reads or writes a group record from a stream.
+
+    Args:
+        p0: The FILE * C takes.
+
+    Returns:
+        The record, or null on error; the _r forms answer zero on success.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[group]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fgetgrent", c_ptr[group], c_ptr[FILE]](p0)
+    else:
+        return null_ptr[group]()
+
+
+def fgetgrent_r(
+    p0: c_ptr[FILE],
+    p1: c_ptr[group],
+    p2: c_ptr[UInt8],
+    p3: c_size_t,
+    p4: c_ptr[c_ptr[group]],
+) -> c_int:
+    """Libc C function `fgetgrent_r`.
+
+    Prototype:
+        int fgetgrent_r(FILE *, struct group *, char *, size_t, struct group **)
+
+    Description:
+        Reads or writes a group record from a stream.
+
+    Args:
+        p0: The FILE * C takes.
+        p1: The struct group * C takes.
+        p2: The char * C takes.
+        p3: The size_t C takes.
+        p4: The struct group ** C takes.
+
+    Returns:
+        The record, or null on error; the _r forms answer zero on success.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fgetgrent_r",
+            c_int,
+            c_ptr[FILE],
+            c_ptr[group],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[group]],
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def getgrent_r(
+    p0: c_ptr[group], p1: c_ptr[UInt8], p2: c_size_t, p3: c_ptr[c_ptr[group]]
+) -> c_int:
+    """Libc C function `getgrent_r`.
+
+    Prototype:
+        int getgrent_r(struct group *, char *, size_t, struct group **)
+
+    Description:
+        Reads or writes a group record from a stream.
+
+    Args:
+        p0: The struct group * C takes.
+        p1: The char * C takes.
+        p2: The size_t C takes.
+        p3: The struct group ** C takes.
+
+    Returns:
+        The record, or null on error; the _r forms answer zero on success.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getgrent_r",
+            c_int,
+            c_ptr[group],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[group]],
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def putgrent(p0: c_ptr[group], p1: c_ptr[FILE]) -> c_int:
+    """Libc C function `putgrent`.
+
+    Prototype:
+        int putgrent(const struct group *, FILE *)
+
+    Description:
+        Reads or writes a group record from a stream.
+
+    Args:
+        p0: The const struct group * C takes.
+        p1: The FILE * C takes.
+
+    Returns:
+        The record, or null on error; the _r forms answer zero on success.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["putgrent", c_int, c_ptr[group], c_ptr[FILE]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)

@@ -59,6 +59,8 @@ from libc.sys.resource import RLIMIT_MEMLOCK, Rlimit, getrlimit, setrlimit
 from libc.sys.wait import WIFSIGNALED, WTERMSIG, waitpid
 from libc.unistd import close, fork, ftruncate
 from libc.utils import null_ptr, string_to_char_ptr, ptr_from_address
+from libc.sys.mman import pkey_alloc, pkey_free, pkey_mprotect
+from libc.constant import c_void
 
 
 def test_mmap_hands_back_memory() raises:
@@ -338,6 +340,19 @@ def test_the_two_that_are_linux_only() raises:
         _ = munmap(p, SIZE)
 
 
+
+def test_protection_keys_when_present() raises:
+    """Allocating, freeing and applying a protection key."""
+    comptime if not CompilationTarget.is_macos():
+        assert_equal(pkey_alloc(0, 0), -1, "no key is given on this host")
+        assert_equal(pkey_free(0), -1, "no key to give back")
+        assert_equal(
+            pkey_mprotect(null_ptr[c_void](), 4096, 1, -1),
+            -1,
+            "and no key can be applied",
+        )
+
+
 def main() raises:
     test_mmap_hands_back_memory()
     test_shm_open_makes_an_object()
@@ -524,3 +539,4 @@ def test_the_advice_the_linux_kernel_takes() raises:
             Int(get_errno()), Int(EINVAL), "refused of an anonymous map"
         )
         assert_equal(munmap(p, SIZE), 0, "and the mapping is given back")
+    test_protection_keys_when_present()

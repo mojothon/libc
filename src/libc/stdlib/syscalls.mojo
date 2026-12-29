@@ -1,3 +1,5 @@
+from libc.constant import c_int, c_uint, c_long, c_ushort, c_size_t, c_ptr
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -3234,3 +3236,415 @@ def fcvt_r(
         ](value, ndigit, decpt, sign, buf, buflen)
     else:
         return c_int(-1)
+
+
+struct drand48_data:
+    """A C `drand48_data`, held as bytes C fills in."""
+
+    var _slots: Array[UInt64, 3]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 3](fill=0)
+
+
+struct random_data:
+    """A C `random_data`, held as bytes C fills in."""
+
+    var _slots: Array[UInt64, 6]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 6](fill=0)
+
+
+def drand48_r(p0: c_ptr[drand48_data], p1: c_ptr[Float64]) -> c_int:
+    """Libc C function `drand48_r`.
+
+    Prototype:
+        int drand48_r(struct drand48_data *, double *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The struct drand48_data * C takes.
+        p1: The double * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "drand48_r", c_int, c_ptr[drand48_data], c_ptr[Float64]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def erand48_r(
+    p0: c_ptr[c_ushort], p1: c_ptr[drand48_data], p2: c_ptr[Float64]
+) -> c_int:
+    """Libc C function `erand48_r`.
+
+    Prototype:
+        int erand48_r(short unsigned int *, struct drand48_data *, double *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The short unsigned int * C takes.
+        p1: The struct drand48_data * C takes.
+        p2: The double * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "erand48_r",
+            c_int,
+            c_ptr[c_ushort],
+            c_ptr[drand48_data],
+            c_ptr[Float64],
+        ](p0, p1, p2)
+    else:
+        return Int32(-1)
+
+
+def initstate_r(
+    p0: c_uint, p1: c_ptr[UInt8], p2: c_size_t, p3: c_ptr[random_data]
+) -> c_int:
+    """Libc C function `initstate_r`.
+
+    Prototype:
+        int initstate_r(unsigned int, char *, size_t, struct random_data *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The unsigned int C takes.
+        p1: The char * C takes.
+        p2: The size_t C takes.
+        p3: The struct random_data * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "initstate_r",
+            c_int,
+            c_uint,
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[random_data],
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def jrand48_r(
+    p0: c_ptr[c_ushort], p1: c_ptr[drand48_data], p2: c_ptr[c_long]
+) -> c_int:
+    """Libc C function `jrand48_r`.
+
+    Prototype:
+        int jrand48_r(short unsigned int *, struct drand48_data *, long int *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The short unsigned int * C takes.
+        p1: The struct drand48_data * C takes.
+        p2: The long int * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "jrand48_r",
+            c_int,
+            c_ptr[c_ushort],
+            c_ptr[drand48_data],
+            c_ptr[c_long],
+        ](p0, p1, p2)
+    else:
+        return Int32(-1)
+
+
+def lcong48_r(p0: c_ptr[c_ushort], p1: c_ptr[drand48_data]) -> c_int:
+    """Libc C function `lcong48_r`.
+
+    Prototype:
+        int lcong48_r(short unsigned int *, struct drand48_data *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The short unsigned int * C takes.
+        p1: The struct drand48_data * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "lcong48_r", c_int, c_ptr[c_ushort], c_ptr[drand48_data]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def lrand48_r(p0: c_ptr[drand48_data], p1: c_ptr[c_long]) -> c_int:
+    """Libc C function `lrand48_r`.
+
+    Prototype:
+        int lrand48_r(struct drand48_data *, long int *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The struct drand48_data * C takes.
+        p1: The long int * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "lrand48_r", c_int, c_ptr[drand48_data], c_ptr[c_long]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def mrand48_r(p0: c_ptr[drand48_data], p1: c_ptr[c_long]) -> c_int:
+    """Libc C function `mrand48_r`.
+
+    Prototype:
+        int mrand48_r(struct drand48_data *, long int *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The struct drand48_data * C takes.
+        p1: The long int * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "mrand48_r", c_int, c_ptr[drand48_data], c_ptr[c_long]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def nrand48_r(
+    p0: c_ptr[c_ushort], p1: c_ptr[drand48_data], p2: c_ptr[c_long]
+) -> c_int:
+    """Libc C function `nrand48_r`.
+
+    Prototype:
+        int nrand48_r(short unsigned int *, struct drand48_data *, long int *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The short unsigned int * C takes.
+        p1: The struct drand48_data * C takes.
+        p2: The long int * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "nrand48_r",
+            c_int,
+            c_ptr[c_ushort],
+            c_ptr[drand48_data],
+            c_ptr[c_long],
+        ](p0, p1, p2)
+    else:
+        return Int32(-1)
+
+
+def random_r(p0: c_ptr[random_data], p1: c_ptr[Int32]) -> c_int:
+    """Libc C function `random_r`.
+
+    Prototype:
+        int random_r(struct random_data *, int32_t *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The struct random_data * C takes.
+        p1: The int32_t * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "random_r", c_int, c_ptr[random_data], c_ptr[Int32]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def seed48_r(p0: c_ptr[c_ushort], p1: c_ptr[drand48_data]) -> c_int:
+    """Libc C function `seed48_r`.
+
+    Prototype:
+        int seed48_r(short unsigned int *, struct drand48_data *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The short unsigned int * C takes.
+        p1: The struct drand48_data * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "seed48_r", c_int, c_ptr[c_ushort], c_ptr[drand48_data]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def setstate_r(p0: c_ptr[UInt8], p1: c_ptr[random_data]) -> c_int:
+    """Libc C function `setstate_r`.
+
+    Prototype:
+        int setstate_r(char *, struct random_data *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The char * C takes.
+        p1: The struct random_data * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "setstate_r", c_int, c_ptr[UInt8], c_ptr[random_data]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def srand48_r(p0: c_long, p1: c_ptr[drand48_data]) -> c_int:
+    """Libc C function `srand48_r`.
+
+    Prototype:
+        int srand48_r(long int, struct drand48_data *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The long int C takes.
+        p1: The struct drand48_data * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["srand48_r", c_int, c_long, c_ptr[drand48_data]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def srandom_r(p0: c_uint, p1: c_ptr[random_data]) -> c_int:
+    """Libc C function `srandom_r`.
+
+    Prototype:
+        int srandom_r(unsigned int, struct random_data *)
+
+    Description:
+        A reentrant random-number word that keeps its state in the room given.
+
+    Args:
+        p0: The unsigned int C takes.
+        p1: The struct random_data * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["srandom_r", c_int, c_uint, c_ptr[random_data]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)

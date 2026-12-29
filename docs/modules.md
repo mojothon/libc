@@ -6,8 +6,8 @@ platform gaps are named at the bottom.
 
 | Module | C header | Symbols |
 | --- | --- | --- |
-| `libc.math` | `<math.h>` | 151 |
-| `libc.stdlib` | `<stdlib.h>` | 106 |
+| `libc.math` | `<math.h>` | 174 |
+| `libc.stdlib` | `<stdlib.h>` | 121 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
 | `libc.unistd` | `<unistd.h>` | 242 |
@@ -20,7 +20,7 @@ platform gaps are named at the bottom.
 | `libc.sys.times` | `<sys/times.h>` | 2 |
 | `libc.time` | `<time.h>` | 44 |
 | `libc.fenv` | `<fenv.h>` | 31 |
-| `libc.sys.mman` | `<sys/mman.h>` | 19 |
+| `libc.sys.mman` | `<sys/mman.h>` | 24 |
 | `libc.sys.sigqueue` | `<signal.h>` a signal sent with a number, and the two waits | 5 |
 | `libc.sys.inotify` | `<sys/inotify.h>` watching files for what happens | 24 |
 | `libc.sys.eventfd` | `<sys/eventfd.h>` a counter behind a descriptor | 6 |
@@ -34,24 +34,24 @@ platform gaps are named at the bottom.
 | `libc.pthread` | `<pthread.h>` | 175 |
 | `libc.threads` | `<threads.h>` Linux only, the C11 threads | 40 |
 | `libc.string` | `<string.h>` | 61 |
-| `libc.stdio` | `<stdio.h>` output, buffering, pipes | 48 |
+| `libc.stdio` | `<stdio.h>` output, buffering, pipes | 59 |
 | `libc.complex` | `<complex.h>` | 46 |
 | `libc.sched` | `<sched.h>` | 21 |
 | `libc.signal` | `<signal.h>` an action, and a handler as its number | 74 |
 | `libc.spawn` | `<spawn.h>` start a process without fork | 29 |
 | `libc.locale` | `<locale.h>` | 23 |
 | `libc.sys.epoll` | `<sys/epoll.h>` | 9 |
-| `libc.search` | `<search.h>` | 21 |
-| `libc.dirent` | `<dirent.h>` | 37 |
+| `libc.search` | `<search.h>` | 25 |
+| `libc.dirent` | `<dirent.h>` | 48 |
 | `libc.sys.wait` | `<sys/wait.h>` | 25 |
 | `libc.inttypes` | `<inttypes.h>` | 7 |
 | `libc.sys.resource` | `<sys/resource.h>` | 17 |
-| `libc.network` | `<arpa/inet.h>` byte order and address conversion | 16 |
-| `libc.netdb` | `<netdb.h>` name and service lookup | 66 |
-| `libc.netif` | `<net/if.h>` interface names and numbers | 15 |
-| `libc.regex` | `<regex.h>` POSIX regular expressions | 31 |
+| `libc.network` | `<arpa/inet.h>` byte order and address conversion | 41 |
+| `libc.netdb` | `<netdb.h>` name and service lookup | 82 |
+| `libc.netif` | `<net/if.h>` interface names and numbers | 17 |
+| `libc.regex` | `<regex.h>` POSIX regular expressions | 41 |
 | `libc.glob` | `<glob.h>` pathname matching | 24 |
-| `libc.grp` | `<grp.h>` the group database | 15 |
+| `libc.grp` | `<grp.h>` the group database | 19 |
 | `libc.ttys` | `<ttyent.h>` the ttys database | 13 |
 | `libc.iconv` | `<iconv.h>` character encoding conversion | 4 |
 | `libc.ifaddrs` | `<ifaddrs.h>` network interfaces | 16 |
@@ -64,7 +64,7 @@ platform gaps are named at the bottom.
 | `libc.fcntl` | `<fcntl.h>` | 73 |
 | `libc.getopt` | `<getopt.h>` taking a command line apart | 12 |
 | `libc.dlfcn` | `<dlfcn.h>` | 14 |
-| `libc.wchar` | `<wchar.h>` | 100 |
+| `libc.wchar` | `<wchar.h>` | 102 |
 | `libc.wordexp` | `<wordexp.h>` shell-style word splitting | 6 |
 | `libc.wctype` | `<wctype.h>` | 5 |
 - `ecvt_r` and `fcvt_r` write a number out as digits into a room
@@ -90,14 +90,14 @@ platform gaps are named at the bottom.
 | `libc.sys.auxv` | `<sys/auxv.h>` | 3 |
 | `libc.sys.io` | `<sys/io.h>` the ports of the machine | 2 |
 | `libc.errno` | `<errno.h>` | 6 |
-| `libc.pwd` | `<pwd.h>` | 19 |
+| `libc.pwd` | `<pwd.h>` | 22 |
 | `libc.termios` | `<termios.h>` how a terminal line is set | 59 |
 | `libc.tcp` | `<netinet/tcp.h>` the options a connection keeps | 4 |
 | `libc.sys.un` | `<sys/un.h>` an address that is a path | 4 |
 | `libc.sys.ipc` | `<sys/ipc.h>` keys for System V objects | 9 |
 | `libc.sys.msg` | `<sys/msg.h>` message queues | 6 |
 | `libc.utmpx` | `<utmpx.h>` who is logged in, and where | 29 |
-| `libc.utmp` | `<utmp.h>` the older login records | 2 |
+| `libc.utmp` | `<utmp.h>` the older login records | 18 |
 | `libc.fstab` | `<fstab.h>` the file system table | 2 |
 | `libc.gnu` | `<gnu/libc-version.h>` the GNU library naming itself | 2 |
 | `libc.constant` | C type aliases and constants | — |
@@ -157,7 +157,7 @@ Mojo has no 80-bit type.
 
 ## What the suite does not ask
 
-Three bindings are not asked anything, and the reason is about the call rather
+Seventeen bindings are not asked anything, and the reason is about the call rather
 than about the suite:
 
 - `ioctl` is variadic, and its third argument is the address that nearly every
@@ -184,7 +184,7 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1368 bindings are asked something, and the 3 that are not have a reason.
+1487 bindings are asked something, and the 17 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
@@ -849,8 +849,29 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 238 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 354 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
 without a guard, which is the list being paid.
+
+- `fmaximum`, `fmaximum_mag`, `fmaximum_mag_num`, `fmaximum_mag_numf`, `fmaximum_magf`, `fmaximum_num`, `fmaximum_numf`, `fmaximumf`, `fminimum`, `fminimum_mag`, `fminimum_mag_num`, `fminimum_mag_numf`, `fminimum_magf`, `fminimum_num`, `fminimum_numf`, `fminimumf`, `j0f`, `j1f`, `jnf`, `sincosf`, `y0f`, `y1f`, `ynf` -- the math words asked under a Linux guard only
+- `pkey_alloc`, `pkey_free`, `pkey_mprotect` -- the pkey words asked under a Linux guard only
+- `fflush_unlocked`, `fgetc_unlocked`, `fgets_unlocked`, `fopencookie`, `fputc_unlocked`, `fputs_unlocked`, `fread_unlocked`, `fwrite_unlocked`, `getwchar_unlocked`, `putwchar_unlocked`, `tmpnam_r` -- the stdio words asked under a Linux guard only
+- `bindresvport`, `inet6_opt_append`, `inet6_opt_find`, `inet6_opt_finish`, `inet6_opt_get_val`, `inet6_opt_init`, `inet6_opt_next`, `inet6_opt_set_val`, `inet6_option_space`, `inet6_rth_add`, `inet6_rth_getaddr`, `inet6_rth_init`, `inet6_rth_reverse`, `inet6_rth_segments`, `inet6_rth_space` -- the inet6 words asked under a Linux guard only
+- `fts64_children`, `fts64_close`, `fts64_open`, `fts64_read`, `fts64_set`, `fts_children`, `fts_read`, `fts_set` -- the fts words asked under a Linux guard only
+- `drand48_r`, `erand48_r`, `hcreate_r`, `hdestroy_r`, `hsearch_r`, `initstate_r`, `jrand48_r`, `lcong48_r`, `lrand48_r`, `mrand48_r`, `nrand48_r`, `random_r`, `seed48_r`, `setstate_r`, `srand48_r`, `srandom_r` -- the random words asked under a Linux guard only
+- `getutent`, `getutent_r`, `getutid`, `getutid_r`, `getutline`, `getutline_r`, `getutmp`, `getutmpx`, `utmpname` -- the utmp words asked under a Linux guard only
+- `fgetgrent`, `fgetgrent_r`, `fgetpwent`, `fgetpwent_r`, `getgrent_r`, `gethostbyname2_r`, `gethostbyname_r`, `gethostent_r`, `getnetbyaddr_r`, `getnetbyname_r`, `getnetent_r`, `getnetgrent_r`, `getprotobyname_r`, `getprotobynumber_r`, `getprotoent_r`, `getrpcbyname_r`, `getrpcbynumber_r`, `getrpcent_r`, `getservbyname_r`, `getservbyport_r`, `getservent_r`, `putgrent`, `putpwent` -- the db words asked under a Linux guard only
+- `re_compile_fastmap`, `re_compile_pattern`, `re_match`, `re_match_2`, `re_search`, `re_search_2`, `re_set_registers`, `re_set_syntax` -- the regex words asked under a Linux guard only
+
+- `getpass` reads a password from the controlling terminal or standard input,
+  which would steal the input the suite's own child-process tests expect.
+- `inet6_option_init`, `inet6_option_append`, `inet6_option_next`,
+  `inet6_option_find` and `inet6_option_alloc` are glibc's obsolete option
+  words: they never fill in the control-message pointer, so asking them
+  anything ends in a fault.
+- `pkey_get` and `pkey_set` use protection-key instructions that are absent
+  on some processors, where asking ends the process with an illegal instruction.
+- `login`, `logout`, `logwtmp`, `pututline`, `updwtmp` and `updwtmpx` write
+  to the system login-record database, which a test must not touch.

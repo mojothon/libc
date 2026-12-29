@@ -1,3 +1,8 @@
+from std.sys import CompilationTarget
+from libc.constant import c_int, c_ptr, c_void
+from libc.utils import null_ptr
+from libc.utils import null_ptr
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -445,3 +450,717 @@ def inet_nsap_ntoa(
     return external_call[
         "inet_nsap_ntoa", c_ptr[UInt8], Int32, c_ptr[UInt8], c_ptr[UInt8]
     ](nbytes, cp, buf)
+
+
+struct in6_addr:
+    """A C `struct in6_addr`: the 16 bytes of an IPv6 address."""
+
+    var _words: Array[UInt32, 4]
+
+    def __init__(out self):
+        self._words = Array[UInt32, 4](fill=0)
+
+
+struct cmsghdr:
+    """A C `struct cmsghdr`: the header on an ancillary message."""
+
+    var _slots: Array[UInt64, 2]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 2](fill=0)
+
+
+struct sockaddr_in:
+    """A C `struct sockaddr_in`: an IPv4 socket address."""
+
+    var _slots: Array[UInt64, 2]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 2](fill=0)
+
+
+struct sockaddr_in6:
+    """A C `struct sockaddr_in6`: an IPv6 socket address."""
+
+    var _slots: Array[UInt64, 4]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 4](fill=0)
+
+
+def inet6_opt_append(
+    p0: c_ptr[c_void],
+    p1: UInt32,
+    p2: c_int,
+    p3: UInt8,
+    p4: UInt32,
+    p5: UInt8,
+    p6: c_ptr[c_ptr[c_void]],
+) -> c_int:
+    """Libc C function `inet6_opt_append`.
+
+    Prototype:
+        int inet6_opt_append(void *, socklen_t, int, uint8_t, socklen_t, uint8_t, void **)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The void * C takes.
+        p1: The socklen_t C takes.
+        p2: The int C takes.
+        p3: The uint8_t C takes.
+        p4: The socklen_t C takes.
+        p5: The uint8_t C takes.
+        p6: The void ** C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_opt_append",
+            c_int,
+            c_ptr[c_void],
+            UInt32,
+            c_int,
+            UInt8,
+            UInt32,
+            UInt8,
+            c_ptr[c_ptr[c_void]],
+        ](p0, p1, p2, p3, p4, p5, p6)
+    else:
+        return Int32(-1)
+
+
+def inet6_opt_find(
+    p0: c_ptr[c_void],
+    p1: UInt32,
+    p2: c_int,
+    p3: UInt8,
+    p4: c_ptr[UInt32],
+    p5: c_ptr[c_ptr[c_void]],
+) -> c_int:
+    """Libc C function `inet6_opt_find`.
+
+    Prototype:
+        int inet6_opt_find(void *, socklen_t, int, uint8_t, socklen_t *, void **)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The void * C takes.
+        p1: The socklen_t C takes.
+        p2: The int C takes.
+        p3: The uint8_t C takes.
+        p4: The socklen_t * C takes.
+        p5: The void ** C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_opt_find",
+            c_int,
+            c_ptr[c_void],
+            UInt32,
+            c_int,
+            UInt8,
+            c_ptr[UInt32],
+            c_ptr[c_ptr[c_void]],
+        ](p0, p1, p2, p3, p4, p5)
+    else:
+        return Int32(-1)
+
+
+def inet6_opt_finish(p0: c_ptr[c_void], p1: UInt32, p2: c_int) -> c_int:
+    """Libc C function `inet6_opt_finish`.
+
+    Prototype:
+        int inet6_opt_finish(void *, socklen_t, int)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The void * C takes.
+        p1: The socklen_t C takes.
+        p2: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_opt_finish", c_int, c_ptr[c_void], UInt32, c_int
+        ](p0, p1, p2)
+    else:
+        return Int32(-1)
+
+
+def inet6_opt_get_val(
+    p0: c_ptr[c_void], p1: c_int, p2: c_ptr[c_void], p3: UInt32
+) -> c_int:
+    """Libc C function `inet6_opt_get_val`.
+
+    Prototype:
+        int inet6_opt_get_val(void *, int, void *, socklen_t)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The void * C takes.
+        p1: The int C takes.
+        p2: The void * C takes.
+        p3: The socklen_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_opt_get_val",
+            c_int,
+            c_ptr[c_void],
+            c_int,
+            c_ptr[c_void],
+            UInt32,
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def inet6_opt_init(p0: c_ptr[c_void], p1: UInt32) -> c_int:
+    """Libc C function `inet6_opt_init`.
+
+    Prototype:
+        int inet6_opt_init(void *, socklen_t)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The void * C takes.
+        p1: The socklen_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["inet6_opt_init", c_int, c_ptr[c_void], UInt32](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def inet6_opt_next(
+    p0: c_ptr[c_void],
+    p1: UInt32,
+    p2: c_int,
+    p3: c_ptr[UInt8],
+    p4: c_ptr[UInt32],
+    p5: c_ptr[c_ptr[c_void]],
+) -> c_int:
+    """Libc C function `inet6_opt_next`.
+
+    Prototype:
+        int inet6_opt_next(void *, socklen_t, int, uint8_t *, socklen_t *, void **)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The void * C takes.
+        p1: The socklen_t C takes.
+        p2: The int C takes.
+        p3: The uint8_t * C takes.
+        p4: The socklen_t * C takes.
+        p5: The void ** C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_opt_next",
+            c_int,
+            c_ptr[c_void],
+            UInt32,
+            c_int,
+            c_ptr[UInt8],
+            c_ptr[UInt32],
+            c_ptr[c_ptr[c_void]],
+        ](p0, p1, p2, p3, p4, p5)
+    else:
+        return Int32(-1)
+
+
+def inet6_opt_set_val(
+    p0: c_ptr[c_void], p1: c_int, p2: c_ptr[c_void], p3: UInt32
+) -> c_int:
+    """Libc C function `inet6_opt_set_val`.
+
+    Prototype:
+        int inet6_opt_set_val(void *, int, void *, socklen_t)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The void * C takes.
+        p1: The int C takes.
+        p2: The void * C takes.
+        p3: The socklen_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_opt_set_val",
+            c_int,
+            c_ptr[c_void],
+            c_int,
+            c_ptr[c_void],
+            UInt32,
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def inet6_option_alloc(
+    p0: c_ptr[cmsghdr], p1: c_int, p2: c_int, p3: c_int
+) -> c_ptr[UInt8]:
+    """Libc C function `inet6_option_alloc`.
+
+    Prototype:
+        uint8_t * inet6_option_alloc(struct cmsghdr *, int, int, int)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The struct cmsghdr * C takes.
+        p1: The int C takes.
+        p2: The int C takes.
+        p3: The int C takes.
+
+    Returns:
+        The room C wrote into, or null on error.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[UInt8]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_option_alloc",
+            c_ptr[UInt8],
+            c_ptr[cmsghdr],
+            c_int,
+            c_int,
+            c_int,
+        ](p0, p1, p2, p3)
+    else:
+        return null_ptr[UInt8]()
+
+
+def inet6_option_append(
+    p0: c_ptr[cmsghdr], p1: c_ptr[UInt8], p2: c_int, p3: c_int
+) -> c_int:
+    """Libc C function `inet6_option_append`.
+
+    Prototype:
+        int inet6_option_append(struct cmsghdr *, const uint8_t *, int, int)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The struct cmsghdr * C takes.
+        p1: The const uint8_t * C takes.
+        p2: The int C takes.
+        p3: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_option_append",
+            c_int,
+            c_ptr[cmsghdr],
+            c_ptr[UInt8],
+            c_int,
+            c_int,
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def inet6_option_find(
+    p0: c_ptr[cmsghdr], p1: c_ptr[c_ptr[UInt8]], p2: c_int
+) -> c_int:
+    """Libc C function `inet6_option_find`.
+
+    Prototype:
+        int inet6_option_find(const struct cmsghdr *, uint8_t **, int)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The const struct cmsghdr * C takes.
+        p1: The uint8_t ** C takes.
+        p2: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_option_find",
+            c_int,
+            c_ptr[cmsghdr],
+            c_ptr[c_ptr[UInt8]],
+            c_int,
+        ](p0, p1, p2)
+    else:
+        return Int32(-1)
+
+
+def inet6_option_init(
+    p0: c_ptr[c_void], p1: c_ptr[c_ptr[cmsghdr]], p2: c_int
+) -> c_int:
+    """Libc C function `inet6_option_init`.
+
+    Prototype:
+        int inet6_option_init(void *, struct cmsghdr **, int)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The void * C takes.
+        p1: The struct cmsghdr ** C takes.
+        p2: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_option_init",
+            c_int,
+            c_ptr[c_void],
+            c_ptr[c_ptr[cmsghdr]],
+            c_int,
+        ](p0, p1, p2)
+    else:
+        return Int32(-1)
+
+
+def inet6_option_next(p0: c_ptr[cmsghdr], p1: c_ptr[c_ptr[UInt8]]) -> c_int:
+    """Libc C function `inet6_option_next`.
+
+    Prototype:
+        int inet6_option_next(const struct cmsghdr *, uint8_t **)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The const struct cmsghdr * C takes.
+        p1: The uint8_t ** C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_option_next", c_int, c_ptr[cmsghdr], c_ptr[c_ptr[UInt8]]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def inet6_option_space(p0: c_int) -> c_int:
+    """Libc C function `inet6_option_space`.
+
+    Prototype:
+        int inet6_option_space(int)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["inet6_option_space", c_int, c_int](p0)
+    else:
+        return Int32(-1)
+
+
+def inet6_rth_add(p0: c_ptr[c_void], p1: c_ptr[in6_addr]) -> c_int:
+    """Libc C function `inet6_rth_add`.
+
+    Prototype:
+        int inet6_rth_add(void *, const struct in6_addr *)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The void * C takes.
+        p1: The const struct in6_addr * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_rth_add", c_int, c_ptr[c_void], c_ptr[in6_addr]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def inet6_rth_getaddr(p0: c_ptr[c_void], p1: c_int) -> c_ptr[in6_addr]:
+    """Libc C function `inet6_rth_getaddr`.
+
+    Prototype:
+        struct in6_addr * inet6_rth_getaddr(const void *, int)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The const void * C takes.
+        p1: The int C takes.
+
+    Returns:
+        The room C wrote into, or null on error.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[in6_addr]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_rth_getaddr", c_ptr[in6_addr], c_ptr[c_void], c_int
+        ](p0, p1)
+    else:
+        return null_ptr[in6_addr]()
+
+
+def inet6_rth_init(
+    p0: c_ptr[c_void], p1: UInt32, p2: c_int, p3: c_int
+) -> c_ptr[c_void]:
+    """Libc C function `inet6_rth_init`.
+
+    Prototype:
+        void * inet6_rth_init(void *, socklen_t, int, int)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The void * C takes.
+        p1: The socklen_t C takes.
+        p2: The int C takes.
+        p3: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[c_void]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_rth_init", c_ptr[c_void], c_ptr[c_void], UInt32, c_int, c_int
+        ](p0, p1, p2, p3)
+    else:
+        return null_ptr[c_void]()
+
+
+def inet6_rth_reverse(p0: c_ptr[c_void], p1: c_ptr[c_void]) -> c_int:
+    """Libc C function `inet6_rth_reverse`.
+
+    Prototype:
+        int inet6_rth_reverse(const void *, void *)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The const void * C takes.
+        p1: The void * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "inet6_rth_reverse", c_int, c_ptr[c_void], c_ptr[c_void]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def inet6_rth_segments(p0: c_ptr[c_void]) -> c_int:
+    """Libc C function `inet6_rth_segments`.
+
+    Prototype:
+        int inet6_rth_segments(const void *)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The const void * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["inet6_rth_segments", c_int, c_ptr[c_void]](p0)
+    else:
+        return Int32(-1)
+
+
+def inet6_rth_space(p0: c_int, p1: c_int) -> UInt32:
+    """Libc C function `inet6_rth_space`.
+
+    Prototype:
+        socklen_t inet6_rth_space(int, int)
+
+    Description:
+        An IPv6 extension-header or routing-header operation from the socket options interface.
+
+    Args:
+        p0: The int C takes.
+        p1: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with UInt32(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["inet6_rth_space", UInt32, c_int, c_int](p0, p1)
+    else:
+        return UInt32(0)
+
+
+def bindresvport(p0: c_int, p1: c_ptr[sockaddr_in]) -> c_int:
+    """Libc C function `bindresvport`.
+
+    Prototype:
+        int bindresvport(int, struct sockaddr_in *)
+
+    Description:
+        Binds a socket to a privileged port.
+
+    Args:
+        p0: The int C takes.
+        p1: The struct sockaddr_in * C takes.
+
+    Returns:
+        Zero on success, -1 on error.
+
+    """
+    return external_call["bindresvport", c_int, c_int, c_ptr[sockaddr_in]](
+        p0, p1
+    )
+
+
+def isfdtype(p0: c_int, p1: c_int) -> c_int:
+    """Libc C function `isfdtype`.
+
+    Prototype:
+        int isfdtype(int, int)
+
+    Description:
+        Says whether a descriptor is of the given file type.
+
+    Args:
+        p0: The int C takes.
+        p1: The int C takes.
+
+    Returns:
+        Non-zero when it is, zero otherwise.
+
+    """
+    return external_call["isfdtype", c_int, c_int, c_int](p0, p1)

@@ -1,3 +1,6 @@
+from libc.constant import c_int
+from libc.utils import null_ptr
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -3627,3 +3630,605 @@ def totalordermagf(x: c_ptr[Float32], y: c_ptr[Float32]) -> Int32:
         ](x, y)
     else:
         return Int32(-1)
+
+
+def j0f(p0: Float32) -> Float32:
+    """Libc C function `j0f`.
+
+    Prototype:
+        float j0f(float)
+
+    Description:
+        Bessel function of the first kind of order zero, for a float.
+
+    Args:
+        p0: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["j0f", Float32, Float32](p0)
+    else:
+        return 0.0
+
+
+def j1f(p0: Float32) -> Float32:
+    """Libc C function `j1f`.
+
+    Prototype:
+        float j1f(float)
+
+    Description:
+        Bessel function of the first kind of order one, for a float.
+
+    Args:
+        p0: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["j1f", Float32, Float32](p0)
+    else:
+        return 0.0
+
+
+def jnf(p0: c_int, p1: Float32) -> Float32:
+    """Libc C function `jnf`.
+
+    Prototype:
+        float jnf(int, float)
+
+    Description:
+        Bessel function of the first kind of an integer order, for a float.
+
+    Args:
+        p0: The int C takes.
+        p1: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["jnf", Float32, c_int, Float32](p0, p1)
+    else:
+        return 0.0
+
+
+def y0f(p0: Float32) -> Float32:
+    """Libc C function `y0f`.
+
+    Prototype:
+        float y0f(float)
+
+    Description:
+        Bessel function of the second kind of order zero, for a float.
+
+    Args:
+        p0: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["y0f", Float32, Float32](p0)
+    else:
+        return 0.0
+
+
+def y1f(p0: Float32) -> Float32:
+    """Libc C function `y1f`.
+
+    Prototype:
+        float y1f(float)
+
+    Description:
+        Bessel function of the second kind of order one, for a float.
+
+    Args:
+        p0: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["y1f", Float32, Float32](p0)
+    else:
+        return 0.0
+
+
+def ynf(p0: c_int, p1: Float32) -> Float32:
+    """Libc C function `ynf`.
+
+    Prototype:
+        float ynf(int, float)
+
+    Description:
+        Bessel function of the second kind of an integer order, for a float.
+
+    Args:
+        p0: The int C takes.
+        p1: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["ynf", Float32, c_int, Float32](p0, p1)
+    else:
+        return 0.0
+
+
+def sincosf(p0: Float32, p1: c_ptr[Float32], p2: c_ptr[Float32]) -> NoneType:
+    """Libc C function `sincosf`.
+
+    Prototype:
+        void sincosf(float, float *, float *)
+
+    Description:
+        Writes the sine into the second argument and the cosine into the third, for a float.
+
+    Args:
+        p0: The float C takes.
+        p1: The float * C takes.
+        p2: The float * C takes.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking does nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "sincosf", NoneType, Float32, c_ptr[Float32], c_ptr[Float32]
+        ](p0, p1, p2)
+    else:
+        return
+
+
+def fmaximum(p0: Float64, p1: Float64) -> Float64:
+    """Libc C function `fmaximum`.
+
+    Prototype:
+        double fmaximum(double, double)
+
+    Description:
+        The larger of two numbers under the chosen rule.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fmaximum", Float64, Float64, Float64](p0, p1)
+    else:
+        return 0.0
+
+
+def fmaximumf(p0: Float32, p1: Float32) -> Float32:
+    """Libc C function `fmaximumf`.
+
+    Prototype:
+        float fmaximumf(float, float)
+
+    Description:
+        The float half of the same choice between two numbers.
+
+    Args:
+        p0: The float C takes.
+        p1: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fmaximumf", Float32, Float32, Float32](p0, p1)
+    else:
+        return 0.0
+
+
+def fmaximum_mag(p0: Float64, p1: Float64) -> Float64:
+    """Libc C function `fmaximum_mag`.
+
+    Prototype:
+        double fmaximum_mag(double, double)
+
+    Description:
+        The larger of two numbers under the chosen rule.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fmaximum_mag", Float64, Float64, Float64](p0, p1)
+    else:
+        return 0.0
+
+
+def fmaximum_magf(p0: Float32, p1: Float32) -> Float32:
+    """Libc C function `fmaximum_magf`.
+
+    Prototype:
+        float fmaximum_magf(float, float)
+
+    Description:
+        The float half of the same choice between two numbers.
+
+    Args:
+        p0: The float C takes.
+        p1: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fmaximum_magf", Float32, Float32, Float32](p0, p1)
+    else:
+        return 0.0
+
+
+def fmaximum_num(p0: Float64, p1: Float64) -> Float64:
+    """Libc C function `fmaximum_num`.
+
+    Prototype:
+        double fmaximum_num(double, double)
+
+    Description:
+        The larger of two numbers under the chosen rule.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fmaximum_num", Float64, Float64, Float64](p0, p1)
+    else:
+        return 0.0
+
+
+def fmaximum_numf(p0: Float32, p1: Float32) -> Float32:
+    """Libc C function `fmaximum_numf`.
+
+    Prototype:
+        float fmaximum_numf(float, float)
+
+    Description:
+        The float half of the same choice between two numbers.
+
+    Args:
+        p0: The float C takes.
+        p1: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fmaximum_numf", Float32, Float32, Float32](p0, p1)
+    else:
+        return 0.0
+
+
+def fmaximum_mag_num(p0: Float64, p1: Float64) -> Float64:
+    """Libc C function `fmaximum_mag_num`.
+
+    Prototype:
+        double fmaximum_mag_num(double, double)
+
+    Description:
+        The larger of two numbers under the chosen rule.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fmaximum_mag_num", Float64, Float64, Float64](
+            p0, p1
+        )
+    else:
+        return 0.0
+
+
+def fmaximum_mag_numf(p0: Float32, p1: Float32) -> Float32:
+    """Libc C function `fmaximum_mag_numf`.
+
+    Prototype:
+        float fmaximum_mag_numf(float, float)
+
+    Description:
+        The float half of the same choice between two numbers.
+
+    Args:
+        p0: The float C takes.
+        p1: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fmaximum_mag_numf", Float32, Float32, Float32](
+            p0, p1
+        )
+    else:
+        return 0.0
+
+
+def fminimum(p0: Float64, p1: Float64) -> Float64:
+    """Libc C function `fminimum`.
+
+    Prototype:
+        double fminimum(double, double)
+
+    Description:
+        The smaller of two numbers under the chosen rule.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fminimum", Float64, Float64, Float64](p0, p1)
+    else:
+        return 0.0
+
+
+def fminimumf(p0: Float32, p1: Float32) -> Float32:
+    """Libc C function `fminimumf`.
+
+    Prototype:
+        float fminimumf(float, float)
+
+    Description:
+        The float half of the same choice between two numbers.
+
+    Args:
+        p0: The float C takes.
+        p1: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fminimumf", Float32, Float32, Float32](p0, p1)
+    else:
+        return 0.0
+
+
+def fminimum_mag(p0: Float64, p1: Float64) -> Float64:
+    """Libc C function `fminimum_mag`.
+
+    Prototype:
+        double fminimum_mag(double, double)
+
+    Description:
+        The smaller of two numbers under the chosen rule.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fminimum_mag", Float64, Float64, Float64](p0, p1)
+    else:
+        return 0.0
+
+
+def fminimum_magf(p0: Float32, p1: Float32) -> Float32:
+    """Libc C function `fminimum_magf`.
+
+    Prototype:
+        float fminimum_magf(float, float)
+
+    Description:
+        The float half of the same choice between two numbers.
+
+    Args:
+        p0: The float C takes.
+        p1: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fminimum_magf", Float32, Float32, Float32](p0, p1)
+    else:
+        return 0.0
+
+
+def fminimum_num(p0: Float64, p1: Float64) -> Float64:
+    """Libc C function `fminimum_num`.
+
+    Prototype:
+        double fminimum_num(double, double)
+
+    Description:
+        The smaller of two numbers under the chosen rule.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fminimum_num", Float64, Float64, Float64](p0, p1)
+    else:
+        return 0.0
+
+
+def fminimum_numf(p0: Float32, p1: Float32) -> Float32:
+    """Libc C function `fminimum_numf`.
+
+    Prototype:
+        float fminimum_numf(float, float)
+
+    Description:
+        The float half of the same choice between two numbers.
+
+    Args:
+        p0: The float C takes.
+        p1: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fminimum_numf", Float32, Float32, Float32](p0, p1)
+    else:
+        return 0.0
+
+
+def fminimum_mag_num(p0: Float64, p1: Float64) -> Float64:
+    """Libc C function `fminimum_mag_num`.
+
+    Prototype:
+        double fminimum_mag_num(double, double)
+
+    Description:
+        The smaller of two numbers under the chosen rule.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fminimum_mag_num", Float64, Float64, Float64](
+            p0, p1
+        )
+    else:
+        return 0.0
+
+
+def fminimum_mag_numf(p0: Float32, p1: Float32) -> Float32:
+    """Libc C function `fminimum_mag_numf`.
+
+    Prototype:
+        float fminimum_mag_numf(float, float)
+
+    Description:
+        The float half of the same choice between two numbers.
+
+    Args:
+        p0: The float C takes.
+        p1: The float C takes.
+
+    Returns:
+        The number chosen, or a quiet NaN where the rule asks for one.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fminimum_mag_numf", Float32, Float32, Float32](
+            p0, p1
+        )
+    else:
+        return 0.0

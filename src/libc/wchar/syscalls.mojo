@@ -1,3 +1,5 @@
+from libc.constant import c_wint, c_wchar
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -2696,3 +2698,50 @@ def swprintf(
     return external_call[
         "swprintf", c_int, c_ptr[c_wchar], c_size_t, c_ptr[c_wchar]
     ](wcs, maxlen, format)
+
+
+def getwchar_unlocked() -> c_wint:
+    """Libc C function `getwchar_unlocked`.
+
+    Prototype:
+        wint_t getwchar_unlocked(void)
+
+    Description:
+        Reads one wide character from the standard input without taking the lock.
+
+    Returns:
+        The wide character read, or the end mark.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["getwchar_unlocked", c_wint]()
+    else:
+        return Int32(-1)
+
+
+def putwchar_unlocked(p0: c_wchar) -> c_wint:
+    """Libc C function `putwchar_unlocked`.
+
+    Prototype:
+        wint_t putwchar_unlocked(wchar_t)
+
+    Description:
+        Writes one wide character to the standard output without taking the lock.
+
+    Args:
+        p0: The wchar_t C takes.
+
+    Returns:
+        The character written, or the end mark on error.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["putwchar_unlocked", c_wint, c_wchar](p0)
+    else:
+        return Int32(-1)

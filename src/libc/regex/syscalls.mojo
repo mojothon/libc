@@ -1,3 +1,5 @@
+from libc.constant import c_int
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -377,3 +379,351 @@ def re_exec(text: c_ptr[UInt8]) -> Int32:
         return external_call["re_exec", Int32, c_ptr[UInt8]](text)
     else:
         return -1
+
+
+struct re_pattern_buffer:
+    """A C `re_pattern_buffer`, held as bytes C fills in.
+
+    The fastmap pointer lives at byte 32 on either platform, so a caller
+    can hand C the room where the fastmap is written.
+    """
+
+    var _slots: Array[UInt64, 8]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 8](fill=0)
+
+    def set_fastmap(mut self, room: c_ptr[UInt8]):
+        self._slots[4] = UInt64(Int(room))
+
+
+struct re_registers:
+    """A C `re_registers`, held as bytes C fills in."""
+
+    var _slots: Array[UInt64, 3]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 3](fill=0)
+
+
+def re_compile_fastmap(p0: c_ptr[re_pattern_buffer]) -> c_int:
+    """Libc C function `re_compile_fastmap`.
+
+    Prototype:
+        int re_compile_fastmap(struct re_pattern_buffer *)
+
+    Description:
+        A GNU regular-expression word working on the caller's compiled buffer.
+
+    Args:
+        p0: The struct re_pattern_buffer * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "re_compile_fastmap", c_int, c_ptr[re_pattern_buffer]
+        ](p0)
+    else:
+        return Int32(-1)
+
+
+def re_compile_pattern(
+    p0: c_ptr[UInt8], p1: c_size_t, p2: c_ptr[re_pattern_buffer]
+) -> c_ptr[UInt8]:
+    """Libc C function `re_compile_pattern`.
+
+    Prototype:
+        const char * re_compile_pattern(const char *, size_t, struct re_pattern_buffer *)
+
+    Description:
+        A GNU regular-expression word working on the caller's compiled buffer.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The size_t C takes.
+        p2: The struct re_pattern_buffer * C takes.
+
+    Returns:
+        The match position, or a null pointer when compiling succeeded.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[UInt8]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "re_compile_pattern",
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[re_pattern_buffer],
+        ](p0, p1, p2)
+    else:
+        return null_ptr[UInt8]()
+
+
+def re_match(
+    p0: c_ptr[re_pattern_buffer],
+    p1: c_ptr[UInt8],
+    p2: c_int,
+    p3: c_int,
+    p4: c_ptr[re_registers],
+) -> c_int:
+    """Libc C function `re_match`.
+
+    Prototype:
+        regoff_t re_match(struct re_pattern_buffer *, const char *, regoff_t, regoff_t, struct re_registers *)
+
+    Description:
+        A GNU regular-expression word working on the caller's compiled buffer.
+
+    Args:
+        p0: The struct re_pattern_buffer * C takes.
+        p1: The const char * C takes.
+        p2: The regoff_t C takes.
+        p3: The regoff_t C takes.
+        p4: The struct re_registers * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "re_match",
+            c_int,
+            c_ptr[re_pattern_buffer],
+            c_ptr[UInt8],
+            c_int,
+            c_int,
+            c_ptr[re_registers],
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def re_match_2(
+    p0: c_ptr[re_pattern_buffer],
+    p1: c_ptr[UInt8],
+    p2: c_int,
+    p3: c_ptr[UInt8],
+    p4: c_int,
+    p5: c_int,
+    p6: c_ptr[re_registers],
+    p7: c_int,
+) -> c_int:
+    """Libc C function `re_match_2`.
+
+    Prototype:
+        regoff_t re_match_2(struct re_pattern_buffer *, const char *, regoff_t, const char *, regoff_t, regoff_t, struct re_registers *, regoff_t)
+
+    Description:
+        A GNU regular-expression word working on the caller's compiled buffer.
+
+    Args:
+        p0: The struct re_pattern_buffer * C takes.
+        p1: The const char * C takes.
+        p2: The regoff_t C takes.
+        p3: The const char * C takes.
+        p4: The regoff_t C takes.
+        p5: The regoff_t C takes.
+        p6: The struct re_registers * C takes.
+        p7: The regoff_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "re_match_2",
+            c_int,
+            c_ptr[re_pattern_buffer],
+            c_ptr[UInt8],
+            c_int,
+            c_ptr[UInt8],
+            c_int,
+            c_int,
+            c_ptr[re_registers],
+            c_int,
+        ](p0, p1, p2, p3, p4, p5, p6, p7)
+    else:
+        return Int32(-1)
+
+
+def re_search(
+    p0: c_ptr[re_pattern_buffer],
+    p1: c_ptr[UInt8],
+    p2: c_int,
+    p3: c_int,
+    p4: c_int,
+    p5: c_ptr[re_registers],
+) -> c_int:
+    """Libc C function `re_search`.
+
+    Prototype:
+        regoff_t re_search(struct re_pattern_buffer *, const char *, regoff_t, regoff_t, regoff_t, struct re_registers *)
+
+    Description:
+        A GNU regular-expression word working on the caller's compiled buffer.
+
+    Args:
+        p0: The struct re_pattern_buffer * C takes.
+        p1: The const char * C takes.
+        p2: The regoff_t C takes.
+        p3: The regoff_t C takes.
+        p4: The regoff_t C takes.
+        p5: The struct re_registers * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "re_search",
+            c_int,
+            c_ptr[re_pattern_buffer],
+            c_ptr[UInt8],
+            c_int,
+            c_int,
+            c_int,
+            c_ptr[re_registers],
+        ](p0, p1, p2, p3, p4, p5)
+    else:
+        return Int32(-1)
+
+
+def re_search_2(
+    p0: c_ptr[re_pattern_buffer],
+    p1: c_ptr[UInt8],
+    p2: c_int,
+    p3: c_ptr[UInt8],
+    p4: c_int,
+    p5: c_int,
+    p6: c_int,
+    p7: c_ptr[re_registers],
+    p8: c_int,
+) -> c_int:
+    """Libc C function `re_search_2`.
+
+    Prototype:
+        regoff_t re_search_2(struct re_pattern_buffer *, const char *, regoff_t, const char *, regoff_t, regoff_t, regoff_t, struct re_registers *, regoff_t)
+
+    Description:
+        A GNU regular-expression word working on the caller's compiled buffer.
+
+    Args:
+        p0: The struct re_pattern_buffer * C takes.
+        p1: The const char * C takes.
+        p2: The regoff_t C takes.
+        p3: The const char * C takes.
+        p4: The regoff_t C takes.
+        p5: The regoff_t C takes.
+        p6: The regoff_t C takes.
+        p7: The struct re_registers * C takes.
+        p8: The regoff_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "re_search_2",
+            c_int,
+            c_ptr[re_pattern_buffer],
+            c_ptr[UInt8],
+            c_int,
+            c_ptr[UInt8],
+            c_int,
+            c_int,
+            c_int,
+            c_ptr[re_registers],
+            c_int,
+        ](p0, p1, p2, p3, p4, p5, p6, p7, p8)
+    else:
+        return Int32(-1)
+
+
+def re_set_registers(
+    p0: c_ptr[re_pattern_buffer],
+    p1: c_ptr[re_registers],
+    p2: c_size_t,
+    p3: c_ptr[c_int],
+    p4: c_ptr[c_int],
+) -> NoneType:
+    """Libc C function `re_set_registers`.
+
+    Prototype:
+        void re_set_registers(struct re_pattern_buffer *, struct re_registers *, __re_size_t, regoff_t *, regoff_t *)
+
+    Description:
+        A GNU regular-expression word working on the caller's compiled buffer.
+
+    Args:
+        p0: The struct re_pattern_buffer * C takes.
+        p1: The struct re_registers * C takes.
+        p2: The __re_size_t C takes.
+        p3: The regoff_t * C takes.
+        p4: The regoff_t * C takes.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking does nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "re_set_registers",
+            NoneType,
+            c_ptr[re_pattern_buffer],
+            c_ptr[re_registers],
+            c_size_t,
+            c_ptr[c_int],
+            c_ptr[c_int],
+        ](p0, p1, p2, p3, p4)
+    else:
+        return
+
+
+def re_set_syntax(p0: c_size_t) -> c_size_t:
+    """Libc C function `re_set_syntax`.
+
+    Prototype:
+        reg_syntax_t re_set_syntax(reg_syntax_t)
+
+    Description:
+        A GNU regular-expression word working on the caller's compiled buffer.
+
+    Args:
+        p0: The reg_syntax_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with c_size_t(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["re_set_syntax", c_size_t, c_size_t](p0)
+    else:
+        return c_size_t(0)

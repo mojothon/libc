@@ -1,3 +1,7 @@
+from libc.constant import c_int
+from libc.utils import null_ptr
+from libc.file import FILE
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -403,3 +407,99 @@ def getpwent_r(
         ](pwd, buffer, buflen, result)
     else:
         return -1
+
+
+def fgetpwent(p0: c_ptr[FILE]) -> c_ptr[passwd]:
+    """Libc C function `fgetpwent`.
+
+    Prototype:
+        struct passwd * fgetpwent(FILE *)
+
+    Description:
+        Reads or writes a password record from a stream.
+
+    Args:
+        p0: The FILE * C takes.
+
+    Returns:
+        The record, or null on error; the _r forms answer zero on success.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[passwd]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fgetpwent", c_ptr[passwd], c_ptr[FILE]](p0)
+    else:
+        return null_ptr[passwd]()
+
+
+def fgetpwent_r(
+    p0: c_ptr[FILE],
+    p1: c_ptr[passwd],
+    p2: c_ptr[UInt8],
+    p3: c_size_t,
+    p4: c_ptr[c_ptr[passwd]],
+) -> c_int:
+    """Libc C function `fgetpwent_r`.
+
+    Prototype:
+        int fgetpwent_r(FILE *, struct passwd *, char *, size_t, struct passwd **)
+
+    Description:
+        Reads or writes a password record from a stream.
+
+    Args:
+        p0: The FILE * C takes.
+        p1: The struct passwd * C takes.
+        p2: The char * C takes.
+        p3: The size_t C takes.
+        p4: The struct passwd ** C takes.
+
+    Returns:
+        The record, or null on error; the _r forms answer zero on success.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fgetpwent_r",
+            c_int,
+            c_ptr[FILE],
+            c_ptr[passwd],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[passwd]],
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def putpwent(p0: c_ptr[passwd], p1: c_ptr[FILE]) -> c_int:
+    """Libc C function `putpwent`.
+
+    Prototype:
+        int putpwent(const struct passwd *, FILE *)
+
+    Description:
+        Reads or writes a password record from a stream.
+
+    Args:
+        p0: The const struct passwd * C takes.
+        p1: The FILE * C takes.
+
+    Returns:
+        The record, or null on error; the _r forms answer zero on success.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["putpwent", c_int, c_ptr[passwd], c_ptr[FILE]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)

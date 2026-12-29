@@ -1,3 +1,6 @@
+from libc.constant import c_int
+from libc.file import FILE
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -1380,3 +1383,703 @@ def innetgr(
         c_ptr[UInt8],
         c_ptr[UInt8],
     ](group, host, user, domain)
+
+
+def gethostbyname2_r(
+    p0: c_ptr[UInt8],
+    p1: c_int,
+    p2: c_ptr[hostent],
+    p3: c_ptr[UInt8],
+    p4: c_size_t,
+    p5: c_ptr[c_ptr[hostent]],
+    p6: c_ptr[c_int],
+) -> c_int:
+    """Libc C function `gethostbyname2_r`.
+
+    Prototype:
+        int gethostbyname2_r(const char *, int, struct hostent *, char *, size_t, struct hostent **, int *)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The int C takes.
+        p2: The struct hostent * C takes.
+        p3: The char * C takes.
+        p4: The size_t C takes.
+        p5: The struct hostent ** C takes.
+        p6: The int * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "gethostbyname2_r",
+            c_int,
+            c_ptr[UInt8],
+            c_int,
+            c_ptr[hostent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[hostent]],
+            c_ptr[c_int],
+        ](p0, p1, p2, p3, p4, p5, p6)
+    else:
+        return Int32(-1)
+
+
+def gethostbyname_r(
+    p0: c_ptr[UInt8],
+    p1: c_ptr[hostent],
+    p2: c_ptr[UInt8],
+    p3: c_size_t,
+    p4: c_ptr[c_ptr[hostent]],
+    p5: c_ptr[c_int],
+) -> c_int:
+    """Libc C function `gethostbyname_r`.
+
+    Prototype:
+        int gethostbyname_r(const char *, struct hostent *, char *, size_t, struct hostent **, int *)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The struct hostent * C takes.
+        p2: The char * C takes.
+        p3: The size_t C takes.
+        p4: The struct hostent ** C takes.
+        p5: The int * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "gethostbyname_r",
+            c_int,
+            c_ptr[UInt8],
+            c_ptr[hostent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[hostent]],
+            c_ptr[c_int],
+        ](p0, p1, p2, p3, p4, p5)
+    else:
+        return Int32(-1)
+
+
+def gethostent_r(
+    p0: c_ptr[hostent],
+    p1: c_ptr[UInt8],
+    p2: c_size_t,
+    p3: c_ptr[c_ptr[hostent]],
+    p4: c_ptr[c_int],
+) -> c_int:
+    """Libc C function `gethostent_r`.
+
+    Prototype:
+        int gethostent_r(struct hostent *, char *, size_t, struct hostent **, int *)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The struct hostent * C takes.
+        p1: The char * C takes.
+        p2: The size_t C takes.
+        p3: The struct hostent ** C takes.
+        p4: The int * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "gethostent_r",
+            c_int,
+            c_ptr[hostent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[hostent]],
+            c_ptr[c_int],
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def getnetbyaddr_r(
+    p0: UInt32,
+    p1: c_int,
+    p2: c_ptr[netent],
+    p3: c_ptr[UInt8],
+    p4: c_size_t,
+    p5: c_ptr[c_ptr[netent]],
+    p6: c_ptr[c_int],
+) -> c_int:
+    """Libc C function `getnetbyaddr_r`.
+
+    Prototype:
+        int getnetbyaddr_r(uint32_t, int, struct netent *, char *, size_t, struct netent **, int *)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The uint32_t C takes.
+        p1: The int C takes.
+        p2: The struct netent * C takes.
+        p3: The char * C takes.
+        p4: The size_t C takes.
+        p5: The struct netent ** C takes.
+        p6: The int * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getnetbyaddr_r",
+            c_int,
+            UInt32,
+            c_int,
+            c_ptr[netent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[netent]],
+            c_ptr[c_int],
+        ](p0, p1, p2, p3, p4, p5, p6)
+    else:
+        return Int32(-1)
+
+
+def getnetbyname_r(
+    p0: c_ptr[UInt8],
+    p1: c_ptr[netent],
+    p2: c_ptr[UInt8],
+    p3: c_size_t,
+    p4: c_ptr[c_ptr[netent]],
+    p5: c_ptr[c_int],
+) -> c_int:
+    """Libc C function `getnetbyname_r`.
+
+    Prototype:
+        int getnetbyname_r(const char *, struct netent *, char *, size_t, struct netent **, int *)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The struct netent * C takes.
+        p2: The char * C takes.
+        p3: The size_t C takes.
+        p4: The struct netent ** C takes.
+        p5: The int * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getnetbyname_r",
+            c_int,
+            c_ptr[UInt8],
+            c_ptr[netent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[netent]],
+            c_ptr[c_int],
+        ](p0, p1, p2, p3, p4, p5)
+    else:
+        return Int32(-1)
+
+
+def getnetent_r(
+    p0: c_ptr[netent],
+    p1: c_ptr[UInt8],
+    p2: c_size_t,
+    p3: c_ptr[c_ptr[netent]],
+    p4: c_ptr[c_int],
+) -> c_int:
+    """Libc C function `getnetent_r`.
+
+    Prototype:
+        int getnetent_r(struct netent *, char *, size_t, struct netent **, int *)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The struct netent * C takes.
+        p1: The char * C takes.
+        p2: The size_t C takes.
+        p3: The struct netent ** C takes.
+        p4: The int * C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getnetent_r",
+            c_int,
+            c_ptr[netent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[netent]],
+            c_ptr[c_int],
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def getnetgrent_r(
+    p0: c_ptr[c_ptr[UInt8]],
+    p1: c_ptr[c_ptr[UInt8]],
+    p2: c_ptr[c_ptr[UInt8]],
+    p3: c_ptr[UInt8],
+    p4: c_size_t,
+) -> c_int:
+    """Libc C function `getnetgrent_r`.
+
+    Prototype:
+        int getnetgrent_r(char **, char **, char **, char *, size_t)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The char ** C takes.
+        p1: The char ** C takes.
+        p2: The char ** C takes.
+        p3: The char * C takes.
+        p4: The size_t C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getnetgrent_r",
+            c_int,
+            c_ptr[c_ptr[UInt8]],
+            c_ptr[c_ptr[UInt8]],
+            c_ptr[c_ptr[UInt8]],
+            c_ptr[UInt8],
+            c_size_t,
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def getprotobyname_r(
+    p0: c_ptr[UInt8],
+    p1: c_ptr[protoent],
+    p2: c_ptr[UInt8],
+    p3: c_size_t,
+    p4: c_ptr[c_ptr[protoent]],
+) -> c_int:
+    """Libc C function `getprotobyname_r`.
+
+    Prototype:
+        int getprotobyname_r(const char *, struct protoent *, char *, size_t, struct protoent **)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The struct protoent * C takes.
+        p2: The char * C takes.
+        p3: The size_t C takes.
+        p4: The struct protoent ** C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getprotobyname_r",
+            c_int,
+            c_ptr[UInt8],
+            c_ptr[protoent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[protoent]],
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def getprotobynumber_r(
+    p0: c_int,
+    p1: c_ptr[protoent],
+    p2: c_ptr[UInt8],
+    p3: c_size_t,
+    p4: c_ptr[c_ptr[protoent]],
+) -> c_int:
+    """Libc C function `getprotobynumber_r`.
+
+    Prototype:
+        int getprotobynumber_r(int, struct protoent *, char *, size_t, struct protoent **)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The int C takes.
+        p1: The struct protoent * C takes.
+        p2: The char * C takes.
+        p3: The size_t C takes.
+        p4: The struct protoent ** C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getprotobynumber_r",
+            c_int,
+            c_int,
+            c_ptr[protoent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[protoent]],
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def getprotoent_r(
+    p0: c_ptr[protoent],
+    p1: c_ptr[UInt8],
+    p2: c_size_t,
+    p3: c_ptr[c_ptr[protoent]],
+) -> c_int:
+    """Libc C function `getprotoent_r`.
+
+    Prototype:
+        int getprotoent_r(struct protoent *, char *, size_t, struct protoent **)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The struct protoent * C takes.
+        p1: The char * C takes.
+        p2: The size_t C takes.
+        p3: The struct protoent ** C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getprotoent_r",
+            c_int,
+            c_ptr[protoent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[protoent]],
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def getrpcbyname_r(
+    p0: c_ptr[UInt8],
+    p1: c_ptr[rpcent],
+    p2: c_ptr[UInt8],
+    p3: c_size_t,
+    p4: c_ptr[c_ptr[rpcent]],
+) -> c_int:
+    """Libc C function `getrpcbyname_r`.
+
+    Prototype:
+        int getrpcbyname_r(const char *, struct rpcent *, char *, size_t, struct rpcent **)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The struct rpcent * C takes.
+        p2: The char * C takes.
+        p3: The size_t C takes.
+        p4: The struct rpcent ** C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getrpcbyname_r",
+            c_int,
+            c_ptr[UInt8],
+            c_ptr[rpcent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[rpcent]],
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def getrpcbynumber_r(
+    p0: c_int,
+    p1: c_ptr[rpcent],
+    p2: c_ptr[UInt8],
+    p3: c_size_t,
+    p4: c_ptr[c_ptr[rpcent]],
+) -> c_int:
+    """Libc C function `getrpcbynumber_r`.
+
+    Prototype:
+        int getrpcbynumber_r(int, struct rpcent *, char *, size_t, struct rpcent **)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The int C takes.
+        p1: The struct rpcent * C takes.
+        p2: The char * C takes.
+        p3: The size_t C takes.
+        p4: The struct rpcent ** C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getrpcbynumber_r",
+            c_int,
+            c_int,
+            c_ptr[rpcent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[rpcent]],
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def getrpcent_r(
+    p0: c_ptr[rpcent], p1: c_ptr[UInt8], p2: c_size_t, p3: c_ptr[c_ptr[rpcent]]
+) -> c_int:
+    """Libc C function `getrpcent_r`.
+
+    Prototype:
+        int getrpcent_r(struct rpcent *, char *, size_t, struct rpcent **)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The struct rpcent * C takes.
+        p1: The char * C takes.
+        p2: The size_t C takes.
+        p3: The struct rpcent ** C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getrpcent_r",
+            c_int,
+            c_ptr[rpcent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[rpcent]],
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def getservbyname_r(
+    p0: c_ptr[UInt8],
+    p1: c_ptr[UInt8],
+    p2: c_ptr[servent],
+    p3: c_ptr[UInt8],
+    p4: c_size_t,
+    p5: c_ptr[c_ptr[servent]],
+) -> c_int:
+    """Libc C function `getservbyname_r`.
+
+    Prototype:
+        int getservbyname_r(const char *, const char *, struct servent *, char *, size_t, struct servent **)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The const char * C takes.
+        p2: The struct servent * C takes.
+        p3: The char * C takes.
+        p4: The size_t C takes.
+        p5: The struct servent ** C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getservbyname_r",
+            c_int,
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_ptr[servent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[servent]],
+        ](p0, p1, p2, p3, p4, p5)
+    else:
+        return Int32(-1)
+
+
+def getservbyport_r(
+    p0: c_int,
+    p1: c_ptr[UInt8],
+    p2: c_ptr[servent],
+    p3: c_ptr[UInt8],
+    p4: c_size_t,
+    p5: c_ptr[c_ptr[servent]],
+) -> c_int:
+    """Libc C function `getservbyport_r`.
+
+    Prototype:
+        int getservbyport_r(int, const char *, struct servent *, char *, size_t, struct servent **)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The int C takes.
+        p1: The const char * C takes.
+        p2: The struct servent * C takes.
+        p3: The char * C takes.
+        p4: The size_t C takes.
+        p5: The struct servent ** C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getservbyport_r",
+            c_int,
+            c_int,
+            c_ptr[UInt8],
+            c_ptr[servent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[servent]],
+        ](p0, p1, p2, p3, p4, p5)
+    else:
+        return Int32(-1)
+
+
+def getservent_r(
+    p0: c_ptr[servent],
+    p1: c_ptr[UInt8],
+    p2: c_size_t,
+    p3: c_ptr[c_ptr[servent]],
+) -> c_int:
+    """Libc C function `getservent_r`.
+
+    Prototype:
+        int getservent_r(struct servent *, char *, size_t, struct servent **)
+
+    Description:
+        A reentrant lookup of a name or number in a network database.
+
+    Args:
+        p0: The struct servent * C takes.
+        p1: The char * C takes.
+        p2: The size_t C takes.
+        p3: The struct servent ** C takes.
+
+    Returns:
+        Zero on success, -1 otherwise.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getservent_r",
+            c_int,
+            c_ptr[servent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[servent]],
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)

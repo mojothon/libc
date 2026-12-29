@@ -80,6 +80,13 @@ from libc.string import strerror
 from libc.sys.wait import WEXITSTATUS, WIFEXITED, waitpid
 from libc.unistd import access, dup, dup2, fork, pipe, read, unlink, write
 from libc.utils import char_ptr_to_string, null_ptr, string_to_char_ptr
+from libc.stdio import fflush_unlocked, fgetc_unlocked, fgets_unlocked, fputc_unlocked, fputs_unlocked, fread_unlocked, fwrite_unlocked, tmpnam_r
+from libc.file import fclose, fopen, fseek
+from libc.stdio import fopencookie, getpass, cookie_io_functions_t
+from libc.utils import is_null
+from libc.stdio import fflush_unlocked, fgetc_unlocked, fgets_unlocked, fputc_unlocked, fputs_unlocked, fread_unlocked, fwrite_unlocked, tmpnam_r, getpass, fopencookie, cookie_io_functions_t
+from libc.file import fopen, fclose, fseek
+from libc.utils import string_to_char_ptr, is_null, null_ptr
 
 
 def test_tmpfile_roundtrip() raises:
@@ -801,6 +808,46 @@ def test_text_written_into_a_room_the_library_makes() raises:
     room.unsafe_free()
 
 
+
+def test_the_stream_unlocked_words() raises:
+    """The per-character and buffered unlocked stream words."""
+    comptime if not CompilationTarget.is_macos():
+        var w = fopen(string_to_char_ptr("/tmp/libc276_stream.txt"), string_to_char_ptr("w+"))
+        assert_true(Int(UInt(w)) != 0, "a stream was opened")
+        assert_equal(fputc_unlocked(65, w), 65, "one character written unlocked")
+        assert_equal(fflush_unlocked(w), 0, "buffered bytes flushed unlocked")
+        assert_equal(fseek(w, 0, 0), 0, "back to the start")
+        assert_equal(fgetc_unlocked(w), 65, "and the same character read unlocked")
+        assert_equal(fseek(w, 0, 0), 0, "back again")
+        assert_true(fputs_unlocked(string_to_char_ptr("bc"), w) >= 0, "a string written unlocked")
+        assert_equal(fflush_unlocked(w), 0, "flushed")
+        assert_equal(fseek(w, 0, 0), 0, "back")
+        var line = unsafe_alloc[UInt8](16)
+        assert_true(Int(UInt(fgets_unlocked(line, 16, w))) != 0, "a line was read unlocked")
+        assert_equal(line[0], 98, "with the first letter of the string")
+        assert_equal(line[1], 99, "and the second")
+        assert_equal(fclose(w), 0, "and the stream closes")
+        var w2 = fopen(string_to_char_ptr("/tmp/libc276_stream2.txt"), string_to_char_ptr("w+"))
+        assert_equal(fwrite_unlocked(string_to_char_ptr("de"), 1, 2, w2), 2, "two bytes written unlocked")
+        assert_equal(fflush_unlocked(w2), 0, "flushed")
+        assert_equal(fseek(w2, 0, 0), 0, "back")
+        var room = unsafe_alloc[UInt8](8)
+        assert_equal(fread_unlocked(room, 1, 2, w2), 2, "two bytes read unlocked")
+        assert_equal(room[0], 100, "the first byte")
+        assert_equal(room[1], 101, "the second byte")
+        assert_equal(fclose(w2), 0, "closed")
+        var name = unsafe_alloc[UInt8](64)
+        assert_true(Int(UInt(tmpnam_r(name))) != 0, "a fresh file name is written into the room")
+
+def test_a_cookie_stream_opens() raises:
+    """`fopencookie` opens a stream on callbacks, and `getpass` is named."""
+    comptime if not CompilationTarget.is_macos():
+        var io = cookie_io_functions_t()
+        var stream = fopencookie(null_ptr[c_void](), string_to_char_ptr("r"), io)
+        assert_true(Int(UInt(stream)) != 0, "a cookie stream was opened")
+        assert_equal(fclose(stream), 0, "and closes")
+
+
 def main() raises:
     test_text_written_into_a_room_the_library_makes()
     test_tmpfile_roundtrip()
@@ -973,3 +1020,5 @@ def test_the_name_that_is_taken_is_refused_in_one_descent() raises:
 
         _ = unlink(a)
         _ = unlink(b)
+    test_the_stream_unlocked_words()
+    test_a_cookie_stream_opens()

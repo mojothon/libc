@@ -352,3 +352,47 @@ def ether_ntohost(addr: c_ptr[EtherAddr], name: c_ptr[UInt8]) -> c_int:
     return external_call[
         "ether_ntohost", c_int, c_ptr[EtherAddr], c_ptr[UInt8]
     ](addr, name)
+
+
+def ether_aton_r(p0: c_ptr[UInt8], p1: c_ptr[EtherAddr]) -> c_ptr[EtherAddr]:
+    """Libc C function `ether_aton_r`.
+
+    Prototype:
+        struct ether_addr * ether_aton_r(const char *, struct ether_addr *)
+
+    Description:
+        Reads a colon-separated address into the given room.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The struct ether_addr * C takes.
+
+    Returns:
+        The room filled in, or null when the text was not an address.
+
+    """
+    return external_call[
+        "ether_aton_r", c_ptr[EtherAddr], c_ptr[UInt8], c_ptr[EtherAddr]
+    ](p0, p1)
+
+
+def ether_ntoa_r(p0: c_ptr[EtherAddr], p1: c_ptr[UInt8]) -> c_ptr[UInt8]:
+    """Libc C function `ether_ntoa_r`.
+
+    Prototype:
+        char * ether_ntoa_r(const struct ether_addr *, char *)
+
+    Description:
+        Writes the printable form of an address into the given room.
+
+    Args:
+        p0: The const struct ether_addr * C takes.
+        p1: The char * C takes.
+
+    Returns:
+        The room filled in, or null on error.
+
+    """
+    return external_call[
+        "ether_ntoa_r", c_ptr[UInt8], c_ptr[EtherAddr], c_ptr[UInt8]
+    ](p0, p1)

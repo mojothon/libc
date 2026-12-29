@@ -31,6 +31,7 @@ from libc.unistd import dup2, pipe, read
 from libc.stdlib import free, malloc
 from libc.string import strcpy
 from libc.utils import char_ptr_to_string, null_ptr, string_to_char_ptr
+from libc.search import hcreate_r, hdestroy_r, hsearch_r, hsearch_data
 
 
 def malloc_string(s: String) raises -> c_ptr[UInt8]:
@@ -546,6 +547,23 @@ def test_the_tree_that_comes_apart() raises:
         empty_root.unsafe_free()
 
 
+
+def test_the_reentrant_hash_table() raises:
+    """`hcreate_r`, `hsearch_r` and `hdestroy_r` keep their table in a room."""
+    comptime if not CompilationTarget.is_macos():
+        var table = unsafe_alloc[hsearch_data](1)
+        table[] = hsearch_data()
+        assert_equal(hcreate_r(8, table), 1, "a table is made")
+        var row = ENTRY(string_to_char_ptr("key"), null_ptr[NoneType]())
+        var found = unsafe_alloc[c_ptr[ENTRY]](1)
+        assert_equal(hsearch_r(row, ENTER, found, table), 1, "a row is entered")
+        assert_true(Int(UInt(found[])) != 0, "and handed back")
+        assert_equal(hsearch_r(row, FIND, found, table), 1, "and found again")
+        hdestroy_r(table)
+        table.unsafe_free()
+        found.unsafe_free()
+
+
 def main() raises:
     test_the_tree_that_keeps_the_order()
     test_the_tree_that_comes_apart()
@@ -553,3 +571,4 @@ def main() raises:
     test_hsearch()
     test_queue()
     print("test_search: ok")
+    test_the_reentrant_hash_table()

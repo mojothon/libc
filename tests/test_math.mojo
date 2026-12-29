@@ -156,6 +156,8 @@ from libc.math import (
     totalordermag,
     totalordermagf,
 )
+from libc.math import fabs
+from libc.math import (j0f, j1f, jnf, y0f, y1f, ynf, sincosf, fmaximum, fmaximumf, fmaximum_num, fmaximum_numf, fmaximum_mag, fmaximum_magf, fmaximum_mag_num, fmaximum_mag_numf, fminimum, fminimumf, fminimum_num, fminimum_numf, fminimum_mag, fminimum_magf, fminimum_mag_num, fminimum_mag_numf)
 
 
 def test_abs() raises:
@@ -857,6 +859,47 @@ def test_the_c23_total_order() raises:
         bf.unsafe_free()
 
 
+
+def test_the_bessel_float_and_extremum_words() raises:
+    """The float Bessel words, `sincosf`, and the extremum choices."""
+    comptime if not CompilationTarget.is_macos():
+        assert_true(fabs(Float64(j0f(Float32(1.0))) - 0.7651977) < 1e-5, "j0f")
+        assert_true(fabs(Float64(j1f(Float32(1.0))) - 0.4400506) < 1e-5, "j1f")
+        assert_true(fabs(Float64(jnf(1, Float32(1.0))) - 0.4400506) < 1e-5, "jnf")
+        assert_true(fabs(Float64(y0f(Float32(1.0))) - 0.0882570) < 1e-5, "y0f")
+        assert_true(fabs(Float64(y1f(Float32(1.0))) + 0.7812128) < 1e-5, "y1f")
+        assert_true(fabs(Float64(ynf(1, Float32(1.0))) + 0.7812128) < 1e-5, "ynf")
+        var s = unsafe_alloc[Float32](1)
+        var c = unsafe_alloc[Float32](1)
+        sincosf(Float32(0.5), s, c)
+        assert_true(fabs(Float64(s[]) - 0.4794255) < 1e-5, "sine written")
+        assert_true(fabs(Float64(c[]) - 0.8775826) < 1e-5, "cosine written")
+        s.unsafe_free()
+        c.unsafe_free()
+        var nan: Float64 = Float64(0.0) / Float64(0.0)
+        var nanf: Float32 = Float32(0.0) / Float32(0.0)
+        assert_equal(fmaximum(2.0, 3.0), 3.0, "the larger of two")
+        assert_true(fmaximum(nan, 3.0) != fmaximum(nan, 3.0), "fmaximum keeps a NaN")
+        assert_equal(Float64(fmaximumf(Float32(2.0), Float32(3.0))), 3.0, "float half")
+        assert_equal(fmaximum_num(2.0, 3.0), 3.0, "number rule, no NaN")
+        assert_equal(fmaximum_num(nan, 3.0), 3.0, "number rule ignores a NaN")
+        assert_equal(Float64(fmaximum_numf(Float32(2.0), Float32(3.0))), 3.0, "float half")
+        assert_equal(fmaximum_mag(-3.0, 2.0), -3.0, "greater magnitude")
+        assert_equal(Float64(fmaximum_magf(Float32(-3.0), Float32(2.0))), -3.0, "float half")
+        assert_equal(fmaximum_mag_num(nan, -3.0), -3.0, "mag number ignores a NaN")
+        assert_equal(Float64(fmaximum_mag_numf(Float32(-3.0), Float32(2.0))), -3.0, "float half")
+        assert_equal(fminimum(2.0, 3.0), 2.0, "the smaller of two")
+        assert_true(fminimum(nan, 3.0) != fminimum(nan, 3.0), "fminimum keeps a NaN")
+        assert_equal(Float64(fminimumf(Float32(2.0), Float32(3.0))), 2.0, "float half")
+        assert_equal(fminimum_num(2.0, 3.0), 2.0, "number rule, no NaN")
+        assert_equal(fminimum_num(nan, 3.0), 3.0, "number rule ignores a NaN")
+        assert_equal(Float64(fminimum_numf(Float32(2.0), Float32(3.0))), 2.0, "float half")
+        assert_equal(fminimum_mag(-3.0, 2.0), 2.0, "smaller magnitude")
+        assert_equal(Float64(fminimum_magf(Float32(-3.0), Float32(2.0))), 2.0, "float half")
+        assert_equal(fminimum_mag_num(nan, -3.0), -3.0, "mag number ignores a NaN")
+        assert_equal(Float64(fminimum_mag_numf(Float32(-3.0), Float32(2.0))), 2.0, "float half")
+
+
 def main() raises:
     test_the_sine_and_cosine_together()
     test_abs()
@@ -885,3 +928,4 @@ def main() raises:
     test_the_c23_canonical_and_payloads()
     test_the_c23_total_order()
     print("test_math: ok")
+    test_the_bessel_float_and_extremum_words()

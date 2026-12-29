@@ -16,6 +16,16 @@ All notable changes to this project are documented here. The format follows
   with its float half. They are glibc's own; Darwin's libSystem has no
   symbols behind them.
 
+- **133 more C bindings across fourteen modules.** `libc.math` gains the
+  float Bessel words, `sincosf` and the C23 extremum choices; `libc.sys.mman`
+  gains the protection-key words; `libc.stdio` and `libc.wchar` gain the
+  unlocked stream words; `libc.network` gains the IPv6 option and routing
+  words plus `bindresvport` and `isfdtype`; `libc.netif`, `libc.dirent`,
+  `libc.stdlib`, `libc.search`, `libc.utmp`, `libc.pwd`, `libc.grp`,
+  `libc.netdb` and `libc.regex` gain their reentrant, file-tree and GNU
+  regular-expression words. The glibc-only words are guarded so Darwin
+  keeps building.
+
 ## [0.14.6] - 2026-12-28
 
 - **Mojo 1.3 compatibility.** Mojo 1.3 refuses address 0 in

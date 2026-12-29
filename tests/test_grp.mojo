@@ -22,6 +22,9 @@ from libc.grp import (
 )
 from libc.constant import c_ptr
 from libc.utils import is_null, string_to_char_ptr
+from libc.grp import fgetgrent, fgetgrent_r, getgrent_r, putgrent, group
+from libc.file import fopen, fclose
+from std.sys import CompilationTarget
 
 
 def test_the_first_row_is_a_whole_group() raises:
@@ -133,6 +136,30 @@ def test_the_reentrant_pair_puts_the_row_in_the_caller_s_room() raises:
     row.unsafe_free()
 
 
+
+def test_the_group_stream_words() raises:
+    """Reading and writing group records from a stream."""
+    comptime if not CompilationTarget.is_macos():
+        var f = fopen(string_to_char_ptr("/etc/group"), string_to_char_ptr("r"))
+        assert_true(Int(UInt(f)) != 0, "the group file is open")
+        var row = fgetgrent(f)
+        assert_true(Int(UInt(row)) != 0, "a record was read")
+        assert_equal(fclose(f), 0, "and the stream closes")
+        var buf = unsafe_alloc[UInt8](4096)
+        var result = unsafe_alloc[c_ptr[group]](1)
+        var f2 = fopen(string_to_char_ptr("/etc/group"), string_to_char_ptr("r"))
+        var grc = fgetgrent_r(f2, unsafe_alloc[group](1), buf, 4096, result)
+        assert_true(grc == 0 or grc == 34, "fgetgrent_r answers")
+        assert_equal(fclose(f2), 0, "and its stream closes")
+        var eg = getgrent_r(unsafe_alloc[group](1), buf, 4096, result)
+        assert_true(eg == 0 or eg == 34, "getgrent_r answers")
+        var sink = fopen(string_to_char_ptr("/dev/null"), string_to_char_ptr("w"))
+        assert_equal(putgrent(row, sink), 0, "a record was written")
+        assert_equal(fclose(sink), 0, "and the sink closes")
+        buf.unsafe_free()
+        result.unsafe_free()
+
+
 def main() raises:
     test_the_first_row_is_a_whole_group()
     test_group_zero_is_there_under_whatever_name_it_has()
@@ -140,3 +167,4 @@ def main() raises:
     test_a_name_that_is_not_there_answers_null()
     test_the_reentrant_pair_puts_the_row_in_the_caller_s_room()
     print("test_grp: ok")
+    test_the_group_stream_words()

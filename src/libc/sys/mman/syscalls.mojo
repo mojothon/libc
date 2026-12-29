@@ -1,3 +1,6 @@
+from std.sys import CompilationTarget
+from libc.constant import c_int, c_uint, c_size_t, c_void
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -413,3 +416,137 @@ def mremap(
     return external_call[
         "mremap", c_ptr[UInt8], c_ptr[UInt8], Int64, Int64, Int32
     ](old_address, old_size, new_size, flags)
+
+
+def pkey_alloc(p0: c_uint, p1: c_uint) -> c_int:
+    """Libc C function `pkey_alloc`.
+
+    Prototype:
+        int pkey_alloc(unsigned int, unsigned int)
+
+    Description:
+        Allocates a protection key with the given flags and rights.
+
+    Args:
+        p0: The unsigned int C takes.
+        p1: The unsigned int C takes.
+
+    Returns:
+        Zero on success, -1 when the kernel refuses it.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["pkey_alloc", c_int, c_uint, c_uint](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def pkey_free(p0: c_int) -> c_int:
+    """Libc C function `pkey_free`.
+
+    Prototype:
+        int pkey_free(int)
+
+    Description:
+        Releases a protection key.
+
+    Args:
+        p0: The int C takes.
+
+    Returns:
+        Zero on success, -1 when the kernel refuses it.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["pkey_free", c_int, c_int](p0)
+    else:
+        return Int32(-1)
+
+
+def pkey_get(p0: c_int) -> c_int:
+    """Libc C function `pkey_get`.
+
+    Prototype:
+        int pkey_get(int)
+
+    Description:
+        Reads the access rights of a protection key.
+
+    Args:
+        p0: The int C takes.
+
+    Returns:
+        Zero on success, -1 when the kernel refuses it.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["pkey_get", c_int, c_int](p0)
+    else:
+        return Int32(-1)
+
+
+def pkey_mprotect(
+    p0: c_ptr[c_void], p1: c_size_t, p2: c_int, p3: c_int
+) -> c_int:
+    """Libc C function `pkey_mprotect`.
+
+    Prototype:
+        int pkey_mprotect(void *, size_t, int, int)
+
+    Description:
+        Applies a protection key to a range of memory.
+
+    Args:
+        p0: The void * C takes.
+        p1: The size_t C takes.
+        p2: The int C takes.
+        p3: The int C takes.
+
+    Returns:
+        Zero on success, -1 when the kernel refuses it.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pkey_mprotect", c_int, c_ptr[c_void], c_size_t, c_int, c_int
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def pkey_set(p0: c_int, p1: c_uint) -> c_int:
+    """Libc C function `pkey_set`.
+
+    Prototype:
+        int pkey_set(int, unsigned int)
+
+    Description:
+        Sets the access rights for a protection key.
+
+    Args:
+        p0: The int C takes.
+        p1: The unsigned int C takes.
+
+    Returns:
+        Zero on success, -1 when the kernel refuses it.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["pkey_set", c_int, c_int, c_uint](p0, p1)
+    else:
+        return Int32(-1)

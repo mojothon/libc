@@ -17,6 +17,8 @@ from libc.unistd import getuid
 from libc.constant import c_ptr
 from libc.constant.errno import ERANGE
 from libc.utils import is_null, string_to_char_ptr
+from libc.pwd import fgetpwent, fgetpwent_r, putpwent, passwd
+from libc.file import fopen, fclose
 
 
 def test_root_is_user_zero_whichever_way_it_is_asked() raises:
@@ -306,6 +308,28 @@ def test_the_walk_puts_each_user_in_the_caller_s_room() raises:
         store.unsafe_free()
 
 
+
+def test_the_password_stream_words() raises:
+    """Reading and writing password records from a stream."""
+    comptime if not CompilationTarget.is_macos():
+        var f = fopen(string_to_char_ptr("/etc/passwd"), string_to_char_ptr("r"))
+        assert_true(Int(UInt(f)) != 0, "the password file is open")
+        var row = fgetpwent(f)
+        assert_true(Int(UInt(row)) != 0, "a record was read")
+        assert_equal(fclose(f), 0, "and the stream closes")
+        var buf = unsafe_alloc[UInt8](4096)
+        var result = unsafe_alloc[c_ptr[passwd]](1)
+        var f2 = fopen(string_to_char_ptr("/etc/passwd"), string_to_char_ptr("r"))
+        var prc = fgetpwent_r(f2, unsafe_alloc[passwd](1), buf, 4096, result)
+        assert_true(prc == 0 or prc == 34, "fgetpwent_r answers")
+        assert_equal(fclose(f2), 0, "and its stream closes")
+        var sink = fopen(string_to_char_ptr("/dev/null"), string_to_char_ptr("w"))
+        assert_equal(putpwent(row, sink), 0, "a record was written")
+        assert_equal(fclose(sink), 0, "and the sink closes")
+        buf.unsafe_free()
+        result.unsafe_free()
+
+
 def main() raises:
     test_root_is_user_zero_whichever_way_it_is_asked()
     test_asking_for_a_user_that_is_not_there_answers_null()
@@ -315,3 +339,4 @@ def main() raises:
     test_the_reentrant_pair_puts_the_user_in_the_caller_s_room()
     test_the_fields_the_two_structs_do_not_share()
     print("pwd ok")
+    test_the_password_stream_words()

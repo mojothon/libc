@@ -18,6 +18,7 @@ from libc.netif import (
     if_nametoindex,
 )
 from libc.utils import char_ptr_to_string, is_null, string_to_char_ptr
+from libc.netif import ether_aton_r, ether_ntoa_r, EtherAddr
 
 # No machine has sixty-four interfaces, and an array with no end would
 # otherwise be walked forever.
@@ -112,8 +113,25 @@ def test_a_name_no_interface_has_answers_nothing() raises:
     buf.unsafe_free()
 
 
+
+def test_the_reentrant_ether_translations() raises:
+    """`ether_aton_r` and `ether_ntoa_r` use the room given."""
+    var room = unsafe_alloc[EtherAddr](1)
+    room[] = EtherAddr()
+    var got = ether_aton_r(string_to_char_ptr("01:02:03:04:05:06"), room)
+    assert_true(Int(UInt(got)) != 0, "the address was read")
+    assert_equal(Int(room[].ether_addr_octet[0]), 1, "first octet")
+    assert_equal(Int(room[].ether_addr_octet[5]), 6, "last octet")
+    var text = unsafe_alloc[UInt8](32)
+    var back = ether_ntoa_r(room, text)
+    assert_true(Int(UInt(back)) != 0, "the address was written out")
+    assert_equal(text[0], 49, "first octet")
+    assert_equal(text[1], 58, "then a colon")
+
+
 def main() raises:
     test_the_array_ends_in_the_zero_and_null_pair()
     test_a_name_round_trips_through_its_number()
     test_a_name_no_interface_has_answers_nothing()
     print("test_netif: ok")
+    test_the_reentrant_ether_translations()

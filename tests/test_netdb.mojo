@@ -69,6 +69,9 @@ from libc.netdb import (
     setservent,
 )
 from libc.utils import char_ptr_to_string, is_null, null_ptr, string_to_char_ptr
+from libc.netdb import (gethostent_r, gethostbyname_r, gethostbyname2_r, getservent_r, getservbyname_r, getservbyport_r, getprotoent_r, getprotobyname_r, getprotobynumber_r, getnetent_r, getnetbyname_r, getnetbyaddr_r, getrpcent_r, getrpcbyname_r, getrpcbynumber_r, getnetgrent_r, hostent, servent, protoent, netent, rpcent)
+from std.sys import CompilationTarget
+from libc.constant import c_int
 
 
 def test_a_numeric_address_needs_no_name_service() raises:
@@ -867,6 +870,70 @@ def test_the_canonical_name_is_asked_for_and_the_list_has_an_end() raises:
     again.unsafe_free()
 
 
+
+def test_the_reentrant_database_lookups() raises:
+    """The reentrant lookups of the network databases."""
+    comptime if not CompilationTarget.is_macos():
+        var buf = unsafe_alloc[UInt8](8192)
+        var err = unsafe_alloc[c_int](1)
+        var he = unsafe_alloc[hostent](1)
+        var hr = unsafe_alloc[c_ptr[hostent]](1)
+        var rc = gethostent_r(he, buf, 8192, hr, err)
+        assert_true(rc >= 0, "gethostent_r answers")
+        rc = gethostbyname_r(string_to_char_ptr("localhost"), he, buf, 8192, hr, err)
+        assert_true(rc >= 0, "gethostbyname_r answers")
+        rc = gethostbyname2_r(string_to_char_ptr("localhost"), 2, he, buf, 8192, hr, err)
+        assert_true(rc >= 0, "gethostbyname2_r answers")
+        var se = unsafe_alloc[servent](1)
+        var sr = unsafe_alloc[c_ptr[servent]](1)
+        rc = getservent_r(se, buf, 8192, sr)
+        assert_true(rc >= 0, "getservent_r answers")
+        rc = getservbyname_r(string_to_char_ptr("http"), string_to_char_ptr("tcp"), se, buf, 8192, sr)
+        assert_true(rc >= 0, "getservbyname_r answers")
+        rc = getservbyport_r(20480, string_to_char_ptr("tcp"), se, buf, 8192, sr)
+        assert_true(rc >= 0, "getservbyport_r answers")
+        var pe = unsafe_alloc[protoent](1)
+        var pr = unsafe_alloc[c_ptr[protoent]](1)
+        rc = getprotoent_r(pe, buf, 8192, pr)
+        assert_true(rc >= 0, "getprotoent_r answers")
+        rc = getprotobyname_r(string_to_char_ptr("tcp"), pe, buf, 8192, pr)
+        assert_true(rc >= 0, "getprotobyname_r answers")
+        rc = getprotobynumber_r(6, pe, buf, 8192, pr)
+        assert_true(rc >= 0, "getprotobynumber_r answers")
+        var ne = unsafe_alloc[netent](1)
+        var nr = unsafe_alloc[c_ptr[netent]](1)
+        rc = getnetent_r(ne, buf, 8192, nr, err)
+        assert_true(rc >= 0, "getnetent_r answers")
+        rc = getnetbyname_r(string_to_char_ptr("loopback"), ne, buf, 8192, nr, err)
+        assert_true(rc >= 0, "getnetbyname_r answers")
+        rc = getnetbyaddr_r(2130706433, 2, ne, buf, 8192, nr, err)
+        assert_true(rc >= 0, "getnetbyaddr_r answers")
+        var re_ = unsafe_alloc[rpcent](1)
+        var rr = unsafe_alloc[c_ptr[rpcent]](1)
+        rc = getrpcent_r(re_, buf, 8192, rr)
+        assert_true(rc >= 0, "getrpcent_r answers")
+        rc = getrpcbyname_r(string_to_char_ptr("portmap"), re_, buf, 8192, rr)
+        assert_true(rc >= 0, "getrpcbyname_r answers")
+        rc = getrpcbynumber_r(100000, re_, buf, 8192, rr)
+        assert_true(rc >= 0, "getrpcbynumber_r answers")
+        var host = null_ptr[c_ptr[UInt8]]()
+        var user = null_ptr[c_ptr[UInt8]]()
+        var domain = null_ptr[c_ptr[UInt8]]()
+        rc = getnetgrent_r(host, user, domain, buf, 8192)
+        assert_true(rc >= 0, "getnetgrent_r answers")
+        buf.unsafe_free()
+        err.unsafe_free()
+        he.unsafe_free()
+        hr.unsafe_free()
+        se.unsafe_free()
+        sr.unsafe_free()
+        pe.unsafe_free()
+        pr.unsafe_free()
+        ne.unsafe_free()
+        nr.unsafe_free()
+        re_.unsafe_free()
+        rr.unsafe_free()
+
 def main() raises:
     test_a_numeric_address_needs_no_name_service()
     test_the_canonical_name_is_asked_for_and_the_list_has_an_end()
@@ -883,3 +950,4 @@ def main() raises:
     test_a_host_asked_for_by_name_answers_with_the_kind_it_was_asked_by()
     test_the_resolver_says_what_a_number_meant()
     print("test_netdb: ok")
+    test_the_reentrant_database_lookups()

@@ -43,6 +43,7 @@ from libc.string import strcmp
 from libc.sys.stat import Stat, mkdir, stat
 from libc.unistd import close, rmdir, unlink
 from libc.utils import is_null, null_ptr, string_to_char_ptr
+from libc.dirent import fts_children, fts_read, fts_set, fts64_children, fts64_close, fts64_open, fts64_read, fts64_set, FTSENT, FTSENT64, FTS64
 
 
 def test_opendir_readdir() raises:
@@ -862,6 +863,34 @@ def test_a_walk_opened_and_closed() raises:
     paths.unsafe_free()
 
 
+
+def test_the_fts_entry_and_large_file_words() raises:
+    """The entry-reading and large-file halves of a file-tree walk."""
+    comptime if not CompilationTarget.is_macos():
+        var fd = open(string_to_char_ptr("/tmp/libc276_fts_file"), O_CREAT | O_RDWR | O_TRUNC, 0o644)
+        assert_true(fd >= 0, "a file to walk is made")
+        close(fd)
+        var paths = unsafe_alloc[c_ptr[UInt8]](2)
+        paths.unsafe_offset(0)[] = string_to_char_ptr("/tmp/libc276_fts_file")
+        paths.unsafe_offset(1)[] = null_ptr[UInt8]()
+        var ft = fts_open(paths, 0x10, null_ptr[NoneType]())
+        assert_true(Int(UInt(ft)) != 0, "a walk is opened")
+        var entry = fts_read(ft)
+        assert_true(Int(UInt(entry)) != 0, "an entry is read")
+        var kids = fts_children(ft, 0)
+        assert_true(is_null(kids), "a file has no children")
+        assert_equal(fts_set(ft, entry, 0x01), 0, "the entry is skipped")
+        assert_equal(fts_close(ft), 0, "the walk closes")
+        var ft64 = fts64_open(paths, 0x10, null_ptr[NoneType]())
+        assert_true(Int(UInt(ft64)) != 0, "a large-file walk is opened")
+        var entry64 = fts64_read(ft64)
+        assert_true(Int(UInt(entry64)) != 0, "a large-file entry is read")
+        assert_true(is_null(fts64_children(ft64, 0)), "with no children")
+        assert_equal(fts64_set(ft64, entry64, 0x01), 0, "and skips it")
+        assert_equal(fts64_close(ft64), 0, "and closes")
+        paths.unsafe_free()
+
+
 def main() raises:
     test_a_walk_opened_and_closed()
     test_opendir_readdir()
@@ -881,3 +910,4 @@ def main() raises:
     test_the_wide_room_walk()
     test_the_tree_walked()
     print("test_dirent: ok")
+    test_the_fts_entry_and_large_file_words()

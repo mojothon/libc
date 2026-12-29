@@ -143,6 +143,8 @@ from libc.utils import (
     string_to_char_ptr,
     ptr_from_address,
 )
+from libc.stdlib import (drand48_r, erand48_r, jrand48_r, lcong48_r, lrand48_r, mrand48_r, nrand48_r, seed48_r, srand48_r, initstate_r, random_r, setstate_r, srandom_r, drand48_data, random_data)
+from libc.constant import c_long
 
 
 def test_malloc() raises:
@@ -1869,6 +1871,49 @@ def test_numbers_written_into_a_room_the_caller_owns() raises:
         sign.unsafe_free()
 
 
+
+def test_the_reentrant_random_words() raises:
+    """The reentrant random words keep their state in the given room."""
+    comptime if not CompilationTarget.is_macos():
+        var d = unsafe_alloc[drand48_data](1)
+        d[] = drand48_data()
+        assert_equal(srand48_r(42, d), 0, "a short seed is set")
+        var r = unsafe_alloc[Float64](1)
+        assert_equal(drand48_r(d, r), 0, "a double is drawn")
+        assert_true(r[] > 0.744524 and r[] < 0.744526, "and it is the seeded value")
+        var lr = unsafe_alloc[c_long](1)
+        assert_equal(lrand48_r(d, lr), 0, "a positive long is drawn")
+        var mr = unsafe_alloc[c_long](1)
+        assert_equal(mrand48_r(d, mr), 0, "a signed long is drawn")
+        var xs = unsafe_alloc[UInt16](3)
+        xs[0] = 1
+        xs[1] = 2
+        xs[2] = 3
+        assert_equal(seed48_r(xs, d), 0, "a three-word seed is set")
+        assert_equal(erand48_r(xs, d, r), 0, "a double is drawn from it")
+        assert_equal(jrand48_r(xs, d, lr), 0, "a signed long is drawn from it")
+        assert_equal(nrand48_r(xs, d, lr), 0, "a non-negative long is drawn")
+        assert_equal(lcong48_r(xs, d), 0, "the whole state is set")
+        var rd = unsafe_alloc[random_data](1)
+        rd[] = random_data()
+        var state = unsafe_alloc[UInt8](256)
+        assert_equal(initstate_r(42, state, 256, rd), 0, "a random state is set")
+        var rv = unsafe_alloc[Int32](1)
+        assert_equal(random_r(rd, rv), 0, "a number is drawn")
+        assert_equal(rv[], 472624893, "and it is the seeded value")
+        assert_equal(srandom_r(42, rd), 0, "the seed is set again")
+        var state2 = unsafe_alloc[UInt8](256)
+        assert_equal(setstate_r(state2, rd), 0, "and another state is chosen")
+        d.unsafe_free()
+        r.unsafe_free()
+        lr.unsafe_free()
+        mr.unsafe_free()
+        xs.unsafe_free()
+        rd.unsafe_free()
+        state.unsafe_free()
+        state2.unsafe_free()
+
+
 def main() raises:
     test_numbers_written_into_a_room_the_caller_owns()
     test_malloc()
@@ -2086,3 +2131,4 @@ def test_the_going_of_the_quick_way() raises:
         "and the number said is the number the going was made with",
     )
     status.unsafe_free()
+    test_the_reentrant_random_words()

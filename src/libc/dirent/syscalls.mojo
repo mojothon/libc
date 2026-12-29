@@ -1,3 +1,6 @@
+from libc.constant import c_int, c_ptr
+from libc.utils import null_ptr
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -908,3 +911,236 @@ def fts_close(ftsp: c_ptr[FTS]) -> Int32:
         Fn signature: `int fts_close(FTS *ftsp)`.
     """
     return external_call["fts_close", Int32, c_ptr[FTS]](ftsp)
+
+
+struct FTSENT:
+    """A C `FTSENT`, held as bytes C fills in."""
+
+    var _slots: Array[UInt64, 15]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 15](fill=0)
+
+
+struct FTS64:
+    """A C `FTS64`, held as bytes C fills in."""
+
+    var _slots: Array[UInt64, 9]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 9](fill=0)
+
+
+struct FTSENT64:
+    """A C `FTSENT64`, held as bytes C fills in."""
+
+    var _slots: Array[UInt64, 15]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 15](fill=0)
+
+
+def fts64_children(p0: c_ptr[FTS64], p1: c_int) -> c_ptr[FTSENT64]:
+    """Libc C function `fts64_children`.
+
+    Prototype:
+        FTSENT64 * fts64_children(FTS64 *, int)
+
+    Description:
+        Walks a file-tree handle, or changes how one entry is treated.
+
+    Args:
+        p0: The FTS64 * C takes.
+        p1: The int C takes.
+
+    Returns:
+        The next entry or list, or null at the end; zero on success for a setter.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[FTSENT64]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fts64_children", c_ptr[FTSENT64], c_ptr[FTS64], c_int
+        ](p0, p1)
+    else:
+        return null_ptr[FTSENT64]()
+
+
+def fts64_close(p0: c_ptr[FTS64]) -> c_int:
+    """Libc C function `fts64_close`.
+
+    Prototype:
+        int fts64_close(FTS64 *)
+
+    Description:
+        Walks a file-tree handle, or changes how one entry is treated.
+
+    Args:
+        p0: The FTS64 * C takes.
+
+    Returns:
+        Zero on success, -1 on error.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fts64_close", c_int, c_ptr[FTS64]](p0)
+    else:
+        return Int32(-1)
+
+
+def fts64_open(
+    p0: c_ptr[c_ptr[UInt8]], p1: c_int, p2: c_ptr[NoneType]
+) -> c_ptr[FTS64]:
+    """Libc C function `fts64_open`.
+
+    Prototype:
+        FTS64 * fts64_open(char *const *, int, int (*) (const FTSENT64 **, const FTSENT64 **))
+
+    Description:
+        Walks a file-tree handle, or changes how one entry is treated.
+
+    Args:
+        p0: The char *const * C takes.
+        p1: The int C takes.
+        p2: The int (*) (const FTSENT64 **, const FTSENT64 **) C takes.
+
+    Returns:
+        The walk handle, or null on error.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[FTS64]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fts64_open",
+            c_ptr[FTS64],
+            c_ptr[c_ptr[UInt8]],
+            c_int,
+            c_ptr[NoneType],
+        ](p0, p1, p2)
+    else:
+        return null_ptr[FTS64]()
+
+
+def fts64_read(p0: c_ptr[FTS64]) -> c_ptr[FTSENT64]:
+    """Libc C function `fts64_read`.
+
+    Prototype:
+        FTSENT64 * fts64_read(FTS64 *)
+
+    Description:
+        Walks a file-tree handle, or changes how one entry is treated.
+
+    Args:
+        p0: The FTS64 * C takes.
+
+    Returns:
+        The next entry or list, or null at the end; zero on success for a setter.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[FTSENT64]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fts64_read", c_ptr[FTSENT64], c_ptr[FTS64]](p0)
+    else:
+        return null_ptr[FTSENT64]()
+
+
+def fts64_set(p0: c_ptr[FTS64], p1: c_ptr[FTSENT64], p2: c_int) -> c_int:
+    """Libc C function `fts64_set`.
+
+    Prototype:
+        int fts64_set(FTS64 *, FTSENT64 *, int)
+
+    Description:
+        Walks a file-tree handle, or changes how one entry is treated.
+
+    Args:
+        p0: The FTS64 * C takes.
+        p1: The FTSENT64 * C takes.
+        p2: The int C takes.
+
+    Returns:
+        Zero on success, -1 on error.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fts64_set", c_int, c_ptr[FTS64], c_ptr[FTSENT64], c_int
+        ](p0, p1, p2)
+    else:
+        return Int32(-1)
+
+
+def fts_children(p0: c_ptr[FTS], p1: c_int) -> c_ptr[FTSENT]:
+    """Libc C function `fts_children`.
+
+    Prototype:
+        FTSENT * fts_children(FTS *, int)
+
+    Description:
+        Walks a file-tree handle, or changes how one entry is treated.
+
+    Args:
+        p0: The FTS * C takes.
+        p1: The int C takes.
+
+    Returns:
+        The next entry or list, or null at the end; zero on success for a setter.
+
+    """
+    return external_call["fts_children", c_ptr[FTSENT], c_ptr[FTS], c_int](
+        p0, p1
+    )
+
+
+def fts_read(p0: c_ptr[FTS]) -> c_ptr[FTSENT]:
+    """Libc C function `fts_read`.
+
+    Prototype:
+        FTSENT * fts_read(FTS *)
+
+    Description:
+        Walks a file-tree handle, or changes how one entry is treated.
+
+    Args:
+        p0: The FTS * C takes.
+
+    Returns:
+        The next entry or list, or null at the end; zero on success for a setter.
+
+    """
+    return external_call["fts_read", c_ptr[FTSENT], c_ptr[FTS]](p0)
+
+
+def fts_set(p0: c_ptr[FTS], p1: c_ptr[FTSENT], p2: c_int) -> c_int:
+    """Libc C function `fts_set`.
+
+    Prototype:
+        int fts_set(FTS *, FTSENT *, int)
+
+    Description:
+        Walks a file-tree handle, or changes how one entry is treated.
+
+    Args:
+        p0: The FTS * C takes.
+        p1: The FTSENT * C takes.
+        p2: The int C takes.
+
+    Returns:
+        Zero on success, -1 on error.
+
+    """
+    return external_call["fts_set", c_int, c_ptr[FTS], c_ptr[FTSENT], c_int](
+        p0, p1, p2
+    )

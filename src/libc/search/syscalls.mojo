@@ -1,3 +1,5 @@
+from std.sys import CompilationTarget
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -568,3 +570,99 @@ comptime PREORDER: c_int = 0
 comptime POSTORDER: c_int = 1
 comptime ENDORDER: c_int = 2
 comptime LEAF: c_int = 3
+
+
+struct hsearch_data:
+    """A C `hsearch_data`, held as bytes C fills in."""
+
+    var _slots: Array[UInt64, 2]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 2](fill=0)
+
+
+def hcreate_r(p0: c_size_t, p1: c_ptr[hsearch_data]) -> c_int:
+    """Libc C function `hcreate_r`.
+
+    Prototype:
+        int hcreate_r(size_t, struct hsearch_data *)
+
+    Description:
+        A reentrant variant of the hash table search that keeps its table in the room given.
+
+    Args:
+        p0: The size_t C takes.
+        p1: The struct hsearch_data * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["hcreate_r", c_int, c_size_t, c_ptr[hsearch_data]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def hdestroy_r(p0: c_ptr[hsearch_data]) -> NoneType:
+    """Libc C function `hdestroy_r`.
+
+    Prototype:
+        void hdestroy_r(struct hsearch_data *)
+
+    Description:
+        A reentrant variant of the hash table search that keeps its table in the room given.
+
+    Args:
+        p0: The struct hsearch_data * C takes.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking does nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["hdestroy_r", NoneType, c_ptr[hsearch_data]](p0)
+    else:
+        return
+
+
+def hsearch_r(
+    p0: ENTRY, p1: c_int, p2: c_ptr[c_ptr[ENTRY]], p3: c_ptr[hsearch_data]
+) -> c_int:
+    """Libc C function `hsearch_r`.
+
+    Prototype:
+        int hsearch_r(ENTRY, ACTION, ENTRY **, struct hsearch_data *)
+
+    Description:
+        A reentrant variant of the hash table search that keeps its table in the room given.
+
+    Args:
+        p0: The ENTRY C takes.
+        p1: The action to take on the row.
+        p2: The ENTRY ** C takes.
+        p3: The struct hsearch_data * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "hsearch_r",
+            c_int,
+            ENTRY,
+            c_int,
+            c_ptr[c_ptr[ENTRY]],
+            c_ptr[hsearch_data],
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)

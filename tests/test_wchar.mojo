@@ -134,6 +134,7 @@ from libc.wchar import (
     wmemmove,
     wmemset,
 )
+from libc.wchar import getwchar_unlocked, putwchar_unlocked
 
 
 def wide(s: String) raises -> c_ptr[c_wchar]:
@@ -1629,6 +1630,15 @@ def test_wide_text_written_out() raises:
     room.unsafe_free()
 
 
+
+def test_unlocked_wide_character_words() raises:
+    """The unlocked wide-character input and output words."""
+    comptime if not CompilationTarget.is_macos():
+        var c = getwchar_unlocked()
+        assert_equal(c, -1, "standard input is closed here")
+        assert_equal(putwchar_unlocked(0), 0, "and the null wide character was written")
+
+
 def main() raises:
     test_wide_text_written_out()
     test_length_and_compare()
@@ -1658,3 +1668,4 @@ def main() raises:
     test_getwchar_reads_what_stdin_is_made_of()
     test_putwchar_writes_to_a_stdout_made_wide()
     print("test_wchar: ok")
+    test_unlocked_wide_character_words()
