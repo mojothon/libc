@@ -1162,5 +1162,11 @@ def isfdtype(p0: c_int, p1: c_int) -> c_int:
     Returns:
         Non-zero when it is, zero otherwise.
 
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
     """
-    return external_call["isfdtype", c_int, c_int, c_int](p0, p1)
+    comptime if not CompilationTarget.is_macos():
+        return external_call["isfdtype", c_int, c_int, c_int](p0, p1)
+    else:
+        return Int32(-1)

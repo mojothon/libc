@@ -849,7 +849,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 354 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 357 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
@@ -859,6 +859,7 @@ without a guard, which is the list being paid.
 - `pkey_alloc`, `pkey_free`, `pkey_mprotect` -- the pkey words asked under a Linux guard only
 - `fflush_unlocked`, `fgetc_unlocked`, `fgets_unlocked`, `fopencookie`, `fputc_unlocked`, `fputs_unlocked`, `fread_unlocked`, `fwrite_unlocked`, `getwchar_unlocked`, `putwchar_unlocked`, `tmpnam_r` -- the stdio words asked under a Linux guard only
 - `bindresvport`, `inet6_opt_append`, `inet6_opt_find`, `inet6_opt_finish`, `inet6_opt_get_val`, `inet6_opt_init`, `inet6_opt_next`, `inet6_opt_set_val`, `inet6_option_space`, `inet6_rth_add`, `inet6_rth_getaddr`, `inet6_rth_init`, `inet6_rth_reverse`, `inet6_rth_segments`, `inet6_rth_space` -- the inet6 words asked under a Linux guard only
+- `ether_aton_r`, `ether_ntoa_r`, `isfdtype` -- the glibc netif and descriptor words asked under a Linux guard only
 - `fts64_children`, `fts64_close`, `fts64_open`, `fts64_read`, `fts64_set`, `fts_children`, `fts_read`, `fts_set` -- the fts words asked under a Linux guard only
 - `drand48_r`, `erand48_r`, `hcreate_r`, `hdestroy_r`, `hsearch_r`, `initstate_r`, `jrand48_r`, `lcong48_r`, `lrand48_r`, `mrand48_r`, `nrand48_r`, `random_r`, `seed48_r`, `setstate_r`, `srand48_r`, `srandom_r` -- the random words asked under a Linux guard only
 - `getutent`, `getutent_r`, `getutid`, `getutid_r`, `getutline`, `getutline_r`, `getutmp`, `getutmpx`, `utmpname` -- the utmp words asked under a Linux guard only

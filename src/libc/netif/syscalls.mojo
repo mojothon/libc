@@ -4,9 +4,10 @@
 # github: github.com/llango
 # ----------------------------------
 from std.ffi import external_call
+from std.sys import CompilationTarget
 
 from libc.constant import c_int, c_ptr, c_uint
-from libc.utils import char_ptr_to_string, ptr_from_address
+from libc.utils import char_ptr_to_string, null_ptr, ptr_from_address
 
 
 # Sixteen on both, and the longest name an interface may have.
@@ -370,10 +371,17 @@ def ether_aton_r(p0: c_ptr[UInt8], p1: c_ptr[EtherAddr]) -> c_ptr[EtherAddr]:
     Returns:
         The room filled in, or null when the text was not an address.
 
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[EtherAddr]() and
+        nothing is written.
     """
-    return external_call[
-        "ether_aton_r", c_ptr[EtherAddr], c_ptr[UInt8], c_ptr[EtherAddr]
-    ](p0, p1)
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "ether_aton_r", c_ptr[EtherAddr], c_ptr[UInt8], c_ptr[EtherAddr]
+        ](p0, p1)
+    else:
+        return null_ptr[EtherAddr]()
 
 
 def ether_ntoa_r(p0: c_ptr[EtherAddr], p1: c_ptr[UInt8]) -> c_ptr[UInt8]:
@@ -392,7 +400,14 @@ def ether_ntoa_r(p0: c_ptr[EtherAddr], p1: c_ptr[UInt8]) -> c_ptr[UInt8]:
     Returns:
         The room filled in, or null on error.
 
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[UInt8]() and
+        nothing is written.
     """
-    return external_call[
-        "ether_ntoa_r", c_ptr[UInt8], c_ptr[EtherAddr], c_ptr[UInt8]
-    ](p0, p1)
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "ether_ntoa_r", c_ptr[UInt8], c_ptr[EtherAddr], c_ptr[UInt8]
+        ](p0, p1)
+    else:
+        return null_ptr[UInt8]()

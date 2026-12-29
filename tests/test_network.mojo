@@ -372,11 +372,14 @@ def test_the_ipv6_option_and_route_words() raises:
 
 def test_a_descriptor_type_is_asked() raises:
     """`isfdtype` tests the type behind an open descriptor."""
-    var fd = open(string_to_char_ptr("/dev/null"), O_RDONLY)
-    assert_true(fd >= 0, "a character device is open")
-    assert_equal(isfdtype(fd, 0o020000), 1, "and is named a character device")
-    assert_equal(isfdtype(fd, 0o100000), 0, "and not a regular file")
-    close(fd)
+    comptime if not CompilationTarget.is_macos():
+        var fd = open(string_to_char_ptr("/dev/null"), O_RDONLY)
+        assert_true(fd >= 0, "a character device is open")
+        assert_equal(
+            isfdtype(fd, 0o020000), 1, "and is named a character device"
+        )
+        assert_equal(isfdtype(fd, 0o100000), 0, "and not a regular file")
+        close(fd)
 
 
 def main() raises:

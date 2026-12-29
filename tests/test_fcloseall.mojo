@@ -3,11 +3,25 @@ from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
 from libc.constant import c_int
+from libc.errno import errno_name, get_errno
 from libc.file import fgetc, fclose, fcloseall, fopen, fputs
 from libc.sys.wait import WEXITSTATUS, waitpid
 from libc.stdlib import exit
-from libc.unistd import fork
-from libc.utils import string_to_char_ptr
+from libc.unistd import fork, readlink
+from libc.utils import char_ptr_to_string, string_to_char_ptr
+
+
+def _show_inherited_descriptors(label: String) -> None:
+    """Diagnostic: name the descriptors still open in this process."""
+    var fd = 3
+    while fd < 64:
+        var target = unsafe_alloc[UInt8](256)
+        var path = "/proc/self/fd/" + String(fd)
+        var n = readlink(string_to_char_ptr(path), target, 256)
+        if n > 0:
+            print(label, fd, char_ptr_to_string(target))
+        target.unsafe_free()
+        fd += 1
 
 
 def _first_word(path: String) -> Int:
@@ -42,6 +56,7 @@ def test_the_doors_shut_and_what_was_held_is_said() raises:
             "the room of its own is made",
         )
         if said == 0:
+            _show_inherited_descriptors("diagnostic inherited:")
             # the child: open two doors, say into them, shut them all
             var a = fopen(
                 string_to_char_ptr("/tmp/libc_fcloseall_a.txt"),
@@ -54,6 +69,13 @@ def test_the_doors_shut_and_what_was_held_is_said() raises:
             _ = fputs(string_to_char_ptr("one"), a)
             _ = fputs(string_to_char_ptr("two"), b)
             var closed = fcloseall()
+            if closed != 0:
+                print(
+                    "diagnostic fcloseall:",
+                    closed,
+                    errno_name(get_errno()),
+                )
+                _show_inherited_descriptors("diagnostic after:")
             # what the rooms held is said before the doors shut
             var said_one = _first_word("/tmp/libc_fcloseall_a.txt") == Int(0x6F)
             var said_two = _first_word("/tmp/libc_fcloseall_b.txt") == Int(0x74)

@@ -62,12 +62,17 @@ def endutent() -> None:
 
 
 struct utmp:
-    """A C `utmp`, held as bytes C fills in."""
+    """A C `utmp`, held as bytes C fills in.
 
-    var _slots: Array[UInt64, 48]
+    The record is 384 bytes on x86-64 and 400 on aarch64, and eight-byte
+    aligned on both; the room is sized for the larger of the two so that
+    a walk on either machine never writes past the end of it.
+    """
+
+    var _slots: Array[UInt64, 50]
 
     def __init__(out self):
-        self._slots = Array[UInt64, 48](fill=0)
+        self._slots = Array[UInt64, 50](fill=0)
 
 
 def getutent() -> c_ptr[utmp]:
