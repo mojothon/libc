@@ -340,7 +340,6 @@ def test_the_two_that_are_linux_only() raises:
         _ = munmap(p, SIZE)
 
 
-
 def test_protection_keys_when_present() raises:
     """Allocating, freeing and applying a protection key."""
     comptime if not CompilationTarget.is_macos():

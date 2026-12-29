@@ -547,7 +547,6 @@ def test_the_tree_that_comes_apart() raises:
         empty_root.unsafe_free()
 
 
-
 def test_the_reentrant_hash_table() raises:
     """`hcreate_r`, `hsearch_r` and `hdestroy_r` keep their table in a room."""
     comptime if not CompilationTarget.is_macos():

@@ -69,7 +69,29 @@ from libc.netdb import (
     setservent,
 )
 from libc.utils import char_ptr_to_string, is_null, null_ptr, string_to_char_ptr
-from libc.netdb import (gethostent_r, gethostbyname_r, gethostbyname2_r, getservent_r, getservbyname_r, getservbyport_r, getprotoent_r, getprotobyname_r, getprotobynumber_r, getnetent_r, getnetbyname_r, getnetbyaddr_r, getrpcent_r, getrpcbyname_r, getrpcbynumber_r, getnetgrent_r, hostent, servent, protoent, netent, rpcent)
+from libc.netdb import (
+    gethostent_r,
+    gethostbyname_r,
+    gethostbyname2_r,
+    getservent_r,
+    getservbyname_r,
+    getservbyport_r,
+    getprotoent_r,
+    getprotobyname_r,
+    getprotobynumber_r,
+    getnetent_r,
+    getnetbyname_r,
+    getnetbyaddr_r,
+    getrpcent_r,
+    getrpcbyname_r,
+    getrpcbynumber_r,
+    getnetgrent_r,
+    hostent,
+    servent,
+    protoent,
+    netent,
+    rpcent,
+)
 from std.sys import CompilationTarget
 from libc.constant import c_int
 
@@ -870,7 +892,6 @@ def test_the_canonical_name_is_asked_for_and_the_list_has_an_end() raises:
     again.unsafe_free()
 
 
-
 def test_the_reentrant_database_lookups() raises:
     """The reentrant lookups of the network databases."""
     comptime if not CompilationTarget.is_macos():
@@ -880,17 +901,30 @@ def test_the_reentrant_database_lookups() raises:
         var hr = unsafe_alloc[c_ptr[hostent]](1)
         var rc = gethostent_r(he, buf, 8192, hr, err)
         assert_true(rc >= 0, "gethostent_r answers")
-        rc = gethostbyname_r(string_to_char_ptr("localhost"), he, buf, 8192, hr, err)
+        rc = gethostbyname_r(
+            string_to_char_ptr("localhost"), he, buf, 8192, hr, err
+        )
         assert_true(rc >= 0, "gethostbyname_r answers")
-        rc = gethostbyname2_r(string_to_char_ptr("localhost"), 2, he, buf, 8192, hr, err)
+        rc = gethostbyname2_r(
+            string_to_char_ptr("localhost"), 2, he, buf, 8192, hr, err
+        )
         assert_true(rc >= 0, "gethostbyname2_r answers")
         var se = unsafe_alloc[servent](1)
         var sr = unsafe_alloc[c_ptr[servent]](1)
         rc = getservent_r(se, buf, 8192, sr)
         assert_true(rc >= 0, "getservent_r answers")
-        rc = getservbyname_r(string_to_char_ptr("http"), string_to_char_ptr("tcp"), se, buf, 8192, sr)
+        rc = getservbyname_r(
+            string_to_char_ptr("http"),
+            string_to_char_ptr("tcp"),
+            se,
+            buf,
+            8192,
+            sr,
+        )
         assert_true(rc >= 0, "getservbyname_r answers")
-        rc = getservbyport_r(20480, string_to_char_ptr("tcp"), se, buf, 8192, sr)
+        rc = getservbyport_r(
+            20480, string_to_char_ptr("tcp"), se, buf, 8192, sr
+        )
         assert_true(rc >= 0, "getservbyport_r answers")
         var pe = unsafe_alloc[protoent](1)
         var pr = unsafe_alloc[c_ptr[protoent]](1)
@@ -904,7 +938,9 @@ def test_the_reentrant_database_lookups() raises:
         var nr = unsafe_alloc[c_ptr[netent]](1)
         rc = getnetent_r(ne, buf, 8192, nr, err)
         assert_true(rc >= 0, "getnetent_r answers")
-        rc = getnetbyname_r(string_to_char_ptr("loopback"), ne, buf, 8192, nr, err)
+        rc = getnetbyname_r(
+            string_to_char_ptr("loopback"), ne, buf, 8192, nr, err
+        )
         assert_true(rc >= 0, "getnetbyname_r answers")
         rc = getnetbyaddr_r(2130706433, 2, ne, buf, 8192, nr, err)
         assert_true(rc >= 0, "getnetbyaddr_r answers")
@@ -933,6 +969,7 @@ def test_the_reentrant_database_lookups() raises:
         nr.unsafe_free()
         re_.unsafe_free()
         rr.unsafe_free()
+
 
 def main() raises:
     test_a_numeric_address_needs_no_name_service()

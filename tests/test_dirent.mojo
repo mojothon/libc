@@ -43,7 +43,19 @@ from libc.string import strcmp
 from libc.sys.stat import Stat, mkdir, stat
 from libc.unistd import close, rmdir, unlink
 from libc.utils import is_null, null_ptr, string_to_char_ptr
-from libc.dirent import fts_children, fts_read, fts_set, fts64_children, fts64_close, fts64_open, fts64_read, fts64_set, FTSENT, FTSENT64, FTS64
+from libc.dirent import (
+    fts_children,
+    fts_read,
+    fts_set,
+    fts64_children,
+    fts64_close,
+    fts64_open,
+    fts64_read,
+    fts64_set,
+    FTSENT,
+    FTSENT64,
+    FTS64,
+)
 
 
 def test_opendir_readdir() raises:
@@ -863,11 +875,14 @@ def test_a_walk_opened_and_closed() raises:
     paths.unsafe_free()
 
 
-
 def test_the_fts_entry_and_large_file_words() raises:
     """The entry-reading and large-file halves of a file-tree walk."""
     comptime if not CompilationTarget.is_macos():
-        var fd = open(string_to_char_ptr("/tmp/libc276_fts_file"), O_CREAT | O_RDWR | O_TRUNC, 0o644)
+        var fd = open(
+            string_to_char_ptr("/tmp/libc276_fts_file"),
+            O_CREAT | O_RDWR | O_TRUNC,
+            0o644,
+        )
         assert_true(fd >= 0, "a file to walk is made")
         close(fd)
         var paths = unsafe_alloc[c_ptr[UInt8]](2)

@@ -28,7 +28,18 @@ from libc.regex import (
     re_exec,
 )
 from libc.utils import char_ptr_to_string, is_null, null_ptr, string_to_char_ptr
-from libc.regex import (re_compile_fastmap, re_compile_pattern, re_match, re_match_2, re_search, re_search_2, re_set_registers, re_set_syntax, re_pattern_buffer, re_registers)
+from libc.regex import (
+    re_compile_fastmap,
+    re_compile_pattern,
+    re_match,
+    re_match_2,
+    re_search,
+    re_search_2,
+    re_set_registers,
+    re_set_syntax,
+    re_pattern_buffer,
+    re_registers,
+)
 from libc.constant import c_int
 
 
@@ -265,7 +276,6 @@ def test_what_is_kept_is_what_is_asked_after() raises:
         )
 
 
-
 def test_the_gnu_regex_words() raises:
     """The GNU regular-expression words on a caller's buffer."""
     comptime if not CompilationTarget.is_macos():
@@ -276,13 +286,51 @@ def test_the_gnu_regex_words() raises:
         var regs = unsafe_alloc[re_registers](1)
         regs[] = re_registers()
         assert_equal(re_set_syntax(0x4000), 0, "a syntax is set")
-        assert_true(is_null(re_compile_pattern(string_to_char_ptr("a+"), 2, pb)), "a pattern compiles")
+        assert_true(
+            is_null(re_compile_pattern(string_to_char_ptr("a+"), 2, pb)),
+            "a pattern compiles",
+        )
         assert_equal(re_compile_fastmap(pb), 0, "the fastmap is filled")
-        assert_equal(re_match(pb, string_to_char_ptr("aaab"), 4, 0, regs), 3, "a prefix matches")
-        assert_equal(re_search(pb, string_to_char_ptr("xxaaab"), 6, 0, 6, regs), 2, "and a search finds it")
+        assert_equal(
+            re_match(pb, string_to_char_ptr("aaab"), 4, 0, regs),
+            3,
+            "a prefix matches",
+        )
+        assert_equal(
+            re_search(pb, string_to_char_ptr("xxaaab"), 6, 0, 6, regs),
+            2,
+            "and a search finds it",
+        )
         re_set_registers(pb, regs, 0, null_ptr[c_int](), null_ptr[c_int]())
-        assert_equal(re_match_2(pb, string_to_char_ptr("aa"), 2, string_to_char_ptr("bb"), 0, 0, regs, 10), 2, "two-part match")
-        assert_equal(re_search_2(pb, string_to_char_ptr("xx"), 2, string_to_char_ptr("aaab"), 4, 0, 6, regs, 10), 2, "two-part search")
+        assert_equal(
+            re_match_2(
+                pb,
+                string_to_char_ptr("aa"),
+                2,
+                string_to_char_ptr("bb"),
+                0,
+                0,
+                regs,
+                10,
+            ),
+            2,
+            "two-part match",
+        )
+        assert_equal(
+            re_search_2(
+                pb,
+                string_to_char_ptr("xx"),
+                2,
+                string_to_char_ptr("aaab"),
+                4,
+                0,
+                6,
+                regs,
+                10,
+            ),
+            2,
+            "two-part search",
+        )
         pb.unsafe_free()
         fast.unsafe_free()
         regs.unsafe_free()

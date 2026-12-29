@@ -113,7 +113,6 @@ def test_a_name_no_interface_has_answers_nothing() raises:
     buf.unsafe_free()
 
 
-
 def test_the_reentrant_ether_translations() raises:
     """`ether_aton_r` and `ether_ntoa_r` use the room given."""
     var room = unsafe_alloc[EtherAddr](1)

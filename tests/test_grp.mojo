@@ -136,7 +136,6 @@ def test_the_reentrant_pair_puts_the_row_in_the_caller_s_room() raises:
     row.unsafe_free()
 
 
-
 def test_the_group_stream_words() raises:
     """Reading and writing group records from a stream."""
     comptime if not CompilationTarget.is_macos():
@@ -147,13 +146,17 @@ def test_the_group_stream_words() raises:
         assert_equal(fclose(f), 0, "and the stream closes")
         var buf = unsafe_alloc[UInt8](4096)
         var result = unsafe_alloc[c_ptr[group]](1)
-        var f2 = fopen(string_to_char_ptr("/etc/group"), string_to_char_ptr("r"))
+        var f2 = fopen(
+            string_to_char_ptr("/etc/group"), string_to_char_ptr("r")
+        )
         var grc = fgetgrent_r(f2, unsafe_alloc[group](1), buf, 4096, result)
         assert_true(grc == 0 or grc == 34, "fgetgrent_r answers")
         assert_equal(fclose(f2), 0, "and its stream closes")
         var eg = getgrent_r(unsafe_alloc[group](1), buf, 4096, result)
         assert_true(eg == 0 or eg == 34, "getgrent_r answers")
-        var sink = fopen(string_to_char_ptr("/dev/null"), string_to_char_ptr("w"))
+        var sink = fopen(
+            string_to_char_ptr("/dev/null"), string_to_char_ptr("w")
+        )
         assert_equal(putgrent(row, sink), 0, "a record was written")
         assert_equal(fclose(sink), 0, "and the sink closes")
         buf.unsafe_free()

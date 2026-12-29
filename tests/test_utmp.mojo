@@ -2,7 +2,18 @@ from std.sys import CompilationTarget
 from std.testing import assert_true
 
 from libc.utmp import endutent, setutent
-from libc.utmp import (getutent, getutent_r, getutid, getutid_r, getutline, getutline_r, utmpname, getutmp, getutmpx, utmp)
+from libc.utmp import (
+    getutent,
+    getutent_r,
+    getutid,
+    getutid_r,
+    getutline,
+    getutline_r,
+    utmpname,
+    getutmp,
+    getutmpx,
+    utmp,
+)
 from libc.utmpx import utmpx
 from libc.utils import is_null, string_to_char_ptr
 from std.memory.alloc import unsafe_alloc
@@ -21,7 +32,6 @@ def test_the_login_walk_opens_and_closes() raises:
         endutent()
         setutent()
         endutent()
-
 
 
 def test_reading_the_login_record_database() raises:
@@ -44,7 +54,11 @@ def test_reading_the_login_record_database() raises:
         ux[] = utmpx()
         getutmp(ux, u)
         getutmpx(u, ux)
-        assert_equal(utmpname(string_to_char_ptr("/dev/null")), 0, "an empty database is named")
+        assert_equal(
+            utmpname(string_to_char_ptr("/dev/null")),
+            0,
+            "an empty database is named",
+        )
         u.unsafe_free()
         out.unsafe_free()
         ux.unsafe_free()

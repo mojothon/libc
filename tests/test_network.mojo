@@ -21,7 +21,32 @@ from libc.network import (
     ntohs,
 )
 from libc.utils import char_ptr_to_string, string_to_char_ptr
-from libc.network import (inet6_opt_init, inet6_opt_append, inet6_opt_finish, inet6_opt_next, inet6_opt_find, inet6_opt_set_val, inet6_opt_get_val, inet6_rth_space, inet6_rth_init, inet6_rth_add, inet6_rth_segments, inet6_rth_getaddr, inet6_rth_reverse, inet6_option_space, inet6_option_init, inet6_option_append, inet6_option_next, inet6_option_find, inet6_option_alloc, bindresvport, isfdtype, in6_addr, cmsghdr, sockaddr_in)
+from libc.network import (
+    inet6_opt_init,
+    inet6_opt_append,
+    inet6_opt_finish,
+    inet6_opt_next,
+    inet6_opt_find,
+    inet6_opt_set_val,
+    inet6_opt_get_val,
+    inet6_rth_space,
+    inet6_rth_init,
+    inet6_rth_add,
+    inet6_rth_segments,
+    inet6_rth_getaddr,
+    inet6_rth_reverse,
+    inet6_option_space,
+    inet6_option_init,
+    inet6_option_append,
+    inet6_option_next,
+    inet6_option_find,
+    inet6_option_alloc,
+    bindresvport,
+    isfdtype,
+    in6_addr,
+    cmsghdr,
+    sockaddr_in,
+)
 from libc.utils import null_ptr
 from std.sys import CompilationTarget
 from libc.constant import c_ptr, c_void
@@ -288,22 +313,39 @@ def test_an_nsap_address_there_and_back() raises:
     bin.unsafe_free()
 
 
-
 def test_the_ipv6_option_and_route_words() raises:
     """The IPv6 option and routing-header words and `bindresvport`."""
     comptime if not CompilationTarget.is_macos():
         var buf = unsafe_alloc[UInt8](256)
         var dp = unsafe_alloc[c_ptr[c_void]](1)
         assert_equal(inet6_opt_init(buf, 256), 2, "an option buffer starts")
-        assert_equal(inet6_opt_append(buf, 256, -1, 17, 4, 2, dp), 6, "an option is appended")
-        assert_equal(inet6_opt_finish(buf, 256, -1), 0, "and the buffer is finished")
+        assert_equal(
+            inet6_opt_append(buf, 256, -1, 17, 4, 2, dp),
+            6,
+            "an option is appended",
+        )
+        assert_equal(
+            inet6_opt_finish(buf, 256, -1), 0, "and the buffer is finished"
+        )
         var opt = unsafe_alloc[UInt8](1)
         var dlen = unsafe_alloc[UInt32](1)
-        assert_equal(inet6_opt_next(buf, 256, -1, opt, dlen, dp), -1, "no option after the end")
-        assert_equal(inet6_opt_find(buf, 256, -1, 17, dlen, dp), -1, "none found past the end")
+        assert_equal(
+            inet6_opt_next(buf, 256, -1, opt, dlen, dp),
+            -1,
+            "no option after the end",
+        )
+        assert_equal(
+            inet6_opt_find(buf, 256, -1, 17, dlen, dp),
+            -1,
+            "none found past the end",
+        )
         var v = unsafe_alloc[UInt32](1)
         v[] = UInt32(0x01020304)
-        assert_equal(inet6_opt_set_val(buf, 0, v.unsafe_bitcast[UInt8](), 4), 4, "a value is written")
+        assert_equal(
+            inet6_opt_set_val(buf, 0, v.unsafe_bitcast[UInt8](), 4),
+            4,
+            "a value is written",
+        )
         var out = unsafe_alloc[UInt8](8)
         assert_equal(inet6_opt_get_val(buf, 0, out, 4), 4, "and read back")
         assert_equal(inet6_rth_space(0, 1), 24, "one address needs room")
@@ -323,8 +365,9 @@ def test_the_ipv6_option_and_route_words() raises:
         var rev = unsafe_alloc[UInt8](256)
         assert_equal(inet6_rth_reverse(rth, rev), 0, "and reversed")
         assert_equal(inet6_option_space(4), 24, "an obsolete option's room")
-        assert_equal(bindresvport(-1, null_ptr[sockaddr_in]()), -1, "no socket to bind")
-
+        assert_equal(
+            bindresvport(-1, null_ptr[sockaddr_in]()), -1, "no socket to bind"
+        )
 
 
 def test_a_descriptor_type_is_asked() raises:

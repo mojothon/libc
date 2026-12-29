@@ -1630,13 +1630,14 @@ def test_wide_text_written_out() raises:
     room.unsafe_free()
 
 
-
 def test_unlocked_wide_character_words() raises:
     """The unlocked wide-character input and output words."""
     comptime if not CompilationTarget.is_macos():
         var c = getwchar_unlocked()
         assert_equal(c, -1, "standard input is closed here")
-        assert_equal(putwchar_unlocked(0), 0, "and the null wide character was written")
+        assert_equal(
+            putwchar_unlocked(0), 0, "and the null wide character was written"
+        )
 
 
 def main() raises:

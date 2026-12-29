@@ -308,22 +308,27 @@ def test_the_walk_puts_each_user_in_the_caller_s_room() raises:
         store.unsafe_free()
 
 
-
 def test_the_password_stream_words() raises:
     """Reading and writing password records from a stream."""
     comptime if not CompilationTarget.is_macos():
-        var f = fopen(string_to_char_ptr("/etc/passwd"), string_to_char_ptr("r"))
+        var f = fopen(
+            string_to_char_ptr("/etc/passwd"), string_to_char_ptr("r")
+        )
         assert_true(Int(UInt(f)) != 0, "the password file is open")
         var row = fgetpwent(f)
         assert_true(Int(UInt(row)) != 0, "a record was read")
         assert_equal(fclose(f), 0, "and the stream closes")
         var buf = unsafe_alloc[UInt8](4096)
         var result = unsafe_alloc[c_ptr[passwd]](1)
-        var f2 = fopen(string_to_char_ptr("/etc/passwd"), string_to_char_ptr("r"))
+        var f2 = fopen(
+            string_to_char_ptr("/etc/passwd"), string_to_char_ptr("r")
+        )
         var prc = fgetpwent_r(f2, unsafe_alloc[passwd](1), buf, 4096, result)
         assert_true(prc == 0 or prc == 34, "fgetpwent_r answers")
         assert_equal(fclose(f2), 0, "and its stream closes")
-        var sink = fopen(string_to_char_ptr("/dev/null"), string_to_char_ptr("w"))
+        var sink = fopen(
+            string_to_char_ptr("/dev/null"), string_to_char_ptr("w")
+        )
         assert_equal(putpwent(row, sink), 0, "a record was written")
         assert_equal(fclose(sink), 0, "and the sink closes")
         buf.unsafe_free()

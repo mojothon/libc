@@ -143,7 +143,23 @@ from libc.utils import (
     string_to_char_ptr,
     ptr_from_address,
 )
-from libc.stdlib import (drand48_r, erand48_r, jrand48_r, lcong48_r, lrand48_r, mrand48_r, nrand48_r, seed48_r, srand48_r, initstate_r, random_r, setstate_r, srandom_r, drand48_data, random_data)
+from libc.stdlib import (
+    drand48_r,
+    erand48_r,
+    jrand48_r,
+    lcong48_r,
+    lrand48_r,
+    mrand48_r,
+    nrand48_r,
+    seed48_r,
+    srand48_r,
+    initstate_r,
+    random_r,
+    setstate_r,
+    srandom_r,
+    drand48_data,
+    random_data,
+)
 from libc.constant import c_long
 
 
@@ -1871,7 +1887,6 @@ def test_numbers_written_into_a_room_the_caller_owns() raises:
         sign.unsafe_free()
 
 
-
 def test_the_reentrant_random_words() raises:
     """The reentrant random words keep their state in the given room."""
     comptime if not CompilationTarget.is_macos():
@@ -1880,7 +1895,9 @@ def test_the_reentrant_random_words() raises:
         assert_equal(srand48_r(42, d), 0, "a short seed is set")
         var r = unsafe_alloc[Float64](1)
         assert_equal(drand48_r(d, r), 0, "a double is drawn")
-        assert_true(r[] > 0.744524 and r[] < 0.744526, "and it is the seeded value")
+        assert_true(
+            r[] > 0.744524 and r[] < 0.744526, "and it is the seeded value"
+        )
         var lr = unsafe_alloc[c_long](1)
         assert_equal(lrand48_r(d, lr), 0, "a positive long is drawn")
         var mr = unsafe_alloc[c_long](1)
@@ -1897,7 +1914,9 @@ def test_the_reentrant_random_words() raises:
         var rd = unsafe_alloc[random_data](1)
         rd[] = random_data()
         var state = unsafe_alloc[UInt8](256)
-        assert_equal(initstate_r(42, state, 256, rd), 0, "a random state is set")
+        assert_equal(
+            initstate_r(42, state, 256, rd), 0, "a random state is set"
+        )
         var rv = unsafe_alloc[Int32](1)
         assert_equal(random_r(rd, rv), 0, "a number is drawn")
         assert_equal(rv[], 472624893, "and it is the seeded value")
