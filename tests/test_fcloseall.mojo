@@ -60,8 +60,12 @@ def test_the_doors_shut_and_what_was_held_is_said() raises:
             # the child says the verdict in its own exit: 0 when the
             # doors shut and both rooms said what they held
             var verdict: Int32 = 0
-            if not (closed == 0 and said_one and said_two):
-                verdict = 1
+            if closed != 0:
+                verdict += 1
+            if not said_one:
+                verdict += 2
+            if not said_two:
+                verdict += 4
             _ = exit(verdict)
         assert_equal(
             waitpid(said, status, 0),
@@ -71,7 +75,9 @@ def test_the_doors_shut_and_what_was_held_is_said() raises:
         assert_equal(
             WEXITSTATUS(status.unsafe_offset(0)[]),
             0,
-            "the doors shut, and both rooms said what they held",
+            "the doors shut, and both rooms said what they held (verdict "
+            + String(WEXITSTATUS(status.unsafe_offset(0)[]))
+            + ")",
         )
         status.unsafe_free()
 
