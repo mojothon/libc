@@ -1907,7 +1907,7 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 354 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 357 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
@@ -1917,6 +1917,7 @@ without a guard, which is the list being paid.</p>
 <li><code>pkey_alloc</code>, <code>pkey_free</code>, <code>pkey_mprotect</code> -- the pkey words asked under a Linux guard only</li>
 <li><code>fflush_unlocked</code>, <code>fgetc_unlocked</code>, <code>fgets_unlocked</code>, <code>fopencookie</code>, <code>fputc_unlocked</code>, <code>fputs_unlocked</code>, <code>fread_unlocked</code>, <code>fwrite_unlocked</code>, <code>getwchar_unlocked</code>, <code>putwchar_unlocked</code>, <code>tmpnam_r</code> -- the stdio words asked under a Linux guard only</li>
 <li><code>bindresvport</code>, <code>inet6_opt_append</code>, <code>inet6_opt_find</code>, <code>inet6_opt_finish</code>, <code>inet6_opt_get_val</code>, <code>inet6_opt_init</code>, <code>inet6_opt_next</code>, <code>inet6_opt_set_val</code>, <code>inet6_option_space</code>, <code>inet6_rth_add</code>, <code>inet6_rth_getaddr</code>, <code>inet6_rth_init</code>, <code>inet6_rth_reverse</code>, <code>inet6_rth_segments</code>, <code>inet6_rth_space</code> -- the inet6 words asked under a Linux guard only</li>
+<li><code>ether_aton_r</code>, <code>ether_ntoa_r</code>, <code>isfdtype</code> -- the glibc netif and descriptor words asked under a Linux guard only</li>
 <li><code>fts64_children</code>, <code>fts64_close</code>, <code>fts64_open</code>, <code>fts64_read</code>, <code>fts64_set</code>, <code>fts_children</code>, <code>fts_read</code>, <code>fts_set</code> -- the fts words asked under a Linux guard only</li>
 <li><code>drand48_r</code>, <code>erand48_r</code>, <code>hcreate_r</code>, <code>hdestroy_r</code>, <code>hsearch_r</code>, <code>initstate_r</code>, <code>jrand48_r</code>, <code>lcong48_r</code>, <code>lrand48_r</code>, <code>mrand48_r</code>, <code>nrand48_r</code>, <code>random_r</code>, <code>seed48_r</code>, <code>setstate_r</code>, <code>srand48_r</code>, <code>srandom_r</code> -- the random words asked under a Linux guard only</li>
 <li><code>getutent</code>, <code>getutent_r</code>, <code>getutid</code>, <code>getutid_r</code>, <code>getutline</code>, <code>getutline_r</code>, <code>getutmp</code>, <code>getutmpx</code>, <code>utmpname</code> -- the utmp words asked under a Linux guard only</li>
