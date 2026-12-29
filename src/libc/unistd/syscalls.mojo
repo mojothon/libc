@@ -1,3 +1,5 @@
+from libc.sys.stat import timeval
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -14,6 +16,15 @@ from libc.constant import (
     c_size_t,
     c_uint,
     c_ulong,
+    c_void,
+)
+from libc.constant import (
+    c_int,
+    c_uint,
+    c_ulong,
+    c_ushort,
+    c_size_t,
+    c_ptr,
     c_void,
 )
 
@@ -3438,3 +3449,400 @@ def setdomainname(name: c_ptr[UInt8], length: c_size_t) -> c_int:
     return external_call["setdomainname", c_int, c_ptr[UInt8], c_size_t](
         name, length
     )
+
+
+def _exit(p0: c_int) -> NoneType:
+    """Libc C function `_exit`.
+
+    Prototype:
+        void _exit(int)
+
+    Description:
+        Ends the calling process at once without running exit handlers.
+
+    Args:
+        p0: The int C takes.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking does nothing.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["_exit", NoneType, c_int](p0)
+    else:
+        return
+
+
+def execl(p0: c_ptr[UInt8], p1: c_ptr[UInt8]) -> c_int:
+    """Libc C function `execl`.
+
+    Prototype:
+        int execl(const char *, const char *)
+
+    Description:
+        The C library function execl.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["execl", c_int, c_ptr[UInt8], c_ptr[UInt8]](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def execle(p0: c_ptr[UInt8], p1: c_ptr[UInt8]) -> c_int:
+    """Libc C function `execle`.
+
+    Prototype:
+        int execle(const char *, const char *)
+
+    Description:
+        The C library function execle.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["execle", c_int, c_ptr[UInt8], c_ptr[UInt8]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def execlp(p0: c_ptr[UInt8], p1: c_ptr[UInt8]) -> c_int:
+    """Libc C function `execlp`.
+
+    Prototype:
+        int execlp(const char *, const char *)
+
+    Description:
+        The C library function execlp.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["execlp", c_int, c_ptr[UInt8], c_ptr[UInt8]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def getpw(p0: UInt32, p1: c_ptr[UInt8]) -> c_int:
+    """Libc C function `getpw`.
+
+    Prototype:
+        int getpw(__uid_t, char *)
+
+    Description:
+        Looks up a user name by user id.
+
+    Args:
+        p0: The __uid_t C takes.
+        p1: The char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["getpw", c_int, UInt32, c_ptr[UInt8]](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def lchmod(p0: c_ptr[UInt8], p1: UInt32) -> c_int:
+    """Libc C function `lchmod`.
+
+    Prototype:
+        int lchmod(const char *, __mode_t)
+
+    Description:
+        Changes the mode of a path without following a symbolic link.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The __mode_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["lchmod", c_int, c_ptr[UInt8], UInt32](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def revoke(p0: c_ptr[UInt8]) -> c_int:
+    """Libc C function `revoke`.
+
+    Prototype:
+        int revoke(const char *)
+
+    Description:
+        Revokes access to a terminal.
+
+    Args:
+        p0: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["revoke", c_int, c_ptr[UInt8]](p0)
+    else:
+        return Int32(-1)
+
+
+def setgroups(p0: c_size_t, p1: c_ptr[UInt32]) -> c_int:
+    """Libc C function `setgroups`.
+
+    Prototype:
+        int setgroups(size_t, const __gid_t *)
+
+    Description:
+        Sets the supplementary group ids of the process.
+
+    Args:
+        p0: The size_t C takes.
+        p1: The const __gid_t * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["setgroups", c_int, c_size_t, c_ptr[UInt32]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def setlogin(p0: c_ptr[UInt8]) -> c_int:
+    """Libc C function `setlogin`.
+
+    Prototype:
+        int setlogin(const char *)
+
+    Description:
+        Sets the login name of the session.
+
+    Args:
+        p0: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["setlogin", c_int, c_ptr[UInt8]](p0)
+    else:
+        return Int32(-1)
+
+
+struct timezone:
+    """A C `struct timezone`: the obsolete timezone pair."""
+
+    var _slots: Array[UInt64, 1]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 1](fill=0)
+
+
+def settimeofday(p0: c_ptr[timeval], p1: c_ptr[timezone]) -> c_int:
+    """Libc C function `settimeofday`.
+
+    Prototype:
+        int settimeofday(const struct timeval *, const struct timezone *)
+
+    Description:
+        Sets the system time and timezone.
+
+    Args:
+        p0: The const struct timeval * C takes.
+        p1: The const struct timezone * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "settimeofday", c_int, c_ptr[timeval], c_ptr[timezone]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def profil(
+    p0: c_ptr[c_ushort], p1: c_size_t, p2: c_size_t, p3: c_uint
+) -> c_int:
+    """Libc C function `profil`.
+
+    Prototype:
+        int profil(short unsigned int *, size_t, size_t, unsigned int)
+
+    Description:
+        Controls the execution-time profile buffer.
+
+    Args:
+        p0: The short unsigned int * C takes.
+        p1: The size_t C takes.
+        p2: The size_t C takes.
+        p3: The unsigned int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "profil", c_int, c_ptr[c_ushort], c_size_t, c_size_t, c_uint
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def mount(
+    p0: c_ptr[UInt8],
+    p1: c_ptr[UInt8],
+    p2: c_ptr[UInt8],
+    p3: c_ulong,
+    p4: c_ptr[c_void],
+) -> c_int:
+    """Libc C function `mount`.
+
+    Prototype:
+        int mount(const char *, const char *, const char *, long unsigned int, const void *)
+
+    Description:
+        Mounts a filesystem.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The const char * C takes.
+        p2: The const char * C takes.
+        p3: The long unsigned int C takes.
+        p4: The const void * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "mount",
+            c_int,
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_ulong,
+            c_ptr[c_void],
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def umount(p0: c_ptr[UInt8]) -> c_int:
+    """Libc C function `umount`.
+
+    Prototype:
+        int umount(const char *)
+
+    Description:
+        Unmounts a filesystem.
+
+    Args:
+        p0: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["umount", c_int, c_ptr[UInt8]](p0)
+    else:
+        return Int32(-1)
+
+
+def umount2(p0: c_ptr[UInt8], p1: c_int) -> c_int:
+    """Libc C function `umount2`.
+
+    Prototype:
+        int umount2(const char *, int)
+
+    Description:
+        Unmounts a filesystem with flags.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["umount2", c_int, c_ptr[UInt8], c_int](p0, p1)
+    else:
+        return Int32(-1)

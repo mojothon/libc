@@ -6,19 +6,19 @@ platform gaps are named at the bottom.
 
 | Module | C header | Symbols |
 | --- | --- | --- |
-| `libc.math` | `<math.h>` | 174 |
-| `libc.stdlib` | `<stdlib.h>` | 121 |
+| `libc.math` | `<math.h>` | 200 |
+| `libc.stdlib` | `<stdlib.h>` | 124 |
 | `libc.float` | `<float.h>` | 30 |
 | `libc.limits` | `<limits.h>` the widths of the integer types, and what a process may have | 24 |
-| `libc.unistd` | `<unistd.h>` | 242 |
+| `libc.unistd` | `<unistd.h>` | 256 |
 | `libc.file` | `<stdio.h>` file operations | 41 |
-| `libc.ctype` | `<ctype.h>` | 30 |
+| `libc.ctype` | `<ctype.h>` | 33 |
 | `libc.sys.socket` | `<sys/socket.h>` | 53 |
 | `libc.sys.swap` | `<sys/swap.h>` the places the machine swaps to | 2 |
 | `libc.sys.uio` | `<sys/uio.h>` | 2 |
-| `libc.sys.stat` | `<sys/stat.h>` | 73 |
+| `libc.sys.stat` | `<sys/stat.h>` | 74 |
 | `libc.sys.times` | `<sys/times.h>` | 2 |
-| `libc.time` | `<time.h>` | 44 |
+| `libc.time` | `<time.h>` | 48 |
 | `libc.fenv` | `<fenv.h>` | 31 |
 | `libc.sys.mman` | `<sys/mman.h>` | 24 |
 | `libc.sys.sigqueue` | `<signal.h>` a signal sent with a number, and the two waits | 5 |
@@ -34,20 +34,20 @@ platform gaps are named at the bottom.
 | `libc.pthread` | `<pthread.h>` | 175 |
 | `libc.threads` | `<threads.h>` Linux only, the C11 threads | 40 |
 | `libc.string` | `<string.h>` | 61 |
-| `libc.stdio` | `<stdio.h>` output, buffering, pipes | 59 |
+| `libc.stdio` | `<stdio.h>` output, buffering, pipes | 61 |
 | `libc.complex` | `<complex.h>` | 46 |
 | `libc.sched` | `<sched.h>` | 21 |
-| `libc.signal` | `<signal.h>` an action, and a handler as its number | 74 |
-| `libc.spawn` | `<spawn.h>` start a process without fork | 29 |
-| `libc.locale` | `<locale.h>` | 23 |
+| `libc.signal` | `<signal.h>` an action, and a handler as its number | 79 |
+| `libc.spawn` | `<spawn.h>` start a process without fork | 33 |
+| `libc.locale` | `<locale.h>` | 25 |
 | `libc.sys.epoll` | `<sys/epoll.h>` | 9 |
 | `libc.search` | `<search.h>` | 25 |
-| `libc.dirent` | `<dirent.h>` | 48 |
+| `libc.dirent` | `<dirent.h>` | 50 |
 | `libc.sys.wait` | `<sys/wait.h>` | 25 |
 | `libc.inttypes` | `<inttypes.h>` | 7 |
 | `libc.sys.resource` | `<sys/resource.h>` | 17 |
-| `libc.network` | `<arpa/inet.h>` byte order and address conversion | 41 |
-| `libc.netdb` | `<netdb.h>` name and service lookup | 82 |
+| `libc.network` | `<arpa/inet.h>` byte order and address conversion | 54 |
+| `libc.netdb` | `<netdb.h>` name and service lookup | 88 |
 | `libc.netif` | `<net/if.h>` interface names and numbers | 17 |
 | `libc.regex` | `<regex.h>` POSIX regular expressions | 41 |
 | `libc.glob` | `<glob.h>` pathname matching | 24 |
@@ -57,16 +57,16 @@ platform gaps are named at the bottom.
 | `libc.ifaddrs` | `<ifaddrs.h>` network interfaces | 16 |
 | `libc.langinfo` | `<langinfo.h>` strings the locale decides | 64 |
 | `libc.fnmatch` | `<fnmatch.h>` matching a single name | 7 |
-| `libc.libgen` | `<libgen.h>` cutting a path in two | 2 |
+| `libc.libgen` | `<libgen.h>` cutting a path in two | 3 |
 | `libc.gettext` | `<libintl.h>` messages in the language of a locale | 9 |
 | `libc.logging` | `<syslog.h>` | 6 |
 | `libc.pty` | `<pty.h>` a terminal a program can hold | 4 |
 | `libc.fcntl` | `<fcntl.h>` | 73 |
 | `libc.getopt` | `<getopt.h>` taking a command line apart | 12 |
 | `libc.dlfcn` | `<dlfcn.h>` | 14 |
-| `libc.wchar` | `<wchar.h>` | 102 |
+| `libc.wchar` | `<wchar.h>` | 119 |
 | `libc.wordexp` | `<wordexp.h>` shell-style word splitting | 6 |
-| `libc.wctype` | `<wctype.h>` | 5 |
+| `libc.wctype` | `<wctype.h>` | 9 |
 - `ecvt_r` and `fcvt_r` write a number out as digits into a room
   the caller owns, alongside where the point stands and the sign.
   Both are GNU words, and Darwin's library has neither.
@@ -79,7 +79,7 @@ platform gaps are named at the bottom.
 | `libc.sys.statvfs` | `<sys/statvfs.h>` | 15 |
 | `libc.sys.select` | `<sys/select.h>` | 9 |
 | `libc.sys.shm` | `<sys/shm.h>` shared memory | 7 |
-| `libc.sys.sem` | `<sys/sem.h>` counters that wait | 6 |
+| `libc.sys.sem` | `<sys/sem.h>` counters that wait | 7 |
 | `libc.poll` | `<poll.h>` | 14 |
 | `libc.setjmp` | `<setjmp.h>` | 2 |
 | `libc.execinfo` | `<execinfo.h>` the stack the process is on | 3 |
@@ -98,7 +98,7 @@ platform gaps are named at the bottom.
 | `libc.sys.msg` | `<sys/msg.h>` message queues | 6 |
 | `libc.utmpx` | `<utmpx.h>` who is logged in, and where | 29 |
 | `libc.utmp` | `<utmp.h>` the older login records | 18 |
-| `libc.fstab` | `<fstab.h>` the file system table | 2 |
+| `libc.fstab` | `<fstab.h>` the file system table | 6 |
 | `libc.gnu` | `<gnu/libc-version.h>` the GNU library naming itself | 2 |
 | `libc.constant` | C type aliases and constants | — |
 | `libc.utils` | String/pointer helpers | — |
@@ -157,7 +157,7 @@ Mojo has no 80-bit type.
 
 ## What the suite does not ask
 
-Seventeen bindings are not asked anything, and the reason is about the call rather
+Fifty bindings are not asked anything, and the reason is about the call rather
 than about the suite:
 
 - `ioctl` is variadic, and its third argument is the address that nearly every
@@ -184,10 +184,11 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1487 bindings are asked something, and the 17 that are not have a reason.
+1559 bindings are asked something, and the 50 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
+- `clock_adjtime`, `execl`, `execle`, `execlp`, `gai_cancel`, `gai_error`, `gai_suspend`, `getaddrinfo_a`, `getdate_r`, `gsignal`, `iruserok`, `iruserok_af`, `mount`, `obstack_printf`, `rcmd`, `rcmd_af`, `rexec`, `rexec_af`, `rresvport`, `rresvport_af`, `ruserok`, `ruserok_af`, `setgroups`, `setlogin`, `setsourcefilter`, `settimeofday`, `strfmon`, `strfmon_l`, `umount`, `umount2`, `wprintf`, `wscanf`, `getsourcefilter` -- not asked, for the reasons named in the script
 
 ## What the built form asks
 
@@ -849,7 +850,7 @@ other platform's C library has no such call.
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.
 
-Linux asks 357 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 409 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
@@ -876,3 +877,5 @@ without a guard, which is the list being paid.
   on some processors, where asking ends the process with an illegal instruction.
 - `login`, `logout`, `logwtmp`, `pututline`, `updwtmp` and `updwtmpx` write
   to the system login-record database, which a test must not touch.
+- `_exit`, `drem`, `dremf`, `fadd`, `fast_tolower`, `fast_toupper`, `fdiv`, `ffma`, `fmul`, `fromfp`, `fromfpf`, `fromfpx`, `fromfpxf`, `fsqrt`, `fsub`, `futimesat`, `getfsent`, `getfsfile`, `getfsspec`, `gethostbyaddr_r`, `getpw`, `gnu_basename`, `isctype`, `isinf`, `isinff`, `isnan`, `isnanf`, `lchmod`, `llogb`, `llogbf`, `posix_spawn_file_actions_addchdir_np`, `posix_spawn_file_actions_addclosefrom_np`, `posix_spawn_file_actions_addfchdir_np`, `posix_spawn_file_actions_addtcsetpgrp_np`, `profil`, `pvalloc`, `readdir64_r`, `revoke`, `scalb`, `scalbf`, `significand`, `significandf`, `sigstack`, `ssignal`, `strfromd`, `strfromf`, `tgkill`, `timespec_getres`, `ufromfp`, `ufromfpf`, `ufromfpx`, `ufromfpxf` -- the remnant words asked under a Linux guard only
+

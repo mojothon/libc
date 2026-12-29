@@ -43,6 +43,7 @@ from libc.constant import (
     c_void,
     c_wchar,
 )
+from libc.constant import c_void
 
 # `rand`'s ceiling, and the widest values the `strto*` family saturate at.
 # `long` is 64 bits on both platforms, so these agree. The two `HUGE_*` are
@@ -3646,5 +3647,94 @@ def srandom_r(p0: c_uint, p1: c_ptr[random_data]) -> c_int:
         return external_call["srandom_r", c_int, c_uint, c_ptr[random_data]](
             p0, p1
         )
+    else:
+        return Int32(-1)
+
+
+def pvalloc(p0: c_size_t) -> c_ptr[c_void]:
+    """Libc C function `pvalloc`.
+
+    Prototype:
+        void * pvalloc(size_t)
+
+    Description:
+        Allocates memory rounded up to a page boundary.
+
+    Args:
+        p0: The size_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[c_void]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["pvalloc", c_ptr[c_void], c_size_t](p0)
+    else:
+        return null_ptr[c_void]()
+
+
+def strfromd(
+    p0: c_ptr[UInt8], p1: c_size_t, p2: c_ptr[UInt8], p3: Float64
+) -> c_int:
+    """Libc C function `strfromd`.
+
+    Prototype:
+        int strfromd(char *, size_t, const char *, double)
+
+    Description:
+        Formats a double into a string under the given format.
+
+    Args:
+        p0: The char * C takes.
+        p1: The size_t C takes.
+        p2: The const char * C takes.
+        p3: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "strfromd", c_int, c_ptr[UInt8], c_size_t, c_ptr[UInt8], Float64
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def strfromf(
+    p0: c_ptr[UInt8], p1: c_size_t, p2: c_ptr[UInt8], p3: Float32
+) -> c_int:
+    """Libc C function `strfromf`.
+
+    Prototype:
+        int strfromf(char *, size_t, const char *, float)
+
+    Description:
+        Formats a float into a string under the given format.
+
+    Args:
+        p0: The char * C takes.
+        p1: The size_t C takes.
+        p2: The const char * C takes.
+        p3: The float C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "strfromf", c_int, c_ptr[UInt8], c_size_t, c_ptr[UInt8], Float32
+        ](p0, p1, p2, p3)
     else:
         return Int32(-1)

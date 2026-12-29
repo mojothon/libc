@@ -974,3 +974,97 @@ def clock_getcpuclockid(pid: Int32, clockid: c_ptr[c_int]) -> c_int:
     return external_call["clock_getcpuclockid", c_int, Int32, c_ptr[c_int]](
         pid, clockid
     )
+
+
+struct timex:
+    """A C `struct timex`: the clock adjustments `clock_adjtime` reads and writes.
+    """
+
+    var _slots: Array[UInt64, 26]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 26](fill=0)
+
+
+def clock_adjtime(p0: Int32, p1: c_ptr[timex]) -> c_int:
+    """Libc C function `clock_adjtime`.
+
+    Prototype:
+        int clock_adjtime(__clockid_t, struct timex *)
+
+    Description:
+        Adjusts the clock named by the first argument.
+
+    Args:
+        p0: The __clockid_t C takes.
+        p1: The struct timex * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["clock_adjtime", c_int, Int32, c_ptr[timex]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def timespec_getres(p0: c_ptr[timespec], p1: c_int) -> c_int:
+    """Libc C function `timespec_getres`.
+
+    Prototype:
+        int timespec_getres(struct timespec *, int)
+
+    Description:
+        Writes the resolution of the named clock into a timespec.
+
+    Args:
+        p0: The struct timespec * C takes.
+        p1: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["timespec_getres", c_int, c_ptr[timespec], c_int](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def getdate_r(p0: c_ptr[UInt8], p1: c_ptr[tm]) -> c_int:
+    """Libc C function `getdate_r`.
+
+    Prototype:
+        int getdate_r(const char *, struct tm *)
+
+    Description:
+        Parses a date and time string into a broken-down time.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The struct tm * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["getdate_r", c_int, c_ptr[UInt8], c_ptr[tm]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)

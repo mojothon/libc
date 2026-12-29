@@ -8,6 +8,7 @@ from std.sys import CompilationTarget
 from std.memory import Pointer
 from libc.constant import c_ptr
 from libc.signal import siginfo_t
+from libc.constant import c_int
 
 
 # What `waitpid` is asked for. `WNOHANG` and `WUNTRACED` are the same

@@ -3,6 +3,22 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+- **The rest of the C library that can be asked something.** `libc.math`
+  gains the legacy aliases (`drem`, `scalb`, `significand`, `llogb`, `isinf`,
+  `isnan`) and the C23 rounding words (`fadd`..`fsub`, `ffma`, `fsqrt`,
+  `fromfp`..`ufromfpx`); `libc.wchar` the unlocked wide stream words,
+  `open_wmemstream` and the wide string words; `libc.wctype` and
+  `libc.locale` the locale object tests; `libc.unistd`, `libc.time`,
+  `libc.sys.stat`, `libc.signal` and `libc.sys.sem` the remnant process,
+  clock, signal and semaphore words; `libc.spawn` the chdir/fchdir/closefrom/
+  tcsetpgrp actions; `libc.netdb` `gethostbyaddr_r`; `libc.fstab` the
+  filesystem-table words; `libc.stdlib` `pvalloc`, `strfromd` and `strfromf`;
+  `libc.stdio` `obstack_printf`; `libc.libgen` the GNU `basename`. The words
+  that cannot be asked safely (privileged system changes, BSD remote
+  commands, asynchronous name lookups, variadic EXEC and STRFMON,
+  standard-stream WPRINTF/WSCANF) say why instead. Four `_np` pthread
+  spellings that Linux no longer exports by default are recorded as gaps.
+
 - **`libc.dlfcn` gains `dlvsym`, and `libc.fenv` gains `fegetmode`,
   `fesetmode`, `fesetexcept` and `fetestexceptflag` with `femode_t`.**
   `dlvsym` looks up a symbol at a version the loaded object names,

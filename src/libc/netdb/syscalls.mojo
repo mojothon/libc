@@ -1,3 +1,5 @@
+from libc.time import timespec
+from libc.sys.timer import sigevent
 from libc.constant import c_int
 from libc.file import FILE
 
@@ -12,6 +14,7 @@ from std.sys import CompilationTarget
 from libc.constant import c_ptr, c_size_t, c_ushort
 from libc.network import htons, ntohs
 from libc.utils import char_ptr_to_string, is_null, null_ptr, ptr_from_address
+from libc.constant import c_void
 
 
 # What `getaddrinfo` is asked to prefer. The first three are the same on
@@ -2080,6 +2083,185 @@ def getservent_r(
             c_ptr[UInt8],
             c_size_t,
             c_ptr[c_ptr[servent]],
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def gethostbyaddr_r(
+    p0: c_ptr[c_void],
+    p1: UInt32,
+    p2: c_int,
+    p3: c_ptr[hostent],
+    p4: c_ptr[UInt8],
+    p5: c_size_t,
+    p6: c_ptr[c_ptr[hostent]],
+    p7: c_ptr[c_int],
+) -> c_int:
+    """Libc C function `gethostbyaddr_r`.
+
+    Prototype:
+        int gethostbyaddr_r(const void *, __socklen_t, int, struct hostent *, char *, size_t, struct hostent **, int *)
+
+    Description:
+        Looks up a network address in the host database, reentrantly.
+
+    Args:
+        p0: The const void * C takes.
+        p1: The __socklen_t C takes.
+        p2: The int C takes.
+        p3: The struct hostent * C takes.
+        p4: The char * C takes.
+        p5: The size_t C takes.
+        p6: The struct hostent ** C takes.
+        p7: The int * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "gethostbyaddr_r",
+            c_int,
+            c_ptr[c_void],
+            UInt32,
+            c_int,
+            c_ptr[hostent],
+            c_ptr[UInt8],
+            c_size_t,
+            c_ptr[c_ptr[hostent]],
+            c_ptr[c_int],
+        ](p0, p1, p2, p3, p4, p5, p6, p7)
+    else:
+        return Int32(-1)
+
+
+struct gaicb:
+    """A C `struct gaicb`: one asynchronous lookup request."""
+
+    var _slots: Array[UInt64, 7]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 7](fill=0)
+
+
+def gai_cancel(p0: c_ptr[gaicb]) -> c_int:
+    """Libc C function `gai_cancel`.
+
+    Prototype:
+        int gai_cancel(struct gaicb *)
+
+    Description:
+        Cancels an outstanding asynchronous name lookup.
+
+    Args:
+        p0: The struct gaicb * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["gai_cancel", c_int, c_ptr[gaicb]](p0)
+    else:
+        return Int32(-1)
+
+
+def gai_error(p0: c_ptr[gaicb]) -> c_int:
+    """Libc C function `gai_error`.
+
+    Prototype:
+        int gai_error(struct gaicb *)
+
+    Description:
+        Reports the status of an asynchronous name lookup.
+
+    Args:
+        p0: The struct gaicb * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["gai_error", c_int, c_ptr[gaicb]](p0)
+    else:
+        return Int32(-1)
+
+
+def gai_suspend(
+    p0: c_ptr[c_ptr[gaicb]], p1: c_int, p2: c_ptr[timespec]
+) -> c_int:
+    """Libc C function `gai_suspend`.
+
+    Prototype:
+        int gai_suspend(const struct gaicb *const *, int, const struct timespec *)
+
+    Description:
+        Waits for one of a set of asynchronous name lookups to finish.
+
+    Args:
+        p0: The const struct gaicb *const * C takes.
+        p1: The int C takes.
+        p2: The const struct timespec * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "gai_suspend", c_int, c_ptr[c_ptr[gaicb]], c_int, c_ptr[timespec]
+        ](p0, p1, p2)
+    else:
+        return Int32(-1)
+
+
+def getaddrinfo_a(
+    p0: c_int, p1: c_ptr[c_ptr[gaicb]], p2: c_int, p3: c_ptr[sigevent]
+) -> c_int:
+    """Libc C function `getaddrinfo_a`.
+
+    Prototype:
+        int getaddrinfo_a(int, struct gaicb **, int, struct sigevent *)
+
+    Description:
+        Starts one or more asynchronous name lookups.
+
+    Args:
+        p0: The int C takes.
+        p1: The struct gaicb ** C takes.
+        p2: The int C takes.
+        p3: The struct sigevent * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getaddrinfo_a",
+            c_int,
+            c_int,
+            c_ptr[c_ptr[gaicb]],
+            c_int,
+            c_ptr[sigevent],
         ](p0, p1, p2, p3)
     else:
         return Int32(-1)

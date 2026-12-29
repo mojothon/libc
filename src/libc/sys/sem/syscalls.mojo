@@ -34,6 +34,7 @@ from std.sys import CompilationTarget
 
 from libc.constant import c_int, c_ptr, c_size_t
 from libc.sys.ipc import key_t
+from libc.time import timespec
 
 # The two commands whose fourth argument is never read, out of the seven
 # `semctl` has. `GETVAL` is one of the numbers that is numbered
@@ -174,3 +175,35 @@ def semctl(semid: c_int, number: c_int, command: c_int) -> Int32:
     return external_call["semctl", Int32, c_int, c_int, c_int](
         semid, number, command
     )
+
+
+def semtimedop(
+    p0: c_int, p1: c_ptr[sembuf], p2: c_size_t, p3: c_ptr[timespec]
+) -> c_int:
+    """Libc C function `semtimedop`.
+
+    Prototype:
+        int semtimedop(int, struct sembuf *, size_t, const struct timespec *)
+
+    Description:
+        Performs a timed operation on a System V semaphore set.
+
+    Args:
+        p0: The int C takes.
+        p1: The struct sembuf * C takes.
+        p2: The size_t C takes.
+        p3: The const struct timespec * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "semtimedop", c_int, c_int, c_ptr[sembuf], c_size_t, c_ptr[timespec]
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)

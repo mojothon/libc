@@ -836,3 +836,135 @@ def posix_spawnattr_setschedparam(
         ](attr, schedparam)
     else:
         return c_int(-1)
+
+
+def posix_spawn_file_actions_addchdir_np(
+    p0: c_ptr[posix_spawn_file_actions_t], p1: c_ptr[UInt8]
+) -> c_int:
+    """Libc C function `posix_spawn_file_actions_addchdir_np`.
+
+    Prototype:
+        int posix_spawn_file_actions_addchdir_np(posix_spawn_file_actions_t *, const char *)
+
+    Description:
+        Adds a file action to a spawn file actions object.
+
+    Args:
+        p0: The posix_spawn_file_actions_t * C takes.
+        p1: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "posix_spawn_file_actions_addchdir_np",
+            c_int,
+            c_ptr[posix_spawn_file_actions_t],
+            c_ptr[UInt8],
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def posix_spawn_file_actions_addclosefrom_np(
+    p0: c_ptr[posix_spawn_file_actions_t], p1: c_int
+) -> c_int:
+    """Libc C function `posix_spawn_file_actions_addclosefrom_np`.
+
+    Prototype:
+        int posix_spawn_file_actions_addclosefrom_np(posix_spawn_file_actions_t *, int)
+
+    Description:
+        Adds a file action to a spawn file actions object.
+
+    Args:
+        p0: The posix_spawn_file_actions_t * C takes.
+        p1: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "posix_spawn_file_actions_addclosefrom_np",
+            c_int,
+            c_ptr[posix_spawn_file_actions_t],
+            c_int,
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def posix_spawn_file_actions_addfchdir_np(
+    p0: c_ptr[posix_spawn_file_actions_t], p1: c_int
+) -> c_int:
+    """Libc C function `posix_spawn_file_actions_addfchdir_np`.
+
+    Prototype:
+        int posix_spawn_file_actions_addfchdir_np(posix_spawn_file_actions_t *, int)
+
+    Description:
+        Adds a file action to a spawn file actions object.
+
+    Args:
+        p0: The posix_spawn_file_actions_t * C takes.
+        p1: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "posix_spawn_file_actions_addfchdir_np",
+            c_int,
+            c_ptr[posix_spawn_file_actions_t],
+            c_int,
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def posix_spawn_file_actions_addtcsetpgrp_np(
+    p0: c_ptr[posix_spawn_file_actions_t], p1: c_int
+) -> c_int:
+    """Libc C function `posix_spawn_file_actions_addtcsetpgrp_np`.
+
+    Prototype:
+        int posix_spawn_file_actions_addtcsetpgrp_np(posix_spawn_file_actions_t *, int)
+
+    Description:
+        Adds a file action to a spawn file actions object.
+
+    Args:
+        p0: The posix_spawn_file_actions_t * C takes.
+        p1: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "posix_spawn_file_actions_addtcsetpgrp_np",
+            c_int,
+            c_ptr[posix_spawn_file_actions_t],
+            c_int,
+        ](p0, p1)
+    else:
+        return Int32(-1)

@@ -8,6 +8,8 @@ from std.sys import CompilationTarget
 from std.memory import Pointer
 from libc.constant import c_ptr
 from libc.utils import ptr_from_address
+from libc.constant import c_int
+from libc.utils import null_ptr
 
 
 # The signal numbers, which is how `kill` and `craise` are told which one.
@@ -1311,3 +1313,120 @@ struct siginfo_t:
             through, and `Int` of it is the number that was sent.
         """
         return ptr_from_address[UInt8](Int(self._u64(SIGINFO_VALUE_OFFSET)))
+
+
+def gsignal(p0: c_int) -> c_int:
+    """Libc C function `gsignal`.
+
+    Prototype:
+        int gsignal(int)
+
+    Description:
+        Raises a signal by its number and returns the old action.
+
+    Args:
+        p0: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["gsignal", c_int, c_int](p0)
+    else:
+        return Int32(-1)
+
+
+def ssignal(p0: c_int, p1: c_ptr[UInt8]) -> c_ptr[UInt8]:
+    """Libc C function `ssignal`.
+
+    Prototype:
+        __sighandler_t ssignal(int, __sighandler_t)
+
+    Description:
+        Sets the action for a signal and returns the old action.
+
+    Args:
+        p0: The int C takes.
+        p1: The __sighandler_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[UInt8]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["ssignal", c_ptr[UInt8], c_int, c_ptr[UInt8]](
+            p0, p1
+        )
+    else:
+        return null_ptr[UInt8]()
+
+
+struct sigstack_t:
+    """A C `struct sigstack`: the old alternate signal stack description."""
+
+    var _slots: Array[UInt64, 2]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 2](fill=0)
+
+
+def sigstack(p0: c_ptr[sigstack_t], p1: c_ptr[sigstack_t]) -> c_int:
+    """Libc C function `sigstack`.
+
+    Prototype:
+        int sigstack(struct sigstack *, struct sigstack *)
+
+    Description:
+        Sets or reads the alternate signal stack.
+
+    Args:
+        p0: The struct sigstack * C takes.
+        p1: The struct sigstack * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "sigstack", c_int, c_ptr[sigstack_t], c_ptr[sigstack_t]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def tgkill(p0: Int32, p1: Int32, p2: c_int) -> c_int:
+    """Libc C function `tgkill`.
+
+    Prototype:
+        int tgkill(__pid_t, __pid_t, int)
+
+    Description:
+        Sends a signal to a specific thread of a process.
+
+    Args:
+        p0: The __pid_t C takes.
+        p1: The __pid_t C takes.
+        p2: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["tgkill", c_int, Int32, Int32, c_int](p0, p1, p2)
+    else:
+        return Int32(-1)

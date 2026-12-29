@@ -130,6 +130,7 @@ from test_wctype import main as run_wctype
 from test_wordexp import main as run_wordexp
 from test_xattr import main as run_xattr
 from test_version import main as run_version
+from test_remaining import main as run_remaining
 
 
 def main() raises:
@@ -265,4 +266,5 @@ def main() raises:
     run_xattr()
     run_version()
     run_clearenv()
+    run_remaining()
     print("all tests passed")

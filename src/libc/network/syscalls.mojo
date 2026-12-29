@@ -10,6 +10,8 @@ from libc.utils import null_ptr
 # ----------------------------------
 from std.ffi import external_call
 from libc.constant import *
+from libc.constant import c_ushort
+from libc.sys.socket import socketaddr
 
 
 def htonl(hostlong: c_uint) -> c_uint:
@@ -1168,5 +1170,497 @@ def isfdtype(p0: c_int, p1: c_int) -> c_int:
     """
     comptime if not CompilationTarget.is_macos():
         return external_call["isfdtype", c_int, c_int, c_int](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def getsourcefilter(
+    p0: c_int,
+    p1: UInt32,
+    p2: c_ptr[socketaddr],
+    p3: UInt32,
+    p4: c_ptr[UInt32],
+    p5: c_ptr[UInt32],
+    p6: c_ptr[sockaddr_storage],
+) -> c_int:
+    """Libc C function `getsourcefilter`.
+
+    Prototype:
+        int getsourcefilter(int, uint32_t, const struct sockaddr *, socklen_t, uint32_t *, uint32_t *, struct sockaddr_storage *)
+
+    Description:
+        Reads the multicast source filter of a socket.
+
+    Args:
+        p0: The int C takes.
+        p1: The uint32_t C takes.
+        p2: The const struct sockaddr * C takes.
+        p3: The socklen_t C takes.
+        p4: The uint32_t * C takes.
+        p5: The uint32_t * C takes.
+        p6: The struct sockaddr_storage * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "getsourcefilter",
+            c_int,
+            c_int,
+            UInt32,
+            c_ptr[socketaddr],
+            UInt32,
+            c_ptr[UInt32],
+            c_ptr[UInt32],
+            c_ptr[sockaddr_storage],
+        ](p0, p1, p2, p3, p4, p5, p6)
+    else:
+        return Int32(-1)
+
+
+struct sockaddr_storage:
+    """A C `struct sockaddr_storage`: room for any socket address."""
+
+    var _slots: Array[UInt64, 16]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 16](fill=0)
+
+
+def setsourcefilter(
+    p0: c_int,
+    p1: UInt32,
+    p2: c_ptr[socketaddr],
+    p3: UInt32,
+    p4: UInt32,
+    p5: UInt32,
+    p6: c_ptr[sockaddr_storage],
+) -> c_int:
+    """Libc C function `setsourcefilter`.
+
+    Prototype:
+        int setsourcefilter(int, uint32_t, const struct sockaddr *, socklen_t, uint32_t, uint32_t, const struct sockaddr_storage *)
+
+    Description:
+        Sets the multicast source filter of a socket.
+
+    Args:
+        p0: The int C takes.
+        p1: The uint32_t C takes.
+        p2: The const struct sockaddr * C takes.
+        p3: The socklen_t C takes.
+        p4: The uint32_t C takes.
+        p5: The uint32_t C takes.
+        p6: The const struct sockaddr_storage * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "setsourcefilter",
+            c_int,
+            c_int,
+            UInt32,
+            c_ptr[socketaddr],
+            UInt32,
+            UInt32,
+            UInt32,
+            c_ptr[sockaddr_storage],
+        ](p0, p1, p2, p3, p4, p5, p6)
+    else:
+        return Int32(-1)
+
+
+def rcmd(
+    p0: c_ptr[c_ptr[UInt8]],
+    p1: c_ushort,
+    p2: c_ptr[UInt8],
+    p3: c_ptr[UInt8],
+    p4: c_ptr[UInt8],
+    p5: c_ptr[c_int],
+) -> c_int:
+    """Libc C function `rcmd`.
+
+    Prototype:
+        int rcmd(char **, short unsigned int, const char *, const char *, const char *, int *)
+
+    Description:
+        Executes a command on a remote host.
+
+    Args:
+        p0: The char ** C takes.
+        p1: The short unsigned int C takes.
+        p2: The const char * C takes.
+        p3: The const char * C takes.
+        p4: The const char * C takes.
+        p5: The int * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "rcmd",
+            c_int,
+            c_ptr[c_ptr[UInt8]],
+            c_ushort,
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_ptr[c_int],
+        ](p0, p1, p2, p3, p4, p5)
+    else:
+        return Int32(-1)
+
+
+def rcmd_af(
+    p0: c_ptr[c_ptr[UInt8]],
+    p1: c_ushort,
+    p2: c_ptr[UInt8],
+    p3: c_ptr[UInt8],
+    p4: c_ptr[UInt8],
+    p5: c_ptr[c_int],
+    p6: UInt16,
+) -> c_int:
+    """Libc C function `rcmd_af`.
+
+    Prototype:
+        int rcmd_af(char **, short unsigned int, const char *, const char *, const char *, int *, sa_family_t)
+
+    Description:
+        Executes a command on a remote host with an address family.
+
+    Args:
+        p0: The char ** C takes.
+        p1: The short unsigned int C takes.
+        p2: The const char * C takes.
+        p3: The const char * C takes.
+        p4: The const char * C takes.
+        p5: The int * C takes.
+        p6: The sa_family_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "rcmd_af",
+            c_int,
+            c_ptr[c_ptr[UInt8]],
+            c_ushort,
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_ptr[c_int],
+            UInt16,
+        ](p0, p1, p2, p3, p4, p5, p6)
+    else:
+        return Int32(-1)
+
+
+def rexec(
+    p0: c_ptr[c_ptr[UInt8]],
+    p1: c_int,
+    p2: c_ptr[UInt8],
+    p3: c_ptr[UInt8],
+    p4: c_ptr[UInt8],
+    p5: c_ptr[c_int],
+) -> c_int:
+    """Libc C function `rexec`.
+
+    Prototype:
+        int rexec(char **, int, const char *, const char *, const char *, int *)
+
+    Description:
+        Executes a command on a remote host with authentication.
+
+    Args:
+        p0: The char ** C takes.
+        p1: The int C takes.
+        p2: The const char * C takes.
+        p3: The const char * C takes.
+        p4: The const char * C takes.
+        p5: The int * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "rexec",
+            c_int,
+            c_ptr[c_ptr[UInt8]],
+            c_int,
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_ptr[c_int],
+        ](p0, p1, p2, p3, p4, p5)
+    else:
+        return Int32(-1)
+
+
+def rexec_af(
+    p0: c_ptr[c_ptr[UInt8]],
+    p1: c_int,
+    p2: c_ptr[UInt8],
+    p3: c_ptr[UInt8],
+    p4: c_ptr[UInt8],
+    p5: c_ptr[c_int],
+    p6: UInt16,
+) -> c_int:
+    """Libc C function `rexec_af`.
+
+    Prototype:
+        int rexec_af(char **, int, const char *, const char *, const char *, int *, sa_family_t)
+
+    Description:
+        Executes a command on a remote host with authentication and an address family.
+
+    Args:
+        p0: The char ** C takes.
+        p1: The int C takes.
+        p2: The const char * C takes.
+        p3: The const char * C takes.
+        p4: The const char * C takes.
+        p5: The int * C takes.
+        p6: The sa_family_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "rexec_af",
+            c_int,
+            c_ptr[c_ptr[UInt8]],
+            c_int,
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            c_ptr[c_int],
+            UInt16,
+        ](p0, p1, p2, p3, p4, p5, p6)
+    else:
+        return Int32(-1)
+
+
+def iruserok(
+    p0: UInt32, p1: c_int, p2: c_ptr[UInt8], p3: c_ptr[UInt8]
+) -> c_int:
+    """Libc C function `iruserok`.
+
+    Prototype:
+        int iruserok(uint32_t, int, const char *, const char *)
+
+    Description:
+        Checks a remote host's IPv4 address against the local trust file.
+
+    Args:
+        p0: The uint32_t C takes.
+        p1: The int C takes.
+        p2: The const char * C takes.
+        p3: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "iruserok", c_int, UInt32, c_int, c_ptr[UInt8], c_ptr[UInt8]
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def iruserok_af(
+    p0: c_ptr[c_void], p1: c_int, p2: c_ptr[UInt8], p3: c_ptr[UInt8], p4: UInt16
+) -> c_int:
+    """Libc C function `iruserok_af`.
+
+    Prototype:
+        int iruserok_af(const void *, int, const char *, const char *, sa_family_t)
+
+    Description:
+        Checks a remote host's address against the local trust file.
+
+    Args:
+        p0: The const void * C takes.
+        p1: The int C takes.
+        p2: The const char * C takes.
+        p3: The const char * C takes.
+        p4: The sa_family_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "iruserok_af",
+            c_int,
+            c_ptr[c_void],
+            c_int,
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            UInt16,
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def ruserok(
+    p0: c_ptr[UInt8], p1: c_int, p2: c_ptr[UInt8], p3: c_ptr[UInt8]
+) -> c_int:
+    """Libc C function `ruserok`.
+
+    Prototype:
+        int ruserok(const char *, int, const char *, const char *)
+
+    Description:
+        Checks a remote host name against the local trust file.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The int C takes.
+        p2: The const char * C takes.
+        p3: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "ruserok", c_int, c_ptr[UInt8], c_int, c_ptr[UInt8], c_ptr[UInt8]
+        ](p0, p1, p2, p3)
+    else:
+        return Int32(-1)
+
+
+def ruserok_af(
+    p0: c_ptr[UInt8], p1: c_int, p2: c_ptr[UInt8], p3: c_ptr[UInt8], p4: UInt16
+) -> c_int:
+    """Libc C function `ruserok_af`.
+
+    Prototype:
+        int ruserok_af(const char *, int, const char *, const char *, sa_family_t)
+
+    Description:
+        Checks a remote host name against the local trust file with an address family.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The int C takes.
+        p2: The const char * C takes.
+        p3: The const char * C takes.
+        p4: The sa_family_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "ruserok_af",
+            c_int,
+            c_ptr[UInt8],
+            c_int,
+            c_ptr[UInt8],
+            c_ptr[UInt8],
+            UInt16,
+        ](p0, p1, p2, p3, p4)
+    else:
+        return Int32(-1)
+
+
+def rresvport(p0: c_ptr[c_int]) -> c_int:
+    """Libc C function `rresvport`.
+
+    Prototype:
+        int rresvport(int *)
+
+    Description:
+        Obtains a socket bound to a privileged port.
+
+    Args:
+        p0: The int * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["rresvport", c_int, c_ptr[c_int]](p0)
+    else:
+        return Int32(-1)
+
+
+def rresvport_af(p0: c_ptr[c_int], p1: UInt16) -> c_int:
+    """Libc C function `rresvport_af`.
+
+    Prototype:
+        int rresvport_af(int *, sa_family_t)
+
+    Description:
+        Obtains a socket bound to a privileged port in an address family.
+
+    Args:
+        p0: The int * C takes.
+        p1: The sa_family_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["rresvport_af", c_int, c_ptr[c_int], UInt16](
+            p0, p1
+        )
     else:
         return Int32(-1)

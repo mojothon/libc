@@ -21,6 +21,7 @@ from libc.constant import c_ptr
 # with `ldiv` reading `long` in one module and `Int64` in the other.
 from libc.inttypes import imaxabs, imaxdiv, imaxdiv_t
 from libc.stdlib import abs, labs, ldiv, ldiv_t, lldiv, lldiv_t
+from libc.constant import c_uint, c_long
 
 
 # -------------------------------------------------------
@@ -4232,3 +4233,697 @@ def fminimum_mag_numf(p0: Float32, p1: Float32) -> Float32:
         )
     else:
         return 0.0
+
+
+def drem(p0: Float64, p1: Float64) -> Float64:
+    """Libc C function `drem`.
+
+    Prototype:
+        double drem(double, double)
+
+    Description:
+        The C math function drem.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["drem", Float64, Float64, Float64](p0, p1)
+    else:
+        return 0.0
+
+
+def dremf(p0: Float32, p1: Float32) -> Float32:
+    """Libc C function `dremf`.
+
+    Prototype:
+        float dremf(float, float)
+
+    Description:
+        The C math function dremf.
+
+    Args:
+        p0: The float C takes.
+        p1: The float C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["dremf", Float32, Float32, Float32](p0, p1)
+    else:
+        return 0.0
+
+
+def scalb(p0: Float64, p1: Float64) -> Float64:
+    """Libc C function `scalb`.
+
+    Prototype:
+        double scalb(double, double)
+
+    Description:
+        The C math function scalb.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["scalb", Float64, Float64, Float64](p0, p1)
+    else:
+        return 0.0
+
+
+def scalbf(p0: Float32, p1: Float32) -> Float32:
+    """Libc C function `scalbf`.
+
+    Prototype:
+        float scalbf(float, float)
+
+    Description:
+        The C math function scalbf.
+
+    Args:
+        p0: The float C takes.
+        p1: The float C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["scalbf", Float32, Float32, Float32](p0, p1)
+    else:
+        return 0.0
+
+
+def significand(p0: Float64) -> Float64:
+    """Libc C function `significand`.
+
+    Prototype:
+        double significand(double)
+
+    Description:
+        The C math function significand.
+
+    Args:
+        p0: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["significand", Float64, Float64](p0)
+    else:
+        return 0.0
+
+
+def significandf(p0: Float32) -> Float32:
+    """Libc C function `significandf`.
+
+    Prototype:
+        float significandf(float)
+
+    Description:
+        The C math function significandf.
+
+    Args:
+        p0: The float C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["significandf", Float32, Float32](p0)
+    else:
+        return 0.0
+
+
+def llogb(p0: Float64) -> c_long:
+    """Libc C function `llogb`.
+
+    Prototype:
+        long int llogb(double)
+
+    Description:
+        The C math function llogb.
+
+    Args:
+        p0: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with c_long(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["llogb", c_long, Float64](p0)
+    else:
+        return c_long(0)
+
+
+def llogbf(p0: Float32) -> c_long:
+    """Libc C function `llogbf`.
+
+    Prototype:
+        long int llogbf(float)
+
+    Description:
+        The C math function llogbf.
+
+    Args:
+        p0: The float C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with c_long(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["llogbf", c_long, Float32](p0)
+    else:
+        return c_long(0)
+
+
+def isinf(p0: Float64) -> c_int:
+    """Libc C function `isinf`.
+
+    Prototype:
+        int isinf(double)
+
+    Description:
+        The C math function isinf.
+
+    Args:
+        p0: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["isinf", c_int, Float64](p0)
+    else:
+        return Int32(-1)
+
+
+def isinff(p0: Float32) -> c_int:
+    """Libc C function `isinff`.
+
+    Prototype:
+        int isinff(float)
+
+    Description:
+        The C math function isinff.
+
+    Args:
+        p0: The float C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["isinff", c_int, Float32](p0)
+    else:
+        return Int32(-1)
+
+
+def isnan(p0: Float64) -> c_int:
+    """Libc C function `isnan`.
+
+    Prototype:
+        int isnan(double)
+
+    Description:
+        The C math function isnan.
+
+    Args:
+        p0: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["isnan", c_int, Float64](p0)
+    else:
+        return Int32(-1)
+
+
+def isnanf(p0: Float32) -> c_int:
+    """Libc C function `isnanf`.
+
+    Prototype:
+        int isnanf(float)
+
+    Description:
+        The C math function isnanf.
+
+    Args:
+        p0: The float C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["isnanf", c_int, Float32](p0)
+    else:
+        return Int32(-1)
+
+
+def fadd(p0: Float64, p1: Float64) -> Float32:
+    """Libc C function `fadd`.
+
+    Prototype:
+        float fadd(double, double)
+
+    Description:
+        The C math function fadd.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fadd", Float32, Float64, Float64](p0, p1)
+    else:
+        return 0.0
+
+
+def fdiv(p0: Float64, p1: Float64) -> Float32:
+    """Libc C function `fdiv`.
+
+    Prototype:
+        float fdiv(double, double)
+
+    Description:
+        The C math function fdiv.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fdiv", Float32, Float64, Float64](p0, p1)
+    else:
+        return 0.0
+
+
+def ffma(p0: Float64, p1: Float64, p2: Float64) -> Float32:
+    """Libc C function `ffma`.
+
+    Prototype:
+        float ffma(double, double, double)
+
+    Description:
+        The C math function ffma.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+        p2: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["ffma", Float32, Float64, Float64, Float64](
+            p0, p1, p2
+        )
+    else:
+        return 0.0
+
+
+def fmul(p0: Float64, p1: Float64) -> Float32:
+    """Libc C function `fmul`.
+
+    Prototype:
+        float fmul(double, double)
+
+    Description:
+        The C math function fmul.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fmul", Float32, Float64, Float64](p0, p1)
+    else:
+        return 0.0
+
+
+def fsqrt(p0: Float64) -> Float32:
+    """Libc C function `fsqrt`.
+
+    Prototype:
+        float fsqrt(double)
+
+    Description:
+        The C math function fsqrt.
+
+    Args:
+        p0: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fsqrt", Float32, Float64](p0)
+    else:
+        return 0.0
+
+
+def fsub(p0: Float64, p1: Float64) -> Float32:
+    """Libc C function `fsub`.
+
+    Prototype:
+        float fsub(double, double)
+
+    Description:
+        The C math function fsub.
+
+    Args:
+        p0: The double C takes.
+        p1: The double C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with 0.0 and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fsub", Float32, Float64, Float64](p0, p1)
+    else:
+        return 0.0
+
+
+def fromfp(p0: Float64, p1: c_int, p2: c_uint) -> Int64:
+    """Libc C function `fromfp`.
+
+    Prototype:
+        __intmax_t fromfp(double, int, unsigned int)
+
+    Description:
+        The C math function fromfp.
+
+    Args:
+        p0: The double C takes.
+        p1: The int C takes.
+        p2: The unsigned int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int64(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fromfp", Int64, Float64, c_int, c_uint](
+            p0, p1, p2
+        )
+    else:
+        return Int64(0)
+
+
+def fromfpf(p0: Float32, p1: c_int, p2: c_uint) -> Int64:
+    """Libc C function `fromfpf`.
+
+    Prototype:
+        __intmax_t fromfpf(float, int, unsigned int)
+
+    Description:
+        The C math function fromfpf.
+
+    Args:
+        p0: The float C takes.
+        p1: The int C takes.
+        p2: The unsigned int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int64(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fromfpf", Int64, Float32, c_int, c_uint](
+            p0, p1, p2
+        )
+    else:
+        return Int64(0)
+
+
+def fromfpx(p0: Float64, p1: c_int, p2: c_uint) -> Int64:
+    """Libc C function `fromfpx`.
+
+    Prototype:
+        __intmax_t fromfpx(double, int, unsigned int)
+
+    Description:
+        The C math function fromfpx.
+
+    Args:
+        p0: The double C takes.
+        p1: The int C takes.
+        p2: The unsigned int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int64(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fromfpx", Int64, Float64, c_int, c_uint](
+            p0, p1, p2
+        )
+    else:
+        return Int64(0)
+
+
+def fromfpxf(p0: Float32, p1: c_int, p2: c_uint) -> Int64:
+    """Libc C function `fromfpxf`.
+
+    Prototype:
+        __intmax_t fromfpxf(float, int, unsigned int)
+
+    Description:
+        The C math function fromfpxf.
+
+    Args:
+        p0: The float C takes.
+        p1: The int C takes.
+        p2: The unsigned int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int64(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fromfpxf", Int64, Float32, c_int, c_uint](
+            p0, p1, p2
+        )
+    else:
+        return Int64(0)
+
+
+def ufromfp(p0: Float64, p1: c_int, p2: c_uint) -> UInt64:
+    """Libc C function `ufromfp`.
+
+    Prototype:
+        __uintmax_t ufromfp(double, int, unsigned int)
+
+    Description:
+        The C math function ufromfp.
+
+    Args:
+        p0: The double C takes.
+        p1: The int C takes.
+        p2: The unsigned int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with UInt64(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["ufromfp", UInt64, Float64, c_int, c_uint](
+            p0, p1, p2
+        )
+    else:
+        return UInt64(0)
+
+
+def ufromfpf(p0: Float32, p1: c_int, p2: c_uint) -> UInt64:
+    """Libc C function `ufromfpf`.
+
+    Prototype:
+        __uintmax_t ufromfpf(float, int, unsigned int)
+
+    Description:
+        The C math function ufromfpf.
+
+    Args:
+        p0: The float C takes.
+        p1: The int C takes.
+        p2: The unsigned int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with UInt64(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["ufromfpf", UInt64, Float32, c_int, c_uint](
+            p0, p1, p2
+        )
+    else:
+        return UInt64(0)
+
+
+def ufromfpx(p0: Float64, p1: c_int, p2: c_uint) -> UInt64:
+    """Libc C function `ufromfpx`.
+
+    Prototype:
+        __uintmax_t ufromfpx(double, int, unsigned int)
+
+    Description:
+        The C math function ufromfpx.
+
+    Args:
+        p0: The double C takes.
+        p1: The int C takes.
+        p2: The unsigned int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with UInt64(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["ufromfpx", UInt64, Float64, c_int, c_uint](
+            p0, p1, p2
+        )
+    else:
+        return UInt64(0)
+
+
+def ufromfpxf(p0: Float32, p1: c_int, p2: c_uint) -> UInt64:
+    """Libc C function `ufromfpxf`.
+
+    Prototype:
+        __uintmax_t ufromfpxf(float, int, unsigned int)
+
+    Description:
+        The C math function ufromfpxf.
+
+    Args:
+        p0: The float C takes.
+        p1: The int C takes.
+        p2: The unsigned int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with UInt64(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["ufromfpxf", UInt64, Float32, c_int, c_uint](
+            p0, p1, p2
+        )
+    else:
+        return UInt64(0)

@@ -7,6 +7,7 @@ from std.ffi import external_call
 from std.sys import CompilationTarget
 
 from libc.constant import c_ptr
+from libc.utils import null_ptr
 
 
 # glibc's `<libgen.h>` does not declare `basename` at all: it declares
@@ -88,3 +89,28 @@ def dirname(path: c_ptr[UInt8]) -> c_ptr[UInt8]:
         `char *dirname(char *path)`.
     """
     return external_call["dirname", c_ptr[UInt8], c_ptr[UInt8]](path)
+
+
+def gnu_basename(p0: c_ptr[UInt8]) -> c_ptr[UInt8]:
+    """Libc GNU `basename`: the last component of a path, without copying the argument.
+
+    Prototype:
+        char * basename(const char *)
+
+    Description:
+        Returns the last component of a path name.
+
+    Args:
+        p0: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[UInt8]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["basename", c_ptr[UInt8], c_ptr[UInt8]](p0)
+    else:
+        return null_ptr[UInt8]()

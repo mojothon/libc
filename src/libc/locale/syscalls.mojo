@@ -7,6 +7,7 @@ from std.ffi import external_call
 from std.sys import CompilationTarget
 
 from libc.constant import c_ptr
+from libc.constant import c_size_t
 
 # The categories are numbered differently on the two platforms: glibc counts
 # from `LC_CTYPE` and Darwin from `LC_ALL`, and Darwin's then run in BSD's
@@ -281,3 +282,69 @@ def uselocale(locobj: locale_t) -> locale_t:
         hold; use `null_ptr[Locale]()` and `setlocale` instead.
     """
     return external_call["uselocale", locale_t, locale_t](locobj)
+
+
+def strfmon(p0: c_ptr[UInt8], p1: c_size_t, p2: c_ptr[UInt8]) -> Int64:
+    """Libc C function `strfmon`.
+
+    Prototype:
+        ssize_t strfmon(char *, size_t, const char *)
+
+    Description:
+        Formats a monetary amount into a string.
+
+    Args:
+        p0: The char * C takes.
+        p1: The size_t C takes.
+        p2: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int64(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "strfmon", Int64, c_ptr[UInt8], c_size_t, c_ptr[UInt8]
+        ](p0, p1, p2)
+    else:
+        return Int64(0)
+
+
+def strfmon_l(
+    p0: c_ptr[UInt8], p1: c_size_t, p2: locale_t, p3: c_ptr[UInt8]
+) -> Int64:
+    """Libc C function `strfmon_l`.
+
+    Prototype:
+        ssize_t strfmon_l(char *, size_t, locale_t, const char *)
+
+    Description:
+        Formats a monetary amount into a string under the given locale.
+
+    Args:
+        p0: The char * C takes.
+        p1: The size_t C takes.
+        p2: The locale_t C takes.
+        p3: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int64(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "strfmon_l",
+            Int64,
+            c_ptr[UInt8],
+            c_size_t,
+            locale_t,
+            c_ptr[UInt8],
+        ](p0, p1, p2, p3)
+    else:
+        return Int64(0)

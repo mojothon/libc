@@ -21,6 +21,8 @@ from libc.constant import (
 from libc.file import FILE
 from libc.locale import locale_t
 from libc.time import tm
+from libc.constant import c_int, c_size_t, c_ptr
+from libc.utils import null_ptr
 
 
 struct mbstate_t:
@@ -2745,3 +2747,484 @@ def putwchar_unlocked(p0: c_wchar) -> c_wint:
         return external_call["putwchar_unlocked", c_wint, c_wchar](p0)
     else:
         return Int32(-1)
+
+
+def fgetwc_unlocked(p0: c_ptr[FILE]) -> c_wint:
+    """Libc C function `fgetwc_unlocked`.
+
+    Prototype:
+        wint_t fgetwc_unlocked(__FILE *)
+
+    Description:
+        The unlocked C wide-character stream function fgetwc_unlocked.
+
+    Args:
+        p0: The __FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fgetwc_unlocked", c_wint, c_ptr[FILE]](p0)
+    else:
+        return Int32(-1)
+
+
+def fgetws_unlocked(
+    p0: c_ptr[c_wchar], p1: c_int, p2: c_ptr[FILE]
+) -> c_ptr[c_wchar]:
+    """Libc C function `fgetws_unlocked`.
+
+    Prototype:
+        wchar_t * fgetws_unlocked(wchar_t *, int, __FILE *)
+
+    Description:
+        The unlocked C wide-character stream function fgetws_unlocked.
+
+    Args:
+        p0: The wchar_t * C takes.
+        p1: The int C takes.
+        p2: The __FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[c_wchar]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fgetws_unlocked",
+            c_ptr[c_wchar],
+            c_ptr[c_wchar],
+            c_int,
+            c_ptr[FILE],
+        ](p0, p1, p2)
+    else:
+        return null_ptr[c_wchar]()
+
+
+def fputwc_unlocked(p0: c_wchar, p1: c_ptr[FILE]) -> c_wint:
+    """Libc C function `fputwc_unlocked`.
+
+    Prototype:
+        wint_t fputwc_unlocked(wchar_t, __FILE *)
+
+    Description:
+        The unlocked C wide-character stream function fputwc_unlocked.
+
+    Args:
+        p0: The wchar_t C takes.
+        p1: The __FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fputwc_unlocked", c_wint, c_wchar, c_ptr[FILE]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def fputws_unlocked(p0: c_ptr[c_wchar], p1: c_ptr[FILE]) -> c_int:
+    """Libc C function `fputws_unlocked`.
+
+    Prototype:
+        int fputws_unlocked(const wchar_t *, __FILE *)
+
+    Description:
+        The unlocked C wide-character stream function fputws_unlocked.
+
+    Args:
+        p0: The const wchar_t * C takes.
+        p1: The __FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "fputws_unlocked", c_int, c_ptr[c_wchar], c_ptr[FILE]
+        ](p0, p1)
+    else:
+        return Int32(-1)
+
+
+def getwc_unlocked(p0: c_ptr[FILE]) -> c_wint:
+    """Libc C function `getwc_unlocked`.
+
+    Prototype:
+        wint_t getwc_unlocked(__FILE *)
+
+    Description:
+        The unlocked C wide-character stream function getwc_unlocked.
+
+    Args:
+        p0: The __FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["getwc_unlocked", c_wint, c_ptr[FILE]](p0)
+    else:
+        return Int32(-1)
+
+
+def putwc_unlocked(p0: c_wchar, p1: c_ptr[FILE]) -> c_wint:
+    """Libc C function `putwc_unlocked`.
+
+    Prototype:
+        wint_t putwc_unlocked(wchar_t, __FILE *)
+
+    Description:
+        The unlocked C wide-character stream function putwc_unlocked.
+
+    Args:
+        p0: The wchar_t C takes.
+        p1: The __FILE * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["putwc_unlocked", c_wint, c_wchar, c_ptr[FILE]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def open_wmemstream(
+    p0: c_ptr[c_ptr[c_wchar]], p1: c_ptr[c_size_t]
+) -> c_ptr[FILE]:
+    """Libc C function `open_wmemstream`.
+
+    Prototype:
+        __FILE * open_wmemstream(wchar_t **, size_t *)
+
+    Description:
+        Opens a wide-character memory stream.
+
+    Args:
+        p0: The wchar_t ** C takes.
+        p1: The size_t * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[FILE]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "open_wmemstream",
+            c_ptr[FILE],
+            c_ptr[c_ptr[c_wchar]],
+            c_ptr[c_size_t],
+        ](p0, p1)
+    else:
+        return null_ptr[FILE]()
+
+
+def fwprintf(p0: c_ptr[FILE], p1: c_ptr[c_wchar]) -> c_int:
+    """Libc C function `fwprintf`.
+
+    Prototype:
+        int fwprintf(__FILE *, const wchar_t *)
+
+    Description:
+        Formats wide characters into a stream.
+
+    Args:
+        p0: The __FILE * C takes.
+        p1: The const wchar_t * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fwprintf", c_int, c_ptr[FILE], c_ptr[c_wchar]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def fwscanf(p0: c_ptr[FILE], p1: c_ptr[c_wchar]) -> c_int:
+    """Libc C function `fwscanf`.
+
+    Prototype:
+        int fwscanf(__FILE *, const wchar_t *)
+
+    Description:
+        Reads formatted wide characters from a stream.
+
+    Args:
+        p0: The __FILE * C takes.
+        p1: The const wchar_t * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["fwscanf", c_int, c_ptr[FILE], c_ptr[c_wchar]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def swscanf(p0: c_ptr[c_wchar], p1: c_ptr[c_wchar]) -> c_int:
+    """Libc C function `swscanf`.
+
+    Prototype:
+        int swscanf(const wchar_t *, const wchar_t *)
+
+    Description:
+        Reads formatted wide characters from a string.
+
+    Args:
+        p0: The const wchar_t * C takes.
+        p1: The const wchar_t * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["swscanf", c_int, c_ptr[c_wchar], c_ptr[c_wchar]](
+            p0, p1
+        )
+    else:
+        return Int32(-1)
+
+
+def wprintf(p0: c_ptr[c_wchar]) -> c_int:
+    """Libc C function `wprintf`.
+
+    Prototype:
+        int wprintf(const wchar_t *)
+
+    Description:
+        Formats wide characters onto standard output.
+
+    Args:
+        p0: The const wchar_t * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["wprintf", c_int, c_ptr[c_wchar]](p0)
+    else:
+        return Int32(-1)
+
+
+def wscanf(p0: c_ptr[c_wchar]) -> c_int:
+    """Libc C function `wscanf`.
+
+    Prototype:
+        int wscanf(const wchar_t *)
+
+    Description:
+        Reads formatted wide characters from standard input.
+
+    Args:
+        p0: The const wchar_t * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["wscanf", c_int, c_ptr[c_wchar]](p0)
+    else:
+        return Int32(-1)
+
+
+def wcschrnul(p0: c_ptr[c_wchar], p1: c_wchar) -> c_ptr[c_wchar]:
+    """Libc C function `wcschrnul`.
+
+    Prototype:
+        wchar_t * wcschrnul(const wchar_t *, wchar_t)
+
+    Description:
+        Finds a wide character in a string, treating the terminator as part of it.
+
+    Args:
+        p0: The const wchar_t * C takes.
+        p1: The wchar_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[c_wchar]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "wcschrnul", c_ptr[c_wchar], c_ptr[c_wchar], c_wchar
+        ](p0, p1)
+    else:
+        return null_ptr[c_wchar]()
+
+
+def wcstoq(p0: c_ptr[c_wchar], p1: c_ptr[c_ptr[c_wchar]], p2: c_int) -> Int64:
+    """Libc C function `wcstoq`.
+
+    Prototype:
+        long long int wcstoq(const wchar_t *, wchar_t **, int)
+
+    Description:
+        Converts a wide string to a signed long long.
+
+    Args:
+        p0: The const wchar_t * C takes.
+        p1: The wchar_t ** C takes.
+        p2: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int64(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "wcstoq", Int64, c_ptr[c_wchar], c_ptr[c_ptr[c_wchar]], c_int
+        ](p0, p1, p2)
+    else:
+        return Int64(0)
+
+
+def wcstouq(p0: c_ptr[c_wchar], p1: c_ptr[c_ptr[c_wchar]], p2: c_int) -> UInt64:
+    """Libc C function `wcstouq`.
+
+    Prototype:
+        long long unsigned int wcstouq(const wchar_t *, wchar_t **, int)
+
+    Description:
+        Converts a wide string to an unsigned long long.
+
+    Args:
+        p0: The const wchar_t * C takes.
+        p1: The wchar_t ** C takes.
+        p2: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with UInt64(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "wcstouq", UInt64, c_ptr[c_wchar], c_ptr[c_ptr[c_wchar]], c_int
+        ](p0, p1, p2)
+    else:
+        return UInt64(0)
+
+
+def wcswcs(p0: c_ptr[c_wchar], p1: c_ptr[c_wchar]) -> c_ptr[c_wchar]:
+    """Libc C function `wcswcs`.
+
+    Prototype:
+        wchar_t * wcswcs(const wchar_t *, const wchar_t *)
+
+    Description:
+        Finds a wide substring in a wide string.
+
+    Args:
+        p0: The const wchar_t * C takes.
+        p1: The const wchar_t * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[c_wchar]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "wcswcs", c_ptr[c_wchar], c_ptr[c_wchar], c_ptr[c_wchar]
+        ](p0, p1)
+    else:
+        return null_ptr[c_wchar]()
+
+
+def wmempcpy(
+    p0: c_ptr[c_wchar], p1: c_ptr[c_wchar], p2: c_size_t
+) -> c_ptr[c_wchar]:
+    """Libc C function `wmempcpy`.
+
+    Prototype:
+        wchar_t * wmempcpy(wchar_t *, const wchar_t *, size_t)
+
+    Description:
+        Copies wide characters and returns the end of the result.
+
+    Args:
+        p0: The wchar_t * C takes.
+        p1: The const wchar_t * C takes.
+        p2: The size_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with null_ptr[c_wchar]() and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "wmempcpy", c_ptr[c_wchar], c_ptr[c_wchar], c_ptr[c_wchar], c_size_t
+        ](p0, p1, p2)
+    else:
+        return null_ptr[c_wchar]()

@@ -6,6 +6,8 @@
 from std.ffi import external_call
 from libc.constant import *
 from libc.locale import locale_t
+from std.sys import CompilationTarget
+from libc.constant import c_int
 
 
 @inline(.nodebug)
@@ -692,3 +694,79 @@ def toascii(c: Int32) -> Int32:
         Fn signature: `int toascii(int c)`.
     """
     return external_call["toascii", Int32, Int32](c)
+
+
+def fast_tolower(p0: c_int) -> c_int:
+    """Libc C function `_tolower`.
+
+    Prototype:
+        int _tolower(int)
+
+    Description:
+        Lowercases a byte with the C locale's fast conversion.
+
+    Args:
+        p0: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["_tolower", c_int, c_int](p0)
+    else:
+        return Int32(-1)
+
+
+def fast_toupper(p0: c_int) -> c_int:
+    """Libc C function `_toupper`.
+
+    Prototype:
+        int _toupper(int)
+
+    Description:
+        Uppercases a byte with the C locale's fast conversion.
+
+    Args:
+        p0: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["_toupper", c_int, c_int](p0)
+    else:
+        return Int32(-1)
+
+
+def isctype(p0: c_int, p1: c_int) -> c_int:
+    """Libc C function `isctype`.
+
+    Prototype:
+        int isctype(int, int)
+
+    Description:
+        Tests a character against the bit mask of a character class.
+
+    Args:
+        p0: The int C takes.
+        p1: The int C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["isctype", c_int, c_int, c_int](p0, p1)
+    else:
+        return Int32(-1)

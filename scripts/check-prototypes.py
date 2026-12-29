@@ -89,6 +89,15 @@ HEADERS = [
 # A function is allowed to call a symbol C spells differently, but only
 # when that is the point of it, and the reason goes here.
 ALIASES: dict[str, str] = {
+    # A leading underscore is Mojo's way of saying a name is private to
+    # the module, so C's `_tolower` and `_toupper` cannot be spelled as
+    # themselves and are spelled out instead.
+    "fast_tolower": "_tolower",
+    "fast_toupper": "_toupper",
+    # `basename` is already bound under the POSIX spelling, which leaves
+    # the argument alone; the GNU spelling trims the path in place and
+    # needs a name of its own here.
+    "gnu_basename": "basename",
     # `gamma` is the name SVID used, and what it named is the logarithm
     # of the gamma function: it is `lgamma` under its old name, which is
     # why `gamma(5)` answers 3.178 and not 24. `tgamma` is the gamma
@@ -158,6 +167,11 @@ RETURN_EXCEPTIONS = {
     "signal",
     "sigset",
     "sysv_signal",
+    # `ssignal` says the same word in the old System V spelling.
+    "ssignal",
+    # `wctrans_l` answers with a `wctrans_t`, which is a pointer to the
+    # locale's mapping table, and the binding says so.
+    "wctrans_l",
 }
 
 # (symbol, argument position) pairs that pass something other than what C
@@ -493,6 +507,9 @@ INTISH = (
 # and is an address like any other, so passing a pointer for one is right.
 OPAQUE_C = {
     "__compar_fn_t", "__compar_d_fn_t", "__sighandler_t", "va_list",
+    # `wctrans_t` is a pointer to the mapping table in glibc, hidden
+    # behind a typedef the header never shows as a `*`.
+    "wctrans_t",
     "__va_list_tag", "mbstate_t", "fenv_t", "fexcept_t", "FILE",
 }
 INT_WORDS = {"char", "short", "int", "long", "signed", "unsigned", "_Bool"}
@@ -755,6 +772,9 @@ SPELLED_DIFFERENTLY = {
     # name mean both in a package, so the struct carries the `_t` that C's own
     # users write anyway.
     "sigaction_t": "sigaction",
+    # `sigstack` is a function and a struct in C, and Mojo keeps one name
+    # for one thing, so the struct carries the `_t`.
+    "sigstack_t": "sigstack",
 }
 
 

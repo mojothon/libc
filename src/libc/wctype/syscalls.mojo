@@ -1,3 +1,5 @@
+from libc.locale import locale_t
+
 # -----------------------------------
 # author: llango
 # email: rontomai@gmail.com
@@ -7,6 +9,8 @@ from std.ffi import external_call
 from std.sys import CompilationTarget
 
 from libc.constant import c_int, c_ptr
+from libc.constant import c_size_t, c_wint
+from libc.utils import null_ptr
 
 # glibc hands back a pointer into a table it keeps; Darwin hands back a small
 # number. That is the one type in this header the two platforms have to be
@@ -127,3 +131,117 @@ def iswctype(c: c_int, desc: UInt64) -> c_int:
         would have to be set first, and this package does not set one.
     """
     return external_call["iswctype", c_int, c_int, UInt64](c, desc)
+
+
+def iswctype_l(p0: c_wint, p1: c_size_t, p2: locale_t) -> c_int:
+    """Libc C function `iswctype_l`.
+
+    Prototype:
+        int iswctype_l(wint_t, wctype_t, locale_t)
+
+    Description:
+        Tests a wide character against a class in the given locale.
+
+    Args:
+        p0: The wint_t C takes.
+        p1: The wctype_t C takes.
+        p2: The locale_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["iswctype_l", c_int, c_wint, c_size_t, locale_t](
+            p0, p1, p2
+        )
+    else:
+        return Int32(-1)
+
+
+def towctrans_l(p0: c_wint, p1: c_ptr[UInt8], p2: locale_t) -> c_wint:
+    """Libc C function `towctrans_l`.
+
+    Prototype:
+        wint_t towctrans_l(wint_t, wctrans_t, locale_t)
+
+    Description:
+        Maps a wide character through a mapping in the given locale.
+
+    Args:
+        p0: The wint_t C takes.
+        p1: The wctrans_t C takes.
+        p2: The locale_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "towctrans_l", c_wint, c_wint, c_ptr[UInt8], locale_t
+        ](p0, p1, p2)
+    else:
+        return Int32(-1)
+
+
+def wctrans_l(p0: c_ptr[UInt8], p1: locale_t) -> c_ptr[UInt8]:
+    """Libc C function `wctrans_l`.
+
+    Prototype:
+        wctrans_t wctrans_l(const char *, locale_t)
+
+    Description:
+        Looks up a wide character mapping in the given locale.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The locale_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with a null pointer.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["wctrans_l", c_ptr[UInt8], c_ptr[UInt8], locale_t](
+            p0, p1
+        )
+    else:
+        return null_ptr[UInt8]()
+
+
+def wctype_l(p0: c_ptr[UInt8], p1: locale_t) -> c_size_t:
+    """Libc C function `wctype_l`.
+
+    Prototype:
+        wctype_t wctype_l(const char *, locale_t)
+
+    Description:
+        Looks up a wide character class in the given locale.
+
+    Args:
+        p0: The const char * C takes.
+        p1: The locale_t C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with c_size_t(0) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call["wctype_l", c_size_t, c_ptr[UInt8], locale_t](
+            p0, p1
+        )
+    else:
+        return c_size_t(0)

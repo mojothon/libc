@@ -835,3 +835,32 @@ def statx(
         Int32,
         c_ptr[Statx],
     ](dirfd, pathname, flags, mask, statxbuf)
+
+
+def futimesat(p0: c_int, p1: c_ptr[UInt8], p2: c_ptr[timeval]) -> c_int:
+    """Libc C function `futimesat`.
+
+    Prototype:
+        int futimesat(int, const char *, const struct timeval *)
+
+    Description:
+        Changes the access and modification times of a path relative to a directory.
+
+    Args:
+        p0: The int C takes.
+        p1: The const char * C takes.
+        p2: The const struct timeval * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "futimesat", c_int, c_int, c_ptr[UInt8], c_ptr[timeval]
+        ](p0, p1, p2)
+    else:
+        return Int32(-1)

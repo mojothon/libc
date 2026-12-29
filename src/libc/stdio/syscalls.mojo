@@ -1459,3 +1459,40 @@ def fopencookie(
         ](p0, p1, p2)
     else:
         return null_ptr[FILE]()
+
+
+struct obstack:
+    """A C `struct obstack`: the bytes the obstack calls grow into."""
+
+    var _slots: Array[UInt64, 11]
+
+    def __init__(out self):
+        self._slots = Array[UInt64, 11](fill=0)
+
+
+def obstack_printf(p0: c_ptr[obstack], p1: c_ptr[UInt8]) -> c_int:
+    """Libc C function `obstack_printf`.
+
+    Prototype:
+        int obstack_printf(struct obstack *, const char *)
+
+    Description:
+        Formats into an obstack.
+
+    Args:
+        p0: The struct obstack * C takes.
+        p1: The const char * C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "obstack_printf", c_int, c_ptr[obstack], c_ptr[UInt8]
+        ](p0, p1)
+    else:
+        return Int32(-1)

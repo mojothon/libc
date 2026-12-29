@@ -1144,3 +1144,41 @@ def fts_set(p0: c_ptr[FTS], p1: c_ptr[FTSENT], p2: c_int) -> c_int:
     return external_call["fts_set", c_int, c_ptr[FTS], c_ptr[FTSENT], c_int](
         p0, p1, p2
     )
+
+
+comptime dirent64 = dirent
+
+
+def readdir64_r(
+    p0: c_ptr[DIR], p1: c_ptr[dirent64], p2: c_ptr[c_ptr[dirent64]]
+) -> c_int:
+    """Libc C function `readdir64_r`.
+
+    Prototype:
+        int readdir64_r(DIR *, struct dirent64 *, struct dirent64 **)
+
+    Description:
+        Reads the next large-file directory entry, reentrantly.
+
+    Args:
+        p0: The DIR * C takes.
+        p1: The struct dirent64 * C takes.
+        p2: The struct dirent64 ** C takes.
+
+    Returns:
+        What C answers.
+
+    Notes:
+        A glibc word; Darwin's library has no symbol behind it, so
+        there the asking is answered with Int32(-1) and nothing is written.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "readdir64_r",
+            c_int,
+            c_ptr[DIR],
+            c_ptr[dirent64],
+            c_ptr[c_ptr[dirent64]],
+        ](p0, p1, p2)
+    else:
+        return Int32(-1)
