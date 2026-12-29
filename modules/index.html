@@ -783,12 +783,12 @@ platform gaps are named at the bottom.</p>
 <tr>
 <td><code>libc.math</code></td>
 <td><code>&lt;math.h&gt;</code></td>
-<td>151</td>
+<td>174</td>
 </tr>
 <tr>
 <td><code>libc.stdlib</code></td>
 <td><code>&lt;stdlib.h&gt;</code></td>
-<td>106</td>
+<td>121</td>
 </tr>
 <tr>
 <td><code>libc.float</code></td>
@@ -853,7 +853,7 @@ platform gaps are named at the bottom.</p>
 <tr>
 <td><code>libc.sys.mman</code></td>
 <td><code>&lt;sys/mman.h&gt;</code></td>
-<td>19</td>
+<td>24</td>
 </tr>
 <tr>
 <td><code>libc.sys.sigqueue</code></td>
@@ -923,7 +923,7 @@ platform gaps are named at the bottom.</p>
 <tr>
 <td><code>libc.stdio</code></td>
 <td><code>&lt;stdio.h&gt;</code> output, buffering, pipes</td>
-<td>48</td>
+<td>59</td>
 </tr>
 <tr>
 <td><code>libc.complex</code></td>
@@ -958,12 +958,12 @@ platform gaps are named at the bottom.</p>
 <tr>
 <td><code>libc.search</code></td>
 <td><code>&lt;search.h&gt;</code></td>
-<td>21</td>
+<td>25</td>
 </tr>
 <tr>
 <td><code>libc.dirent</code></td>
 <td><code>&lt;dirent.h&gt;</code></td>
-<td>37</td>
+<td>48</td>
 </tr>
 <tr>
 <td><code>libc.sys.wait</code></td>
@@ -983,22 +983,22 @@ platform gaps are named at the bottom.</p>
 <tr>
 <td><code>libc.network</code></td>
 <td><code>&lt;arpa/inet.h&gt;</code> byte order and address conversion</td>
-<td>16</td>
+<td>41</td>
 </tr>
 <tr>
 <td><code>libc.netdb</code></td>
 <td><code>&lt;netdb.h&gt;</code> name and service lookup</td>
-<td>66</td>
+<td>82</td>
 </tr>
 <tr>
 <td><code>libc.netif</code></td>
 <td><code>&lt;net/if.h&gt;</code> interface names and numbers</td>
-<td>15</td>
+<td>17</td>
 </tr>
 <tr>
 <td><code>libc.regex</code></td>
 <td><code>&lt;regex.h&gt;</code> POSIX regular expressions</td>
-<td>31</td>
+<td>41</td>
 </tr>
 <tr>
 <td><code>libc.glob</code></td>
@@ -1008,7 +1008,7 @@ platform gaps are named at the bottom.</p>
 <tr>
 <td><code>libc.grp</code></td>
 <td><code>&lt;grp.h&gt;</code> the group database</td>
-<td>15</td>
+<td>19</td>
 </tr>
 <tr>
 <td><code>libc.ttys</code></td>
@@ -1073,7 +1073,7 @@ platform gaps are named at the bottom.</p>
 <tr>
 <td><code>libc.wchar</code></td>
 <td><code>&lt;wchar.h&gt;</code></td>
-<td>100</td>
+<td>102</td>
 </tr>
 <tr>
 <td><code>libc.wordexp</code></td>
@@ -1121,14 +1121,14 @@ platform gaps are named at the bottom.</p>
 | <code>libc.sys.auxv</code> | <code>&lt;sys/auxv.h&gt;</code> | 3 |
 | <code>libc.sys.io</code> | <code>&lt;sys/io.h&gt;</code> the ports of the machine | 2 |
 | <code>libc.errno</code> | <code>&lt;errno.h&gt;</code> | 6 |
-| <code>libc.pwd</code> | <code>&lt;pwd.h&gt;</code> | 19 |
+| <code>libc.pwd</code> | <code>&lt;pwd.h&gt;</code> | 22 |
 | <code>libc.termios</code> | <code>&lt;termios.h&gt;</code> how a terminal line is set | 59 |
 | <code>libc.tcp</code> | <code>&lt;netinet/tcp.h&gt;</code> the options a connection keeps | 4 |
 | <code>libc.sys.un</code> | <code>&lt;sys/un.h&gt;</code> an address that is a path | 4 |
 | <code>libc.sys.ipc</code> | <code>&lt;sys/ipc.h&gt;</code> keys for System V objects | 9 |
 | <code>libc.sys.msg</code> | <code>&lt;sys/msg.h&gt;</code> message queues | 6 |
 | <code>libc.utmpx</code> | <code>&lt;utmpx.h&gt;</code> who is logged in, and where | 29 |
-| <code>libc.utmp</code> | <code>&lt;utmp.h&gt;</code> the older login records | 2 |
+| <code>libc.utmp</code> | <code>&lt;utmp.h&gt;</code> the older login records | 18 |
 | <code>libc.fstab</code> | <code>&lt;fstab.h&gt;</code> the file system table | 2 |
 | <code>libc.gnu</code> | <code>&lt;gnu/libc-version.h&gt;</code> the GNU library naming itself | 2 |
 | <code>libc.constant</code> | C type aliases and constants | — |
@@ -1178,7 +1178,7 @@ already own; see the note at the top of <code>src/libc/stdio/syscalls.mojo</code
 structs the ABI actually passes; <code>long double complex</code> is left out because
 Mojo has no 80-bit type.</p>
 <h2 id="what-the-suite-does-not-ask">What the suite does not ask<a class="headerlink" href="#what-the-suite-does-not-ask" title="Permanent link">&para;</a></h2>
-<p>Three bindings are not asked anything, and the reason is about the call rather
+<p>Seventeen bindings are not asked anything, and the reason is about the call rather
 than about the suite:</p>
 <ul>
 <li><code>ioctl</code> is variadic, and its third argument is the address that nearly every
@@ -1203,7 +1203,7 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1368 bindings are asked something, and the 3 that are not have a reason.
+<p>1487 bindings are asked something, and the 17 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.</p>
@@ -1907,11 +1907,36 @@ other platform's C library has no such call.</p>
   of which eventfd's counter is the other half, and Darwin answers the same
   need with kqueue, which is a different call with different answers.</li>
 </ul>
-<p>Linux asks 238 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 354 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
 without a guard, which is the list being paid.</p>
+<ul>
+<li><code>fmaximum</code>, <code>fmaximum_mag</code>, <code>fmaximum_mag_num</code>, <code>fmaximum_mag_numf</code>, <code>fmaximum_magf</code>, <code>fmaximum_num</code>, <code>fmaximum_numf</code>, <code>fmaximumf</code>, <code>fminimum</code>, <code>fminimum_mag</code>, <code>fminimum_mag_num</code>, <code>fminimum_mag_numf</code>, <code>fminimum_magf</code>, <code>fminimum_num</code>, <code>fminimum_numf</code>, <code>fminimumf</code>, <code>j0f</code>, <code>j1f</code>, <code>jnf</code>, <code>sincosf</code>, <code>y0f</code>, <code>y1f</code>, <code>ynf</code> -- the math words asked under a Linux guard only</li>
+<li><code>pkey_alloc</code>, <code>pkey_free</code>, <code>pkey_mprotect</code> -- the pkey words asked under a Linux guard only</li>
+<li><code>fflush_unlocked</code>, <code>fgetc_unlocked</code>, <code>fgets_unlocked</code>, <code>fopencookie</code>, <code>fputc_unlocked</code>, <code>fputs_unlocked</code>, <code>fread_unlocked</code>, <code>fwrite_unlocked</code>, <code>getwchar_unlocked</code>, <code>putwchar_unlocked</code>, <code>tmpnam_r</code> -- the stdio words asked under a Linux guard only</li>
+<li><code>bindresvport</code>, <code>inet6_opt_append</code>, <code>inet6_opt_find</code>, <code>inet6_opt_finish</code>, <code>inet6_opt_get_val</code>, <code>inet6_opt_init</code>, <code>inet6_opt_next</code>, <code>inet6_opt_set_val</code>, <code>inet6_option_space</code>, <code>inet6_rth_add</code>, <code>inet6_rth_getaddr</code>, <code>inet6_rth_init</code>, <code>inet6_rth_reverse</code>, <code>inet6_rth_segments</code>, <code>inet6_rth_space</code> -- the inet6 words asked under a Linux guard only</li>
+<li><code>fts64_children</code>, <code>fts64_close</code>, <code>fts64_open</code>, <code>fts64_read</code>, <code>fts64_set</code>, <code>fts_children</code>, <code>fts_read</code>, <code>fts_set</code> -- the fts words asked under a Linux guard only</li>
+<li><code>drand48_r</code>, <code>erand48_r</code>, <code>hcreate_r</code>, <code>hdestroy_r</code>, <code>hsearch_r</code>, <code>initstate_r</code>, <code>jrand48_r</code>, <code>lcong48_r</code>, <code>lrand48_r</code>, <code>mrand48_r</code>, <code>nrand48_r</code>, <code>random_r</code>, <code>seed48_r</code>, <code>setstate_r</code>, <code>srand48_r</code>, <code>srandom_r</code> -- the random words asked under a Linux guard only</li>
+<li><code>getutent</code>, <code>getutent_r</code>, <code>getutid</code>, <code>getutid_r</code>, <code>getutline</code>, <code>getutline_r</code>, <code>getutmp</code>, <code>getutmpx</code>, <code>utmpname</code> -- the utmp words asked under a Linux guard only</li>
+<li><code>fgetgrent</code>, <code>fgetgrent_r</code>, <code>fgetpwent</code>, <code>fgetpwent_r</code>, <code>getgrent_r</code>, <code>gethostbyname2_r</code>, <code>gethostbyname_r</code>, <code>gethostent_r</code>, <code>getnetbyaddr_r</code>, <code>getnetbyname_r</code>, <code>getnetent_r</code>, <code>getnetgrent_r</code>, <code>getprotobyname_r</code>, <code>getprotobynumber_r</code>, <code>getprotoent_r</code>, <code>getrpcbyname_r</code>, <code>getrpcbynumber_r</code>, <code>getrpcent_r</code>, <code>getservbyname_r</code>, <code>getservbyport_r</code>, <code>getservent_r</code>, <code>putgrent</code>, <code>putpwent</code> -- the db words asked under a Linux guard only</li>
+<li>
+<p><code>re_compile_fastmap</code>, <code>re_compile_pattern</code>, <code>re_match</code>, <code>re_match_2</code>, <code>re_search</code>, <code>re_search_2</code>, <code>re_set_registers</code>, <code>re_set_syntax</code> -- the regex words asked under a Linux guard only</p>
+</li>
+<li>
+<p><code>getpass</code> reads a password from the controlling terminal or standard input,
+  which would steal the input the suite's own child-process tests expect.</p>
+</li>
+<li><code>inet6_option_init</code>, <code>inet6_option_append</code>, <code>inet6_option_next</code>,
+  <code>inet6_option_find</code> and <code>inet6_option_alloc</code> are glibc's obsolete option
+  words: they never fill in the control-message pointer, so asking them
+  anything ends in a fault.</li>
+<li><code>pkey_get</code> and <code>pkey_set</code> use protection-key instructions that are absent
+  on some processors, where asking ends the process with an illegal instruction.</li>
+<li><code>login</code>, <code>logout</code>, <code>logwtmp</code>, <code>pututline</code>, <code>updwtmp</code> and <code>updwtmpx</code> write
+  to the system login-record database, which a test must not touch.</li>
+</ul>
 
 
 
