@@ -957,6 +957,15 @@ def test_the_reentrant_database_lookups() raises:
         var domain = null_ptr[c_ptr[UInt8]]()
         rc = getnetgrent_r(host, user, domain, buf, 8192)
         assert_true(rc >= 0, "getnetgrent_r answers")
+        # Every one of these walks holds a stdio stream inside libc, and
+        # leaving one open hands a borrowed FILE* to a forked child whose
+        # fcloseall is supposed to start from a clean table.
+        endhostent()
+        endservent()
+        endprotoent()
+        endnetent()
+        endrpcent()
+        endnetgrent()
         buf.unsafe_free()
         err.unsafe_free()
         he.unsafe_free()
@@ -986,5 +995,5 @@ def main() raises:
     test_the_host_database_read_row_by_row()
     test_a_host_asked_for_by_name_answers_with_the_kind_it_was_asked_by()
     test_the_resolver_says_what_a_number_meant()
-    print("test_netdb: ok")
     test_the_reentrant_database_lookups()
+    print("test_netdb: ok")

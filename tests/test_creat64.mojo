@@ -3,7 +3,7 @@ from std.sys import CompilationTarget
 from std.testing import assert_equal, assert_true
 
 from libc.fcntl import creat64
-from libc.unistd import eaccess, unlink
+from libc.unistd import close, eaccess, unlink
 
 
 def test_the_wide_word_lays_it_down() raises:
@@ -46,6 +46,7 @@ def test_the_wide_word_lays_it_down() raises:
             "what the asking laid down, it may read",
         )
         assert_equal(unlink(path), 0, "and the name is taken away")
+        assert_equal(close(fd), 0, "and the descriptor is given back")
         path.unsafe_free()
 
 

@@ -154,6 +154,7 @@ def test_the_group_stream_words() raises:
         assert_equal(fclose(f2), 0, "and its stream closes")
         var eg = getgrent_r(unsafe_alloc[group](1), buf, 4096, result)
         assert_true(eg == 0 or eg == 34, "getgrent_r answers")
+        endgrent()
         var sink = fopen(
             string_to_char_ptr("/dev/null"), string_to_char_ptr("w")
         )
@@ -169,5 +170,5 @@ def main() raises:
     test_a_name_asks_for_the_row_the_database_already_gave()
     test_a_name_that_is_not_there_answers_null()
     test_the_reentrant_pair_puts_the_row_in_the_caller_s_room()
-    print("test_grp: ok")
     test_the_group_stream_words()
+    print("test_grp: ok")

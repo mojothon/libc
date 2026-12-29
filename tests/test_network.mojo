@@ -394,6 +394,6 @@ def main() raises:
     test_the_bytes_go_on_the_wire_one_way_and_are_counted_the_other()
     test_an_address_taken_apart_and_put_back_together()
     test_an_nsap_address_there_and_back()
-    print("test_network: ok")
     test_the_ipv6_option_and_route_words()
     test_a_descriptor_type_is_asked()
+    print("test_network: ok")

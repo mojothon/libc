@@ -990,5 +990,5 @@ def main() raises:
     test_the_c23_magnitude_choice()
     test_the_c23_canonical_and_payloads()
     test_the_c23_total_order()
-    print("test_math: ok")
     test_the_bessel_float_and_extremum_words()
+    print("test_math: ok")

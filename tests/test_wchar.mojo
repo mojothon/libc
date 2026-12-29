@@ -1668,5 +1668,5 @@ def main() raises:
     test_how_many_columns_a_character_takes()
     test_getwchar_reads_what_stdin_is_made_of()
     test_putwchar_writes_to_a_stdout_made_wide()
-    print("test_wchar: ok")
     test_unlocked_wide_character_words()
+    print("test_wchar: ok")

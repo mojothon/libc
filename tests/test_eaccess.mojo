@@ -4,7 +4,7 @@ from std.testing import assert_equal, assert_true
 
 from libc.errno import get_errno, set_errno
 from libc.fcntl import creat
-from libc.unistd import eaccess, unlink
+from libc.unistd import close, eaccess, unlink
 
 
 def test_what_the_asking_may_do() raises:
@@ -61,6 +61,7 @@ def test_what_the_asking_may_do() raises:
             "and it may write what it laid down",
         )
         assert_equal(unlink(laid), 0, "and the name is taken away")
+        assert_equal(close(fd), 0, "and the descriptor is given back")
         var nothing = unsafe_alloc[UInt8](21)
         # the name "/tmp/no_such_asking_path", laid in bytes
         var gone = [

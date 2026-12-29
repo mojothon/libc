@@ -343,5 +343,5 @@ def main() raises:
     test_whoever_is_running_is_in_the_database()
     test_the_reentrant_pair_puts_the_user_in_the_caller_s_room()
     test_the_fields_the_two_structs_do_not_share()
-    print("pwd ok")
     test_the_password_stream_words()
+    print("pwd ok")

@@ -569,5 +569,5 @@ def main() raises:
     test_the_table_that_keeps_no_order()
     test_hsearch()
     test_queue()
-    print("test_search: ok")
     test_the_reentrant_hash_table()
+    print("test_search: ok")

@@ -342,5 +342,5 @@ def main() raises:
     test_reg_newline_decides_whether_the_caret_sees_the_lines()
     test_a_pattern_that_will_not_compile_says_which_one_it_is()
     test_what_is_kept_is_what_is_asked_after()
-    print("test_regex: ok")
     test_the_gnu_regex_words()
+    print("test_regex: ok")

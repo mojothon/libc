@@ -924,5 +924,5 @@ def main() raises:
     test_the_tree_walked()
     test_the_wide_room_walk()
     test_the_tree_walked()
-    print("test_dirent: ok")
     test_the_fts_entry_and_large_file_words()
+    print("test_dirent: ok")
