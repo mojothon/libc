@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A standard C library binding for the Mojo programming language.">
+        <meta name="description" content="Mojo bindings for the C standard library, POSIX and Linux system calls - 1600+ C symbols, one sub-package per header, verified against C prototypes on Linux and macOS.">
       
       
         <meta name="author" content="llango">
@@ -752,9 +752,17 @@ libc.unistd    libc.dirent     libc.time       libc.signal
 libc.pthread   libc.network    libc.sys.*      ...
 </code></pre></div>
 <h2 id="status">Status<a class="headerlink" href="#status" title="Permanent link">&para;</a></h2>
-<p>The package is developed against <strong>Mojo 1.1.0</strong> and is published to the
-<code>mojo-force</code> channel on <a href="https://prefix.dev">prefix.dev</a>. It is exercised on
-Linux (x86-64) and macOS (Apple silicon).</p>
+<p>The package targets <strong>Mojo <code>&gt;=1.2.0,&lt;2</code></strong> (<code>libc.__version__</code> is <code>0.14.6</code>) and
+is published to the <code>mojo-force</code> channel on <a href="https://prefix.dev">prefix.dev</a>.
+CI exercises the full test suite on Linux x86-64, Linux aarch64, and macOS
+Apple silicon, alongside prototype, test, layout, mutation and release checks.</p>
+<p>The binding surface is complete for what can be called safely and portably:
+<strong>1,601 distinct C symbols</strong> in <strong>1,614 calls</strong> across <strong>90 header-backed
+sub-packages</strong>. Every call is checked against the C prototype it comes from,
+and every binding is either exercised by a test or carries a written reason why
+a test cannot ask it. See <a href="modules/">Modules</a> for the per-header inventory,
+the 51 unasked calls and their reasons, and the calls each platform asks alone;
+see <a href="beyond-c/">Beyond C</a> for what is here that C does not have.</p>
 <h2 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">libc.math</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="n">sqrt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">libc.string</span><span class="w"> </span><span class="kn">import</span><span class="w"> </span><span class="n">strlen</span>

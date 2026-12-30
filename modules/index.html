@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="A standard C library binding for the Mojo programming language.">
+        <meta name="description" content="Mojo bindings for the C standard library, POSIX and Linux system calls - 1600+ C symbols, one sub-package per header, verified against C prototypes on Linux and macOS.">
       
       
         <meta name="author" content="llango">
@@ -1299,35 +1299,37 @@ rather than about the suite:</p>
   anonymous arguments on the stack instead: what the callee reads is a slot
   nobody wrote. <code>FIONREAD</code> through this binding answers 0 on Apple silicon and
   leaves the integer it was asked about untouched. It is the same wall that
-  makes the call that opens a file here be openat rather than open.</li>
+  makes the call that opens a file here be openat rather than open. It is
+  not known to be broken; it is simply not asked.</li>
+<li><code>atexit</code> and <code>at_quick_exit</code> are the sayings of the going, and a just-in-time
+  run looks their names up in vain: this machine's C library keeps them in
+  what stands beside it and links them from there, which a built form asks and
+  this run cannot. The going they say -- quick exit, whose name the library
+  does hand over -- is asked, and the sayings are in the package on purpose.</li>
+<li><code>pthread_kill_other_threads_np</code> is the old GNU word for ending every other
+  thread in the process before an exec. The GNU C library declares no header
+  prototype for it and keeps the symbol at a non-default version only, so
+  neither a just-in-time lookup nor an ordinary compiled link finds it without
+  naming that version outright; asking it would also end the suite's own
+  worker threads. Its three robust-mutex neighbours in <code>&lt;pthread.h&gt;</code> had the
+  same non-default version, but there the default-version POSIX names reach
+  the same functions and are bound under the GNU spellings instead.</li>
 </ul>
-<p>It is not known to be broken; it is simply not asked.
-- <code>atexit</code> and <code>at_quick_exit</code> are the sayings of the going, and a just-in-time run
-  looks their names up in vain: this machine's C library keeps them in what stands
-  beside it and links them from there, which a built form asks and this run cannot.
-  The going they say -- quick exit, whose name the library does hand over -- is
-  asked, and the sayings are in the package on purpose.
-  - <code>pthread_kill_other_threads_np</code> is the old GNU word for ending every other
-    thread in the process before an exec. The GNU C library declares no header
-    prototype for it and keeps the symbol at a non-default version only, so
-    neither a just-in-time lookup nor an ordinary compiled link finds it without
-    naming that version outright; asking it would also end the suite's own
-    worker threads. Its three robust-mutex neighbours in <code>&lt;pthread.h&gt;</code> had the
-    same non-default version, but there the default-version POSIX names reach
-    the same functions and are bound under the GNU spellings instead.</p>
-<p>The wide putwchar call used to be on this list, on the reading that a fork only hands a
-child the stream the suite has already oriented. That was wrong twice over:
-the C library exports its standard output as a variable that the dynamic
-loader reaches, and reopening that stream starts it over -- unoriented, and
-pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
-a pipe, reopens, turns the stream wide, and only then makes the wide write
-gets a real wide standard output to write to, and the pipe receives what
-the call wrote. The reasons on this page are claims, and claims get tested.</p>
+<p>The wide putwchar call used to be on this list, on the reading that a fork
+only hands a child the stream the suite has already oriented. That was wrong
+twice over: the C library exports its standard output as a variable that the
+dynamic loader reaches, and reopening that stream starts it over -- unoriented,
+and pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
+a pipe, reopens, turns the stream wide, and only then makes the wide write gets
+a real wide standard output to write to, and the pipe receives what the call
+wrote. The reasons on this page are claims, and claims get tested.</p>
+<ul>
+<li><code>clock_adjtime</code>, <code>execl</code>, <code>execle</code>, <code>execlp</code>, <code>gai_cancel</code>, <code>gai_error</code>, <code>gai_suspend</code>, <code>getaddrinfo_a</code>, <code>getdate_r</code>, <code>gsignal</code>, <code>iruserok</code>, <code>iruserok_af</code>, <code>mount</code>, <code>obstack_printf</code>, <code>pthread_kill_other_threads_np</code>, <code>rcmd</code>, <code>rcmd_af</code>, <code>rexec</code>, <code>rexec_af</code>, <code>rresvport</code>, <code>rresvport_af</code>, <code>ruserok</code>, <code>ruserok_af</code>, <code>setgroups</code>, <code>setlogin</code>, <code>setsourcefilter</code>, <code>settimeofday</code>, <code>strfmon</code>, <code>strfmon_l</code>, <code>umount</code>, <code>umount2</code>, <code>wprintf</code>, <code>wscanf</code>, <code>getsourcefilter</code> -- not asked, for the reasons named in the script</li>
+</ul>
 <p>1554 bindings are asked something, and the 51 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
-the run as soon as it says a call is not asked and a test starts asking it.
-- <code>clock_adjtime</code>, <code>execl</code>, <code>execle</code>, <code>execlp</code>, <code>gai_cancel</code>, <code>gai_error</code>, <code>gai_suspend</code>, <code>getaddrinfo_a</code>, <code>getdate_r</code>, <code>gsignal</code>, <code>iruserok</code>, <code>iruserok_af</code>, <code>mount</code>, <code>obstack_printf</code>, <code>pthread_kill_other_threads_np</code>, <code>rcmd</code>, <code>rcmd_af</code>, <code>rexec</code>, <code>rexec_af</code>, <code>rresvport</code>, <code>rresvport_af</code>, <code>ruserok</code>, <code>ruserok_af</code>, <code>setgroups</code>, <code>setlogin</code>, <code>setsourcefilter</code>, <code>settimeofday</code>, <code>strfmon</code>, <code>strfmon_l</code>, <code>umount</code>, <code>umount2</code>, <code>wprintf</code>, <code>wscanf</code>, <code>getsourcefilter</code> -- not asked, for the reasons named in the script</p>
+the run as soon as it says a call is not asked and a test starts asking it.</p>
 <h2 id="what-the-built-form-asks">What the built form asks<a class="headerlink" href="#what-the-built-form-asks" title="Permanent link">&para;</a></h2>
 <p><code>pthread_atfork</code> registers the three fork handlers and answers 0, and no
 test of this suite can ask it: the just-in-time run every test goes
