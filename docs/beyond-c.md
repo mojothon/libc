@@ -2,7 +2,7 @@
 
 This is a binding, so what it can call is a subset of what C can call and
 will stay that way. What can be counted exactly is how much is here: this
-binds 1600 C symbols, every one checked against the header it comes from. C
+binds 1601 C symbols, every one checked against the header it comes from. C
 offers more, and calling more of it is not what this is for.
 
 How much of what C offers that is, is not a number that holds still. `nm -D
@@ -1066,10 +1066,10 @@ workflow's own words now saying so.
 The nearest thing to this that is not this: [rust-lang/libc](
 https://github.com/rust-lang/libc). It binds the same C and implements
 none of it, which is what this does too. Four of its Linux files declare
-681 C functions (`unix/mod.rs`, `unix/linux_like/mod.rs`,
-`unix/linux_like/linux/mod.rs` and `unix/linux_like/linux/gnu/mod.rs`,
-counted as the `pub fn` declarations in them, read both on the day this
-was counted and today); this binds 570; 293 are in both.
+697 C functions in the 0.2.186 tree counted here (`unix/mod.rs`,
+`unix/linux_like/mod.rs`, `unix/linux_like/linux/mod.rs` and
+`unix/linux_like/linux/gnu/mod.rs`, counted as the `pub fn` declarations
+in them); 616 of those are bound here as well.
 
 The difference is not the count. Rust answers "what is `EAGAIN`" with a
 file per platform and a `cfg` that picks one, so the answer for the
@@ -1182,13 +1182,14 @@ Being fair about the other direction:
   link is, and the quickest place to look is
   `nm -D /lib/x86_64-linux-gnu/libresolv.so.2`.
 - **Declarations written inside `#if 0`.** Four of `<spawn.h>`'s functions
-  are spelled out in full in Darwin's header and cannot be called:
+  are spelled out in full in Darwin's header and cannot be called there:
   `posix_spawnattr_setschedparam`, `posix_spawnattr_setschedpolicy` and
   the two getters are inside `#if 0 /* _POSIX_PRIORITY_SCHEDULING : not
   supported */`. A prototype listing, and a `gcc -aux-info` run on the
-  other platform, both say they are there. So `spawn.h` is bound to 27 of
-  its 31, and the four left over are less a gap in this than a gap in the
-  platform.
+  other platform, both say they are there. All four are bound here behind
+  a Linux guard, which is why they are asked on one platform and passed
+  over on the other: the four left over in Darwin are less a gap in this
+  than a gap in the platform.
 - **Names that are only a macro.** `isascii_l` is spelled in glibc's
   `<ctype.h>` as `#define isascii_l(c,l) __isascii_l((c),(l))`, which is
   itself a macro over `__isascii`, so there is no symbol for a loader to
@@ -1213,19 +1214,19 @@ Being fair about the other direction:
   arrive: a file asked for with 0o644 came out as 0o150, which is no umask
   of 0o644 but whatever was on the stack. `fchmod` afterwards is the way to
   be sure, and both docstrings say so.
-- **Semaphores.** `<semaphore.h>` is read and not bound, for two reasons
-  that meet in the same header. Darwin has no unnamed semaphores:
-  `sem_init` is declared, marked deprecated, and answers -1 with `ENOSYS`,
-  because Apple never implemented them — what its `sem_t` is, is an `int`
-  naming a semaphore the kernel holds. The named ones work, `sem_open`
-  being a syscall there, but the count a new one starts at is an argument
-  after a variadic one, which is the `openat` problem again: on arm64
-  Darwin whatever arrives as the count is what was on the stack, and a
+- **Semaphores.** `<semaphore.h>` is bound in `libc.pthread`, but its
+  questions are asked under a Linux guard, for two reasons that meet in
+  the same header. Darwin has no unnamed semaphores: `sem_init` is
+  declared, marked deprecated, and answers -1 with `ENOSYS`, because
+  Apple never implemented them — what its `sem_t` is, is an `int` naming
+  a semaphore the kernel holds. The named ones work, `sem_open` being a
+  syscall there, but the count a new one starts at is an argument after
+  a variadic one, which is the `openat` problem again: on arm64 Darwin
+  whatever arrives as the count is what was on the stack, and a
   semaphore that starts at the wrong number is worse than one that is not
-  there at all. A round was written and taken back for this. The failure
-  signature is worth knowing if anyone tries again: the call answers 0 and
-  the semaphore exists, and only a `sem_trywait` says the count was not
-  the one asked for.
+  there at all. The failure signature is worth knowing if anyone tries
+  again: the call answers 0 and the semaphore exists, and only a
+  `sem_trywait` says the count was not the one asked for.
 - **Speed.** `scripts/bench-call.sh` runs it: a hundred million calls of
   `strlen`, `strcmp` and `getpid`, five times over, keeping the fastest of
   the five, with a first row that is the same loop with no call in it. A

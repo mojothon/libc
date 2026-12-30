@@ -63,6 +63,7 @@ from libc.pthread import (
     pthread_join,
     pthread_mutex_clocklock,
     pthread_mutex_consistent,
+    pthread_mutex_consistent_np,
     pthread_mutex_destroy,
     pthread_mutex_init,
     pthread_mutex_timedlock,
@@ -71,9 +72,11 @@ from libc.pthread import (
     pthread_mutex_unlock,
     pthread_mutexattr_destroy,
     pthread_mutexattr_getrobust,
+    pthread_mutexattr_getrobust_np,
     pthread_mutexattr_init,
     pthread_mutexattr_setpshared,
     pthread_mutexattr_setrobust,
+    pthread_mutexattr_setrobust_np,
     pthread_mutexattr_t,
     pthread_rwlock_clockrdlock,
     pthread_rwlock_clockwrlock,
@@ -1412,6 +1415,151 @@ def test_the_robust_mutex_says_when_its_owner_ended() raises:
         attr.unsafe_free()
 
 
+def test_the_gnu_robust_mutex_spellings() raises:
+    """`pthread_mutex_consistent_np`, `pthread_mutexattr_setrobust_np`
+    and `pthread_mutexattr_getrobust_np` say the same things the POSIX
+    spellings do, and agree with them on the same objects.
+
+    The GNU spellings refuse a third robustness number with `EINVAL`,
+    choose and read back ROBUST and STALLED, refuse `consistent` on a
+    lock whose owner is still there, and repair a robust lock taken
+    with `EOWNERDEAD` after its owner ended. The POSIX spellings read
+    back the same attributes on the same object. Darwin's libSystem
+    has no robust mutex calls.
+    """
+    comptime if not CompilationTarget.is_macos():
+        var attr = unsafe_alloc[pthread_mutexattr_t](1)
+        attr.unsafe_offset(0)[] = pthread_mutexattr_t()
+        assert_equal(
+            pthread_mutexattr_init(attr), 0, "the attributes are ready"
+        )
+        var kind = unsafe_alloc[Int32](1)
+        kind.unsafe_offset(0)[] = -1
+        assert_equal(
+            pthread_mutexattr_getrobust_np(attr, kind),
+            0,
+            "the GNU spelling reads the starting kind",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_MUTEX_STALLED,
+            "and it starts stalled",
+        )
+        assert_equal(
+            pthread_mutexattr_setrobust_np(attr, 7),
+            Int32(EINVAL),
+            "a third kind is refused",
+        )
+        assert_equal(
+            pthread_mutexattr_setrobust_np(attr, PTHREAD_MUTEX_ROBUST),
+            0,
+            "the GNU spelling chooses robust",
+        )
+        kind.unsafe_offset(0)[] = -1
+        assert_equal(
+            pthread_mutexattr_getrobust_np(attr, kind),
+            0,
+            "and reads it back",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_MUTEX_ROBUST,
+            "saying robust",
+        )
+        assert_equal(
+            pthread_mutexattr_getrobust(attr, kind),
+            0,
+            "the POSIX spelling agrees on the same attributes",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_MUTEX_ROBUST,
+            "saying robust too",
+        )
+        assert_equal(
+            pthread_mutexattr_setrobust(attr, PTHREAD_MUTEX_STALLED),
+            0,
+            "the POSIX spelling chooses stalled",
+        )
+        kind.unsafe_offset(0)[] = -1
+        assert_equal(
+            pthread_mutexattr_getrobust_np(attr, kind),
+            0,
+            "and the GNU spelling sees it",
+        )
+        assert_equal(
+            kind.unsafe_offset(0)[],
+            PTHREAD_MUTEX_STALLED,
+            "saying stalled",
+        )
+        assert_equal(
+            pthread_mutexattr_setrobust_np(attr, PTHREAD_MUTEX_ROBUST),
+            0,
+            "and robust once more for the lock below",
+        )
+        var room_size = MUTEX_HOLD_OBJECT_OFFSET + size_of[pthread_mutex_t]()
+        var room = unsafe_alloc[UInt8](room_size)
+        for i in range(room_size):
+            room.unsafe_offset(i)[] = 0
+        var mutex = room.unsafe_offset(MUTEX_HOLD_OBJECT_OFFSET).unsafe_bitcast[
+            pthread_mutex_t
+        ]()
+        assert_equal(
+            pthread_mutex_init(mutex, attr), 0, "a robust mutex is made"
+        )
+        assert_equal(
+            pthread_mutexattr_destroy(attr), 0, "and the attributes go"
+        )
+        assert_equal(pthread_mutex_lock(mutex), 0, "the mutex is taken")
+        assert_equal(
+            pthread_mutex_consistent_np(mutex),
+            Int32(EINVAL),
+            "the GNU spelling is refused where nobody ended",
+        )
+        assert_equal(pthread_mutex_unlock(mutex), 0, "and given up")
+        var id = unsafe_alloc[pthread_t](1)
+        var answer = unsafe_alloc[c_ptr[c_void]](1)
+        var owner: def(c_ptr[c_void]) thin -> c_ptr[
+            c_void
+        ] = _the_mutex_owner_that_leaves
+        assert_equal(
+            pthread_create(
+                id,
+                null_ptr[pthread_attr_t](),
+                owner,
+                room.unsafe_bitcast[c_void](),
+            ),
+            0,
+            "a thread is started",
+        )
+        assert_equal(pthread_join(id.unsafe_offset(0)[], answer), 0, "and ends")
+        assert_equal(
+            pthread_mutex_lock(mutex),
+            Int32(EOWNERDEAD),
+            "the next taker is told the owner ended",
+        )
+        assert_equal(
+            pthread_mutex_consistent_np(mutex),
+            0,
+            "and the GNU spelling says the state is whole again",
+        )
+        assert_equal(pthread_mutex_unlock(mutex), 0, "the mutex is given up")
+        assert_equal(
+            pthread_mutex_lock(mutex), 0, "and it is an ordinary lock again"
+        )
+        assert_equal(
+            pthread_mutex_consistent_np(mutex),
+            Int32(EINVAL),
+            "and is refused where nobody ended",
+        )
+        assert_equal(pthread_mutex_unlock(mutex), 0, "and given up")
+        assert_equal(pthread_mutex_destroy(mutex), 0, "and the mutex goes away")
+        answer.unsafe_free()
+        id.unsafe_free()
+        room.unsafe_free()
+        attr.unsafe_free()
+
+
 def test_the_clock_read_write_lock_takes_a_deadline() raises:
     """`pthread_rwlock_clockrdlock` and `pthread_rwlock_clockwrlock`
     take the lock, or give up at a moment on the clock they are handed.
@@ -1735,4 +1883,5 @@ def main() raises:
     test_the_mutex_takes_a_deadline()
     test_the_condition_wait_counts_an_explicit_clock()
     test_the_robust_mutex_says_when_its_owner_ended()
+    test_the_gnu_robust_mutex_spellings()
     print("test_sync: ok")

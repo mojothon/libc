@@ -104,6 +104,7 @@ CANNOT_ASK = {
     "umount2": "it changes the machine's mounts, which needs a privilege a test must not hold",
     "wprintf": "it writes to the process's standard stream, which would steal the output the suite's own child-process tests expect",
     "wscanf": "it reads the process's standard stream, which would steal the input the suite's own child-process tests expect",
+    "pthread_kill_other_threads_np": "glibc declares no prototype for it and keeps the symbol only at a non-default version (GLIBC_2.2.5), so neither a just-in-time lookup nor a normal compiled link resolves it without an explicit version; asking it also ends every other thread of the process",
 }
 
 # Bindings whose every test call sits inside a platform guard, with the
@@ -518,6 +519,9 @@ ASKED_ON_ONE_PLATFORM = {
     "strfromf": "glibc's own word, and Darwin's library has no symbol behind it",
     "tgkill": "glibc's own word, and Darwin's library has no symbol behind it",
     "timespec_getres": "glibc's own word, and Darwin's library has no symbol behind it",
+    "pthread_mutex_consistent_np": "GNU's earlier spelling of pthread_mutex_consistent, which calls the default-version POSIX name; Darwin's library has no robust mutex calls",
+    "pthread_mutexattr_setrobust_np": "GNU's earlier spelling of pthread_mutexattr_setrobust, which calls the default-version POSIX name; Darwin's library has no robust mutex calls",
+    "pthread_mutexattr_getrobust_np": "GNU's earlier spelling of pthread_mutexattr_getrobust, which calls the default-version POSIX name; Darwin's library has no robust mutex calls",
 }
 
 # Bindings that could be asked something and have not been. This is the list

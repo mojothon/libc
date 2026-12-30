@@ -15,8 +15,18 @@ All notable changes to this project are documented here. The format follows
   `libc.stdio` `obstack_printf`; `libc.libgen` the GNU `basename`. The words
   that cannot be asked safely (privileged system changes, BSD remote
   commands, asynchronous name lookups, variadic EXEC and STRFMON,
-  standard-stream WPRINTF/WSCANF) say why instead. Four `_np` pthread
-  spellings that Linux no longer exports by default are recorded as gaps.
+  standard-stream WPRINTF/WSCANF) say why instead.
+- **The four `_np` pthread spellings that Linux no longer exports by
+  default are settled.** `pthread_mutex_consistent_np`,
+  `pthread_mutexattr_getrobust_np` and `pthread_mutexattr_setrobust_np`
+  are bound through glibc's default-version POSIX names, which are the
+  same functions, and tested alongside those names;
+  `pthread_kill_other_threads_np` has neither a header prototype nor a
+  default-version symbol and would end the suite's own threads, so it
+  is bound as a name and says why no test asks it. A review of the
+  module and prototype pages also removed stale names, duplicate
+  one-platform entries and a broken table, and brought every stated
+  count back in line with the checks.
 
 - **`libc.dlfcn` gains `dlvsym`, and `libc.fenv` gains `fegetmode`,
   `fesetmode`, `fesetexcept` and `fetestexceptflag` with `femode_t`.**

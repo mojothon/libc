@@ -783,6 +783,42 @@ def pthread_mutex_consistent(mutex: c_ptr[pthread_mutex_t]) -> Int32:
         return Int32(-1)
 
 
+def pthread_mutex_consistent_np(mutex: c_ptr[pthread_mutex_t]) -> Int32:
+    """C library <pthread.h> function `pthread_mutex_consistent_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_mutex_consistent.3p.html
+
+    Prototype:
+        int pthread_mutex_consistent_np(pthread_mutex_t *mutex)
+
+    Description:
+        GNU's earlier spelling of `pthread_mutex_consistent`, for
+        saying a robust lock's state is whole again.
+
+    Args:
+        mutex: The lock, which this caller holds after `EOWNERDEAD`.
+
+    Returns:
+        0 on success, or the error number on failure, the same as
+        `pthread_mutex_consistent`.
+
+    Notes:
+        The GNU C library keeps this name only as a compatibility
+        alias at the 2.4 version of the library, not as a default
+        version, so a just-in-time lookup of the bare name finds
+        nothing. Calling `pthread_mutex_consistent` reaches the same
+        function, and that is what this binding does. Darwin has no
+        robust mutex calls.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_mutex_consistent", Int32, c_ptr[pthread_mutex_t]
+        ](mutex)
+    else:
+        return Int32(-1)
+
+
 def pthread_mutexattr_init(attr: c_ptr[pthread_mutexattr_t]) -> Int32:
     """C library <pthread.h> function `pthread_mutexattr_init`.
 
@@ -973,6 +1009,92 @@ def pthread_mutexattr_getrobust(
         The answer is written straight through the pointer, which is
         not checked for null. Darwin's libSystem has no symbol for
         this call and no robust mutexes to ask about.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_mutexattr_getrobust",
+            Int32,
+            c_ptr[pthread_mutexattr_t],
+            c_ptr[Int32],
+        ](attr, robust)
+    else:
+        return Int32(-1)
+
+
+def pthread_mutexattr_setrobust_np(
+    attr: c_ptr[pthread_mutexattr_t], robust: Int32
+) -> Int32:
+    """C library <pthread.h> function `pthread_mutexattr_setrobust_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_mutexattr_getrobust.3p.html
+
+    Prototype:
+        int pthread_mutexattr_setrobust_np(pthread_mutexattr_t *attr, int robust)
+
+    Description:
+        GNU's earlier spelling of `pthread_mutexattr_setrobust`, for
+        choosing what a lock does when its owner ends.
+
+    Args:
+        attr: The attributes, from `pthread_mutexattr_init`.
+        robust: `PTHREAD_MUTEX_STALLED` or `PTHREAD_MUTEX_ROBUST`.
+
+    Returns:
+        0 on success, or `EINVAL` where `robust` is neither, the same
+        as `pthread_mutexattr_setrobust`.
+
+    Notes:
+        The GNU C library keeps this name only as a compatibility
+        alias at the 2.4 version of the library, not as a default
+        version, so a just-in-time lookup of the bare name finds
+        nothing. Calling `pthread_mutexattr_setrobust` reaches the
+        same function, and that is what this binding does. Darwin
+        has no robust mutex calls.
+    """
+    comptime if not CompilationTarget.is_macos():
+        return external_call[
+            "pthread_mutexattr_setrobust",
+            Int32,
+            c_ptr[pthread_mutexattr_t],
+            Int32,
+        ](attr, robust)
+    else:
+        return Int32(-1)
+
+
+def pthread_mutexattr_getrobust_np(
+    attr: c_ptr[pthread_mutexattr_t], robust: c_ptr[Int32]
+) -> Int32:
+    """C library <pthread.h> function `pthread_mutexattr_getrobust_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_mutexattr_getrobust.3p.html
+
+    Prototype:
+        int pthread_mutexattr_getrobust_np(
+            const pthread_mutexattr_t *restrict attr, int *restrict robust)
+
+    Description:
+        GNU's earlier spelling of `pthread_mutexattr_getrobust`, for
+        reading what a lock's attributes say about an owner that ends.
+
+    Args:
+        attr: The attributes.
+        robust: Where the answer is to be written, compared against
+            `PTHREAD_MUTEX_STALLED` and `PTHREAD_MUTEX_ROBUST`.
+
+    Returns:
+        0 on success, or the error number on failure, the same as
+        `pthread_mutexattr_getrobust`.
+
+    Notes:
+        The GNU C library keeps this name only as a compatibility
+        alias at the 2.4 version of the library, not as a default
+        version, so a just-in-time lookup of the bare name finds
+        nothing. Calling `pthread_mutexattr_getrobust` reaches the
+        same function, and that is what this binding does. Darwin
+        has no robust mutex calls.
     """
     comptime if not CompilationTarget.is_macos():
         return external_call[
@@ -3279,6 +3401,31 @@ def pthread_kill(thread: pthread_t, sig: Int32) -> Int32:
         to say and not this call's.
     """
     return external_call["pthread_kill", Int32, pthread_t, Int32](thread, sig)
+
+
+def pthread_kill_other_threads_np() -> None:
+    """C library <pthread.h> function `pthread_kill_other_threads_np`.
+
+    Reference:
+        https://man7.org/linux/man-pages/man3/pthread_kill_other_threads_np.3.html
+
+    Description:
+        GNU's obsolete word for ending every thread of the process
+        except the one that calls it, once used before an exec.
+
+    Notes:
+        Fn signature: `void pthread_kill_other_threads_np(void)`.
+
+        This is here as a name rather than as a call any test can make.
+        The GNU C library declares no header prototype for it and keeps
+        the symbol only at a non-default version (version 2.2.5 of the
+        library), so a just-in-time lookup of the bare name finds
+        nothing, and even a built program has to name that version
+        explicitly to link against it. Asking it would also end the
+        suite's own worker threads. Darwin has no such call.
+    """
+    comptime if not CompilationTarget.is_macos():
+        external_call["pthread_kill_other_threads_np", NoneType]()
 
 
 def pthread_getschedparam(

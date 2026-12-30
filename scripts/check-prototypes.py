@@ -134,6 +134,13 @@ ALIASES: dict[str, str] = {
     # machine parses are glibc's and have nothing to say about the name
     # Darwin uses.
     "fpurge": "__fpurge",
+    # glibc keeps the three GNU `_np` robust-mutex spellings only as
+    # compatibility aliases at its 2.4 version, with no default version
+    # for a just-in-time lookup to find. Their POSIX names are default
+    # versions of the very same functions, which is what these call.
+    "pthread_mutex_consistent_np": "pthread_mutex_consistent",
+    "pthread_mutexattr_setrobust_np": "pthread_mutexattr_setrobust",
+    "pthread_mutexattr_getrobust_np": "pthread_mutexattr_getrobust",
 }
 
 # Symbols that are real but belong to a libc this machine is not running, so
@@ -155,6 +162,11 @@ NOT_DECLARED_HERE = {
     # and the word each says is the kernel's own.
     "swapon",
     "swapoff",
+    # `pthread_kill_other_threads_np` is an obsolete GNU extension whose
+    # declaration was dropped from <pthread.h>, while the symbol is still
+    # exported at a non-default version; see its docstring for why no test
+    # can ask it.
+    "pthread_kill_other_threads_np",
 }
 
 # A binding may say the result is something other than what C says, but only

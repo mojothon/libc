@@ -31,7 +31,7 @@ platform gaps are named at the bottom.
 | `libc.sys.sysinfo` | `<sys/sysinfo.h>` | 18 |
 | `libc.sys.sysmacros` | `<sys/sysmacros.h>` the two numbers inside a device number | 3 |
 | `libc.sys.timer` | `<time.h>` the timers Darwin does not have | 12 |
-| `libc.pthread` | `<pthread.h>` | 175 |
+| `libc.pthread` | `<pthread.h>` | 179 |
 | `libc.threads` | `<threads.h>` Linux only, the C11 threads | 40 |
 | `libc.string` | `<string.h>` | 61 |
 | `libc.stdio` | `<stdio.h>` output, buffering, pipes | 61 |
@@ -67,10 +67,6 @@ platform gaps are named at the bottom.
 | `libc.wchar` | `<wchar.h>` | 119 |
 | `libc.wordexp` | `<wordexp.h>` shell-style word splitting | 6 |
 | `libc.wctype` | `<wctype.h>` | 9 |
-- `ecvt_r` and `fcvt_r` write a number out as digits into a room
-  the caller owns, alongside where the point stands and the sign.
-  Both are GNU words, and Darwin's library has neither.
-
 | `libc.uchar` | `<uchar.h>` the UTF-16 and UTF-32 conversions | 4 |
 | `libc.sys.statfs` | `<sys/statfs.h>` the kernel's own account of a file system | 15 |
 | `libc.sys.mqueue` | `<mqueue.h>` | 11 |
@@ -103,7 +99,7 @@ platform gaps are named at the bottom.
 | `libc.constant` | C type aliases and constants | — |
 | `libc.utils` | String/pointer helpers | — |
 
-## Not started yet
+## What is not here, and why
 
 `libc.threads` (`<threads.h>`) is Linux only: Apple never shipped C11
 threads, and no Darwin SDK has the header. A header that one platform
@@ -160,8 +156,8 @@ Mojo has no 80-bit type.
 
 ## What the suite does not ask
 
-Fifty bindings are not asked anything, and the reason is about the call rather
-than about the suite:
+Fifty-one bindings are not asked anything, and the reason is about the call
+rather than about the suite:
 
 - `ioctl` is variadic, and its third argument is the address that nearly every
   request writes its answer through. `external_call` emits a call whose
@@ -177,8 +173,16 @@ It is not known to be broken; it is simply not asked.
   beside it and links them from there, which a built form asks and this run cannot.
   The going they say -- quick exit, whose name the library does hand over -- is
   asked, and the sayings are in the package on purpose.
+  - `pthread_kill_other_threads_np` is the old GNU word for ending every other
+    thread in the process before an exec. The GNU C library declares no header
+    prototype for it and keeps the symbol at a non-default version only, so
+    neither a just-in-time lookup nor an ordinary compiled link finds it without
+    naming that version outright; asking it would also end the suite's own
+    worker threads. Its three robust-mutex neighbours in `<pthread.h>` had the
+    same non-default version, but there the default-version POSIX names reach
+    the same functions and are bound under the GNU spellings instead.
 
-The wide putwchar call used to be on this list, on the reading that a fork only hands a
+  The wide putwchar call used to be on this list, on the reading that a fork only hands a
 child the stream the suite has already oriented. That was wrong twice over:
 the C library exports its standard output as a variable that the dynamic
 loader reaches, and reopening that stream starts it over -- unoriented, and
@@ -187,11 +191,11 @@ a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.
 
-1551 bindings are asked something, and the 50 that are not have a reason.
+1554 bindings are asked something, and the 51 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
-- `clock_adjtime`, `execl`, `execle`, `execlp`, `gai_cancel`, `gai_error`, `gai_suspend`, `getaddrinfo_a`, `getdate_r`, `gsignal`, `iruserok`, `iruserok_af`, `mount`, `obstack_printf`, `rcmd`, `rcmd_af`, `rexec`, `rexec_af`, `rresvport`, `rresvport_af`, `ruserok`, `ruserok_af`, `setgroups`, `setlogin`, `setsourcefilter`, `settimeofday`, `strfmon`, `strfmon_l`, `umount`, `umount2`, `wprintf`, `wscanf`, `getsourcefilter` -- not asked, for the reasons named in the script
+- `clock_adjtime`, `execl`, `execle`, `execlp`, `gai_cancel`, `gai_error`, `gai_suspend`, `getaddrinfo_a`, `getdate_r`, `gsignal`, `iruserok`, `iruserok_af`, `mount`, `obstack_printf`, `pthread_kill_other_threads_np`, `rcmd`, `rcmd_af`, `rexec`, `rexec_af`, `rresvport`, `rresvport_af`, `ruserok`, `ruserok_af`, `setgroups`, `setlogin`, `setsourcefilter`, `settimeofday`, `strfmon`, `strfmon_l`, `umount`, `umount2`, `wprintf`, `wscanf`, `getsourcefilter` -- not asked, for the reasons named in the script
 
 ## What the built form asks
 
@@ -213,7 +217,7 @@ same text on both platforms -- which is how `putwchar` and `timespec_get`
 were bound on both and asked on one without a tripwire to pull. The count
 knows which guards the calls sit under now, and a binding whose every call
 sits inside one platform's guard is listed with the reason the other
-platform is not asked. All ten have the same shape of an answer: the
+platform is not asked. Each has the same shape of an answer: the
 other platform's C library has no such call.
 
 - `epoll_create`, `gettid`, `prlimit` and `sched_getaffinity` are Linux's
@@ -260,6 +264,11 @@ other platform's C library has no such call.
   and `pthread_mutex_consistent` read, choose and repair a
   mutex whose owner ended while holding it; Darwin's libSystem
   declares no robust mutex calls and has no symbol for any.
+  `pthread_mutexattr_getrobust_np`, `pthread_mutexattr_setrobust_np`
+  and `pthread_mutex_consistent_np` are GNU's earlier spellings of
+  the same three calls: the GNU C library keeps those names at a
+  non-default version only, so they reach the default-version POSIX
+  functions above instead of looking themselves up by their old names.
 - `pthread_tryjoin_np`, `pthread_timedjoin_np` and
   `pthread_clockjoin_np` join a thread only once it has
   ended or give up at a moment, on the clock named where one
@@ -513,40 +522,8 @@ other platform's C library has no such call.
 - `eaccess` is what the asking may do, asked again of what it may do rather
   than what the one behind it may: the permission bits are read the same way,
   but against what the asking runs as.
-- `euidaccess` asks the same thing of the effective user, and Darwin has no
-  such symbol: the asking is made only where the symbol is there.
-- `argz_create_sep`, `argz_count` and `argz_stringify` are GNU words of
-  `<argz.h>`, and Darwin's library has no symbols for them.
-- `argz_create` and `argz_extract` are GNU words of `<argz.h>`,
-  and Darwin's library has no symbols for either.
-- `argz_add`, `argz_append` and `argz_next` are GNU words of
-  `<argz.h>`, and Darwin's library has no symbols for them.
-- `argz_add_sep` is a GNU word of `<argz.h>`, and Darwin's
-  library has no symbol for it.
-- `argz_delete`, `argz_insert` and `argz_replace` are GNU words
-  of `<argz.h>`, and Darwin's library has no symbols for them.
-- `envz_entry` and `envz_get` are GNU words of `<envz.h>`,
-  and Darwin's library has no symbols for either.
-- `envz_add` and `envz_remove` are GNU words of `<envz.h>`,
-  and Darwin's library has no symbols for either.
-- `envz_merge` and `envz_strip` are GNU words of `<envz.h>`,
-  and Darwin's library has no symbols for either.
 - `ecvt_r` and `fcvt_r` are GNU words of `<stdlib.h>`, and Darwin's
   library has no symbols for either.
-- `dlmopen` is a GNU word of `<dlfcn.h>`, and Darwin's library
-  has no symbol for it.
-- `dladdr1` is a GNU word of `<dlfcn.h>`, and Darwin's library
-  has no symbol for it.
-- `dlinfo` is a GNU word of `<dlfcn.h>`, and Darwin's library
-  has no symbol for it.
-- `glob_pattern_p` is a GNU word of `<glob.h>`, and Darwin's
-  library has no symbol for it.
-- `gettext`, `dgettext`, `ngettext`, `textdomain` and
-  `bindtextdomain` are GNU words of `<libintl.h>`, and
-  Darwin's library has no symbols for them.
-- `dcgettext`, `dngettext`, `dcngettext` and
-  `bind_textdomain_codeset` are GNU words of `<libintl.h>`,
-  and Darwin's library has no symbols for them.
 - `explicit_bzero` is the word `bzero` says, said again where the saying will not
   be taken back: the room is said to nothing, and the saying stands even when
   nothing reads the room again.
@@ -605,9 +582,6 @@ other platform's C library has no such call.
   login records, in `<utmp.h>`. Darwin has no such call: its login
   walk begins and ends with `setutxent` and `endutxent`, which
   are the words of `<utmpx.h>`.
-- `strerror_l` says an `errno` in the language of a locale object.
-  Darwin's library has no such symbol, so where it is the library
-  the asking is answered with nothing.
 
 - `sigabbrev_np` and `sigdescr_np` say what a signal is called
   and what it means: the short name the headers spell, and the
@@ -702,20 +676,6 @@ other platform's C library has no such call.
   GNU library's answer. Darwin answers the name with the XSI word,
   which returns a number, so the asking is made only where the
   pointer is the answer.
-
-- **`libc.math` gains 24 C23 floating-point words** (twelve doubles and
-  twelve floats), all of them glibc's own where Darwin's libSystem has
-  no such symbols:
-
-  - `exp10`, `exp10f`, `roundeven`, `roundevenf`, `nextup`, `nextupf`, `nextdown`, `nextdownf` -- the C23 exponentials, even rounding and neighbour steps
-  
-  - `fmaxmag`, `fmaxmagf`, `fminmag`, `fminmagf` -- the C23 choice of the number with the greater or smaller magnitude
-  
-  - `canonicalize`, `canonicalizef`, `getpayload`, `getpayloadf` -- the C23 canonical form and the reading of a NaN's payload
-  
-  - `setpayload`, `setpayloadf`, `setpayloadsig`, `setpayloadsigf` -- the C23 writing of quiet and signalling NaNs with a payload
-  
-  - `totalorder`, `totalorderf`, `totalordermag`, `totalordermagf` -- the C23 total ordering of numbers and of their magnitudes
 
 - `readahead` tells the system to bring a file's pages in before
   an asking needs them: a hint answered with zero, while a number
@@ -850,10 +810,8 @@ other platform's C library has no such call.
   descriptors exist to be raced for, which is the kernel's own
   speedup of what a caller sets with `fcntl` afterwards, and
   Darwin has no call that takes the word.
-  of which eventfd's counter is the other half, and Darwin answers the same
-  need with kqueue, which is a different call with different answers.
 
-Linux asks 401 bindings that Darwin passes over, and Darwin 0 that Linux
+Linux asks 404 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
@@ -869,16 +827,8 @@ without a guard, which is the list being paid.
 - `getutent`, `getutent_r`, `getutid`, `getutid_r`, `getutline`, `getutline_r`, `getutmp`, `getutmpx`, `utmpname` -- the utmp words asked under a Linux guard only
 - `fgetgrent`, `fgetgrent_r`, `fgetpwent`, `fgetpwent_r`, `getgrent_r`, `gethostbyname2_r`, `gethostbyname_r`, `gethostent_r`, `getnetbyaddr_r`, `getnetbyname_r`, `getnetent_r`, `getnetgrent_r`, `getprotobyname_r`, `getprotobynumber_r`, `getprotoent_r`, `getrpcbyname_r`, `getrpcbynumber_r`, `getrpcent_r`, `getservbyname_r`, `getservbyport_r`, `getservent_r`, `putgrent`, `putpwent` -- the db words asked under a Linux guard only
 - `re_compile_fastmap`, `re_compile_pattern`, `re_match`, `re_match_2`, `re_search`, `re_search_2`, `re_set_registers`, `re_set_syntax` -- the regex words asked under a Linux guard only
+- `exp10`, `exp10f`, `roundeven`, `roundevenf`, `nextup`, `nextupf`, `nextdown`, `nextdownf`, `fmaxmag`, `fmaxmagf`, `fminmag`, `fminmagf`, `canonicalize`, `canonicalizef`, `getpayload`, `getpayloadf`, `setpayload`, `setpayloadf`, `setpayloadsig`, `setpayloadsigf`, `totalorder`, `totalorderf`, `totalordermag`, `totalordermagf` -- the C23 floating-point words asked under a Linux guard only
+- `dlmopen` -- loading a shared object into a namespace of its own, a GNU word of `<dlfcn.h>` that Darwin's library has no symbol for
 
-- `getpass` reads a password from the controlling terminal or standard input,
-  which would steal the input the suite's own child-process tests expect.
-- `inet6_option_init`, `inet6_option_append`, `inet6_option_next`,
-  `inet6_option_find` and `inet6_option_alloc` are glibc's obsolete option
-  words: they never fill in the control-message pointer, so asking them
-  anything ends in a fault.
-- `pkey_get` and `pkey_set` use protection-key instructions that are absent
-  on some processors, where asking ends the process with an illegal instruction.
-- `login`, `logout`, `logwtmp`, `pututline`, `updwtmp` and `updwtmpx` write
-  to the system login-record database, which a test must not touch.
-- `_exit`, `drem`, `dremf`, `fadd`, `fast_tolower`, `fast_toupper`, `fdiv`, `ffma`, `fmul`, `fsqrt`, `fsub`, `futimesat`, `getfsent`, `getfsfile`, `getfsspec`, `gethostbyaddr_r`, `getpw`, `gnu_basename`, `isctype`, `isinf`, `isinff`, `isnan`, `isnanf`, `lchmod`, `llogb`, `llogbf`, `posix_spawn_file_actions_addchdir_np`, `posix_spawn_file_actions_addclosefrom_np`, `posix_spawn_file_actions_addfchdir_np`, `posix_spawn_file_actions_addtcsetpgrp_np`, `profil`, `pvalloc`, `readdir64_r`, `revoke`, `scalb`, `scalbf`, `significand`, `significandf`, `sigstack`, `ssignal`, `strfromd`, `strfromf`, `tgkill`, `timespec_getres`, `ufromfpxf` -- the remnant words asked under a Linux guard only
+- `_exit`, `drem`, `dremf`, `fadd`, `fast_tolower`, `fast_toupper`, `fdiv`, `ffma`, `fmul`, `fsqrt`, `fsub`, `futimesat`, `getfsent`, `getfsfile`, `getfsspec`, `gethostbyaddr_r`, `getpw`, `gnu_basename`, `isctype`, `isinf`, `isinff`, `isnan`, `isnanf`, `lchmod`, `llogb`, `llogbf`, `posix_spawn_file_actions_addchdir_np`, `posix_spawn_file_actions_addclosefrom_np`, `posix_spawn_file_actions_addfchdir_np`, `posix_spawn_file_actions_addtcsetpgrp_np`, `profil`, `pvalloc`, `readdir64_r`, `revoke`, `scalb`, `scalbf`, `significand`, `significandf`, `sigstack`, `ssignal`, `strfromd`, `strfromf`, `tgkill`, `timespec_getres` -- the remnant words asked under a Linux guard only
 
