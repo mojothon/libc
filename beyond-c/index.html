@@ -836,7 +836,7 @@
 <h1 id="what-is-here-that-c-does-not-have">What is here that C does not have<a class="headerlink" href="#what-is-here-that-c-does-not-have" title="Permanent link">&para;</a></h1>
 <p>This is a binding, so what it can call is a subset of what C can call and
 will stay that way. What can be counted exactly is how much is here: this
-binds 1600 C symbols, every one checked against the header it comes from. C
+binds 1601 C symbols, every one checked against the header it comes from. C
 offers more, and calling more of it is not what this is for.</p>
 <p>How much of what C offers that is, is not a number that holds still. <code>nm -D
 --defined-only</code> over <code>libc</code>, <code>libm</code>, <code>libdl</code> and <code>librt</code> lists more functions
@@ -1812,10 +1812,10 @@ workflow's own words now saying so.</p>
 <h2 id="next-to-rusts-libc">Next to Rust's <code>libc</code><a class="headerlink" href="#next-to-rusts-libc" title="Permanent link">&para;</a></h2>
 <p>The nearest thing to this that is not this: <a href="https://github.com/rust-lang/libc">rust-lang/libc</a>. It binds the same C and implements
 none of it, which is what this does too. Four of its Linux files declare
-681 C functions (<code>unix/mod.rs</code>, <code>unix/linux_like/mod.rs</code>,
-<code>unix/linux_like/linux/mod.rs</code> and <code>unix/linux_like/linux/gnu/mod.rs</code>,
-counted as the <code>pub fn</code> declarations in them, read both on the day this
-was counted and today); this binds 570; 293 are in both.</p>
+697 C functions in the 0.2.186 tree counted here (<code>unix/mod.rs</code>,
+<code>unix/linux_like/mod.rs</code>, <code>unix/linux_like/linux/mod.rs</code> and
+<code>unix/linux_like/linux/gnu/mod.rs</code>, counted as the <code>pub fn</code> declarations
+in them); 616 of those are bound here as well.</p>
 <p>The difference is not the count. Rust answers "what is <code>EAGAIN</code>" with a
 file per platform and a <code>cfg</code> that picks one, so the answer for the
 platform you are not on is somewhere else in the tree. This writes the
@@ -1917,13 +1917,14 @@ across two.</p>
   link is, and the quickest place to look is
   <code>nm -D /lib/x86_64-linux-gnu/libresolv.so.2</code>.</li>
 <li><strong>Declarations written inside <code>#if 0</code>.</strong> Four of <code>&lt;spawn.h&gt;</code>'s functions
-  are spelled out in full in Darwin's header and cannot be called:
+  are spelled out in full in Darwin's header and cannot be called there:
   <code>posix_spawnattr_setschedparam</code>, <code>posix_spawnattr_setschedpolicy</code> and
   the two getters are inside <code>#if 0 /* _POSIX_PRIORITY_SCHEDULING : not
   supported */</code>. A prototype listing, and a <code>gcc -aux-info</code> run on the
-  other platform, both say they are there. So <code>spawn.h</code> is bound to 27 of
-  its 31, and the four left over are less a gap in this than a gap in the
-  platform.</li>
+  other platform, both say they are there. All four are bound here behind
+  a Linux guard, which is why they are asked on one platform and passed
+  over on the other: the four left over in Darwin are less a gap in this
+  than a gap in the platform.</li>
 <li><strong>Names that are only a macro.</strong> <code>isascii_l</code> is spelled in glibc's
   <code>&lt;ctype.h&gt;</code> as <code>#define isascii_l(c,l) __isascii_l((c),(l))</code>, which is
   itself a macro over <code>__isascii</code>, so there is no symbol for a loader to
@@ -1948,19 +1949,19 @@ across two.</p>
   arrive: a file asked for with 0o644 came out as 0o150, which is no umask
   of 0o644 but whatever was on the stack. <code>fchmod</code> afterwards is the way to
   be sure, and both docstrings say so.</li>
-<li><strong>Semaphores.</strong> <code>&lt;semaphore.h&gt;</code> is read and not bound, for two reasons
-  that meet in the same header. Darwin has no unnamed semaphores:
-  <code>sem_init</code> is declared, marked deprecated, and answers -1 with <code>ENOSYS</code>,
-  because Apple never implemented them — what its <code>sem_t</code> is, is an <code>int</code>
-  naming a semaphore the kernel holds. The named ones work, <code>sem_open</code>
-  being a syscall there, but the count a new one starts at is an argument
-  after a variadic one, which is the <code>openat</code> problem again: on arm64
-  Darwin whatever arrives as the count is what was on the stack, and a
+<li><strong>Semaphores.</strong> <code>&lt;semaphore.h&gt;</code> is bound in <code>libc.pthread</code>, but its
+  questions are asked under a Linux guard, for two reasons that meet in
+  the same header. Darwin has no unnamed semaphores: <code>sem_init</code> is
+  declared, marked deprecated, and answers -1 with <code>ENOSYS</code>, because
+  Apple never implemented them — what its <code>sem_t</code> is, is an <code>int</code> naming
+  a semaphore the kernel holds. The named ones work, <code>sem_open</code> being a
+  syscall there, but the count a new one starts at is an argument after
+  a variadic one, which is the <code>openat</code> problem again: on arm64 Darwin
+  whatever arrives as the count is what was on the stack, and a
   semaphore that starts at the wrong number is worse than one that is not
-  there at all. A round was written and taken back for this. The failure
-  signature is worth knowing if anyone tries again: the call answers 0 and
-  the semaphore exists, and only a <code>sem_trywait</code> says the count was not
-  the one asked for.</li>
+  there at all. The failure signature is worth knowing if anyone tries
+  again: the call answers 0 and the semaphore exists, and only a
+  <code>sem_trywait</code> says the count was not the one asked for.</li>
 <li><strong>Speed.</strong> <code>scripts/bench-call.sh</code> runs it: a hundred million calls of
   <code>strlen</code>, <code>strcmp</code> and <code>getpid</code>, five times over, keeping the fastest of
   the five, with a first row that is the same loop with no call in it. A

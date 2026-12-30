@@ -572,10 +572,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#not-started-yet" class="md-nav__link">
+  <a href="#what-is-not-here-and-why" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Not started yet
+        What is not here, and why
       
     </span>
   </a>
@@ -704,10 +704,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#not-started-yet" class="md-nav__link">
+  <a href="#what-is-not-here-and-why" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Not started yet
+        What is not here, and why
       
     </span>
   </a>
@@ -908,7 +908,7 @@ platform gaps are named at the bottom.</p>
 <tr>
 <td><code>libc.pthread</code></td>
 <td><code>&lt;pthread.h&gt;</code></td>
-<td>175</td>
+<td>179</td>
 </tr>
 <tr>
 <td><code>libc.threads</code></td>
@@ -1086,54 +1086,163 @@ platform gaps are named at the bottom.</p>
 <td>9</td>
 </tr>
 <tr>
-<td>- <code>ecvt_r</code> and <code>fcvt_r</code> write a number out as digits into a room</td>
-<td></td>
-<td></td>
+<td><code>libc.uchar</code></td>
+<td><code>&lt;uchar.h&gt;</code> the UTF-16 and UTF-32 conversions</td>
+<td>4</td>
 </tr>
 <tr>
-<td>the caller owns, alongside where the point stands and the sign.</td>
-<td></td>
-<td></td>
+<td><code>libc.sys.statfs</code></td>
+<td><code>&lt;sys/statfs.h&gt;</code> the kernel's own account of a file system</td>
+<td>15</td>
 </tr>
 <tr>
-<td>Both are GNU words, and Darwin's library has neither.</td>
-<td></td>
-<td></td>
+<td><code>libc.sys.mqueue</code></td>
+<td><code>&lt;mqueue.h&gt;</code></td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>libc.sys.memfd</code></td>
+<td><code>&lt;sys/memfd.h&gt;</code> a file the kernel holds and nothing names</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>libc.sys.xattr</code></td>
+<td><code>&lt;sys/xattr.h&gt;</code> the words a caller keeps with a file</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>libc.sys.statvfs</code></td>
+<td><code>&lt;sys/statvfs.h&gt;</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>libc.sys.select</code></td>
+<td><code>&lt;sys/select.h&gt;</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>libc.sys.shm</code></td>
+<td><code>&lt;sys/shm.h&gt;</code> shared memory</td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>libc.sys.sem</code></td>
+<td><code>&lt;sys/sem.h&gt;</code> counters that wait</td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>libc.poll</code></td>
+<td><code>&lt;poll.h&gt;</code></td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>libc.setjmp</code></td>
+<td><code>&lt;setjmp.h&gt;</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>libc.execinfo</code></td>
+<td><code>&lt;execinfo.h&gt;</code> the stack the process is on</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>libc.sys.utsname</code></td>
+<td><code>&lt;sys/utsname.h&gt;</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>libc.sys.sendfile</code></td>
+<td><code>&lt;sys/sendfile.h&gt;</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>libc.sys.random</code></td>
+<td><code>&lt;sys/random.h&gt;</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>libc.sys.prctl</code></td>
+<td><code>&lt;sys/prctl.h&gt;</code></td>
+<td>19</td>
+</tr>
+<tr>
+<td><code>libc.sys.auxv</code></td>
+<td><code>&lt;sys/auxv.h&gt;</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>libc.sys.io</code></td>
+<td><code>&lt;sys/io.h&gt;</code> the ports of the machine</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>libc.errno</code></td>
+<td><code>&lt;errno.h&gt;</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>libc.pwd</code></td>
+<td><code>&lt;pwd.h&gt;</code></td>
+<td>22</td>
+</tr>
+<tr>
+<td><code>libc.termios</code></td>
+<td><code>&lt;termios.h&gt;</code> how a terminal line is set</td>
+<td>59</td>
+</tr>
+<tr>
+<td><code>libc.tcp</code></td>
+<td><code>&lt;netinet/tcp.h&gt;</code> the options a connection keeps</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>libc.sys.un</code></td>
+<td><code>&lt;sys/un.h&gt;</code> an address that is a path</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>libc.sys.ipc</code></td>
+<td><code>&lt;sys/ipc.h&gt;</code> keys for System V objects</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>libc.sys.msg</code></td>
+<td><code>&lt;sys/msg.h&gt;</code> message queues</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>libc.utmpx</code></td>
+<td><code>&lt;utmpx.h&gt;</code> who is logged in, and where</td>
+<td>29</td>
+</tr>
+<tr>
+<td><code>libc.utmp</code></td>
+<td><code>&lt;utmp.h&gt;</code> the older login records</td>
+<td>18</td>
+</tr>
+<tr>
+<td><code>libc.fstab</code></td>
+<td><code>&lt;fstab.h&gt;</code> the file system table</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>libc.gnu</code></td>
+<td><code>&lt;gnu/libc-version.h&gt;</code> the GNU library naming itself</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>libc.constant</code></td>
+<td>C type aliases and constants</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>libc.utils</code></td>
+<td>String/pointer helpers</td>
+<td>—</td>
 </tr>
 </tbody>
 </table>
-<p>| <code>libc.uchar</code> | <code>&lt;uchar.h&gt;</code> the UTF-16 and UTF-32 conversions | 4 |
-| <code>libc.sys.statfs</code> | <code>&lt;sys/statfs.h&gt;</code> the kernel's own account of a file system | 15 |
-| <code>libc.sys.mqueue</code> | <code>&lt;mqueue.h&gt;</code> | 11 |
-| <code>libc.sys.memfd</code> | <code>&lt;sys/memfd.h&gt;</code> a file the kernel holds and nothing names | 4 |
-| <code>libc.sys.xattr</code> | <code>&lt;sys/xattr.h&gt;</code> the words a caller keeps with a file | 12 |
-| <code>libc.sys.statvfs</code> | <code>&lt;sys/statvfs.h&gt;</code> | 15 |
-| <code>libc.sys.select</code> | <code>&lt;sys/select.h&gt;</code> | 9 |
-| <code>libc.sys.shm</code> | <code>&lt;sys/shm.h&gt;</code> shared memory | 7 |
-| <code>libc.sys.sem</code> | <code>&lt;sys/sem.h&gt;</code> counters that wait | 7 |
-| <code>libc.poll</code> | <code>&lt;poll.h&gt;</code> | 14 |
-| <code>libc.setjmp</code> | <code>&lt;setjmp.h&gt;</code> | 2 |
-| <code>libc.execinfo</code> | <code>&lt;execinfo.h&gt;</code> the stack the process is on | 3 |
-| <code>libc.sys.utsname</code> | <code>&lt;sys/utsname.h&gt;</code> | 8 |
-| <code>libc.sys.sendfile</code> | <code>&lt;sys/sendfile.h&gt;</code> | 1 |
-| <code>libc.sys.random</code> | <code>&lt;sys/random.h&gt;</code> | 3 |
-| <code>libc.sys.prctl</code> | <code>&lt;sys/prctl.h&gt;</code> | 19 |
-| <code>libc.sys.auxv</code> | <code>&lt;sys/auxv.h&gt;</code> | 3 |
-| <code>libc.sys.io</code> | <code>&lt;sys/io.h&gt;</code> the ports of the machine | 2 |
-| <code>libc.errno</code> | <code>&lt;errno.h&gt;</code> | 6 |
-| <code>libc.pwd</code> | <code>&lt;pwd.h&gt;</code> | 22 |
-| <code>libc.termios</code> | <code>&lt;termios.h&gt;</code> how a terminal line is set | 59 |
-| <code>libc.tcp</code> | <code>&lt;netinet/tcp.h&gt;</code> the options a connection keeps | 4 |
-| <code>libc.sys.un</code> | <code>&lt;sys/un.h&gt;</code> an address that is a path | 4 |
-| <code>libc.sys.ipc</code> | <code>&lt;sys/ipc.h&gt;</code> keys for System V objects | 9 |
-| <code>libc.sys.msg</code> | <code>&lt;sys/msg.h&gt;</code> message queues | 6 |
-| <code>libc.utmpx</code> | <code>&lt;utmpx.h&gt;</code> who is logged in, and where | 29 |
-| <code>libc.utmp</code> | <code>&lt;utmp.h&gt;</code> the older login records | 18 |
-| <code>libc.fstab</code> | <code>&lt;fstab.h&gt;</code> the file system table | 6 |
-| <code>libc.gnu</code> | <code>&lt;gnu/libc-version.h&gt;</code> the GNU library naming itself | 2 |
-| <code>libc.constant</code> | C type aliases and constants | — |
-| <code>libc.utils</code> | String/pointer helpers | — |</p>
-<h2 id="not-started-yet">Not started yet<a class="headerlink" href="#not-started-yet" title="Permanent link">&para;</a></h2>
+<h2 id="what-is-not-here-and-why">What is not here, and why<a class="headerlink" href="#what-is-not-here-and-why" title="Permanent link">&para;</a></h2>
 <p><code>libc.threads</code> (<code>&lt;threads.h&gt;</code>) is Linux only: Apple never shipped C11
 threads, and no Darwin SDK has the header. A header that one platform
 does not have has never disqualified a module here — <code>libc.sys.epoll</code>,
@@ -1181,8 +1290,8 @@ already own; see the note at the top of <code>src/libc/stdio/syscalls.mojo</code
 structs the ABI actually passes; <code>long double complex</code> is left out because
 Mojo has no 80-bit type.</p>
 <h2 id="what-the-suite-does-not-ask">What the suite does not ask<a class="headerlink" href="#what-the-suite-does-not-ask" title="Permanent link">&para;</a></h2>
-<p>Fifty bindings are not asked anything, and the reason is about the call rather
-than about the suite:</p>
+<p>Fifty-one bindings are not asked anything, and the reason is about the call
+rather than about the suite:</p>
 <ul>
 <li><code>ioctl</code> is variadic, and its third argument is the address that nearly every
   request writes its answer through. <code>external_call</code> emits a call whose
@@ -1197,7 +1306,15 @@ than about the suite:</p>
   looks their names up in vain: this machine's C library keeps them in what stands
   beside it and links them from there, which a built form asks and this run cannot.
   The going they say -- quick exit, whose name the library does hand over -- is
-  asked, and the sayings are in the package on purpose.</p>
+  asked, and the sayings are in the package on purpose.
+  - <code>pthread_kill_other_threads_np</code> is the old GNU word for ending every other
+    thread in the process before an exec. The GNU C library declares no header
+    prototype for it and keeps the symbol at a non-default version only, so
+    neither a just-in-time lookup nor an ordinary compiled link finds it without
+    naming that version outright; asking it would also end the suite's own
+    worker threads. Its three robust-mutex neighbours in <code>&lt;pthread.h&gt;</code> had the
+    same non-default version, but there the default-version POSIX names reach
+    the same functions and are bound under the GNU spellings instead.</p>
 <p>The wide putwchar call used to be on this list, on the reading that a fork only hands a
 child the stream the suite has already oriented. That was wrong twice over:
 the C library exports its standard output as a variable that the dynamic
@@ -1206,11 +1323,11 @@ pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
 a pipe, reopens, turns the stream wide, and only then makes the wide write
 gets a real wide standard output to write to, and the pipe receives what
 the call wrote. The reasons on this page are claims, and claims get tested.</p>
-<p>1551 bindings are asked something, and the 50 that are not have a reason.
+<p>1554 bindings are asked something, and the 51 that are not have a reason.
 Both numbers are read back out of this page by
 <code>scripts/check-tests.py</code>, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
-- <code>clock_adjtime</code>, <code>execl</code>, <code>execle</code>, <code>execlp</code>, <code>gai_cancel</code>, <code>gai_error</code>, <code>gai_suspend</code>, <code>getaddrinfo_a</code>, <code>getdate_r</code>, <code>gsignal</code>, <code>iruserok</code>, <code>iruserok_af</code>, <code>mount</code>, <code>obstack_printf</code>, <code>rcmd</code>, <code>rcmd_af</code>, <code>rexec</code>, <code>rexec_af</code>, <code>rresvport</code>, <code>rresvport_af</code>, <code>ruserok</code>, <code>ruserok_af</code>, <code>setgroups</code>, <code>setlogin</code>, <code>setsourcefilter</code>, <code>settimeofday</code>, <code>strfmon</code>, <code>strfmon_l</code>, <code>umount</code>, <code>umount2</code>, <code>wprintf</code>, <code>wscanf</code>, <code>getsourcefilter</code> -- not asked, for the reasons named in the script</p>
+- <code>clock_adjtime</code>, <code>execl</code>, <code>execle</code>, <code>execlp</code>, <code>gai_cancel</code>, <code>gai_error</code>, <code>gai_suspend</code>, <code>getaddrinfo_a</code>, <code>getdate_r</code>, <code>gsignal</code>, <code>iruserok</code>, <code>iruserok_af</code>, <code>mount</code>, <code>obstack_printf</code>, <code>pthread_kill_other_threads_np</code>, <code>rcmd</code>, <code>rcmd_af</code>, <code>rexec</code>, <code>rexec_af</code>, <code>rresvport</code>, <code>rresvport_af</code>, <code>ruserok</code>, <code>ruserok_af</code>, <code>setgroups</code>, <code>setlogin</code>, <code>setsourcefilter</code>, <code>settimeofday</code>, <code>strfmon</code>, <code>strfmon_l</code>, <code>umount</code>, <code>umount2</code>, <code>wprintf</code>, <code>wscanf</code>, <code>getsourcefilter</code> -- not asked, for the reasons named in the script</p>
 <h2 id="what-the-built-form-asks">What the built form asks<a class="headerlink" href="#what-the-built-form-asks" title="Permanent link">&para;</a></h2>
 <p><code>pthread_atfork</code> registers the three fork handlers and answers 0, and no
 test of this suite can ask it: the just-in-time run every test goes
@@ -1228,7 +1345,7 @@ same text on both platforms -- which is how <code>putwchar</code> and <code>time
 were bound on both and asked on one without a tripwire to pull. The count
 knows which guards the calls sit under now, and a binding whose every call
 sits inside one platform's guard is listed with the reason the other
-platform is not asked. All ten have the same shape of an answer: the
+platform is not asked. Each has the same shape of an answer: the
 other platform's C library has no such call.</p>
 <ul>
 <li><code>epoll_create</code>, <code>gettid</code>, <code>prlimit</code> and <code>sched_getaffinity</code> are Linux's
@@ -1274,7 +1391,12 @@ other platform's C library has no such call.</p>
 <li><code>pthread_mutexattr_getrobust</code>, <code>pthread_mutexattr_setrobust</code>
   and <code>pthread_mutex_consistent</code> read, choose and repair a
   mutex whose owner ended while holding it; Darwin's libSystem
-  declares no robust mutex calls and has no symbol for any.</li>
+  declares no robust mutex calls and has no symbol for any.
+  <code>pthread_mutexattr_getrobust_np</code>, <code>pthread_mutexattr_setrobust_np</code>
+  and <code>pthread_mutex_consistent_np</code> are GNU's earlier spellings of
+  the same three calls: the GNU C library keeps those names at a
+  non-default version only, so they reach the default-version POSIX
+  functions above instead of looking themselves up by their old names.</li>
 <li><code>pthread_tryjoin_np</code>, <code>pthread_timedjoin_np</code> and
   <code>pthread_clockjoin_np</code> join a thread only once it has
   ended or give up at a moment, on the clock named where one
@@ -1528,40 +1650,8 @@ other platform's C library has no such call.</p>
 <li><code>eaccess</code> is what the asking may do, asked again of what it may do rather
   than what the one behind it may: the permission bits are read the same way,
   but against what the asking runs as.</li>
-<li><code>euidaccess</code> asks the same thing of the effective user, and Darwin has no
-  such symbol: the asking is made only where the symbol is there.</li>
-<li><code>argz_create_sep</code>, <code>argz_count</code> and <code>argz_stringify</code> are GNU words of
-  <code>&lt;argz.h&gt;</code>, and Darwin's library has no symbols for them.</li>
-<li><code>argz_create</code> and <code>argz_extract</code> are GNU words of <code>&lt;argz.h&gt;</code>,
-  and Darwin's library has no symbols for either.</li>
-<li><code>argz_add</code>, <code>argz_append</code> and <code>argz_next</code> are GNU words of
-  <code>&lt;argz.h&gt;</code>, and Darwin's library has no symbols for them.</li>
-<li><code>argz_add_sep</code> is a GNU word of <code>&lt;argz.h&gt;</code>, and Darwin's
-  library has no symbol for it.</li>
-<li><code>argz_delete</code>, <code>argz_insert</code> and <code>argz_replace</code> are GNU words
-  of <code>&lt;argz.h&gt;</code>, and Darwin's library has no symbols for them.</li>
-<li><code>envz_entry</code> and <code>envz_get</code> are GNU words of <code>&lt;envz.h&gt;</code>,
-  and Darwin's library has no symbols for either.</li>
-<li><code>envz_add</code> and <code>envz_remove</code> are GNU words of <code>&lt;envz.h&gt;</code>,
-  and Darwin's library has no symbols for either.</li>
-<li><code>envz_merge</code> and <code>envz_strip</code> are GNU words of <code>&lt;envz.h&gt;</code>,
-  and Darwin's library has no symbols for either.</li>
 <li><code>ecvt_r</code> and <code>fcvt_r</code> are GNU words of <code>&lt;stdlib.h&gt;</code>, and Darwin's
   library has no symbols for either.</li>
-<li><code>dlmopen</code> is a GNU word of <code>&lt;dlfcn.h&gt;</code>, and Darwin's library
-  has no symbol for it.</li>
-<li><code>dladdr1</code> is a GNU word of <code>&lt;dlfcn.h&gt;</code>, and Darwin's library
-  has no symbol for it.</li>
-<li><code>dlinfo</code> is a GNU word of <code>&lt;dlfcn.h&gt;</code>, and Darwin's library
-  has no symbol for it.</li>
-<li><code>glob_pattern_p</code> is a GNU word of <code>&lt;glob.h&gt;</code>, and Darwin's
-  library has no symbol for it.</li>
-<li><code>gettext</code>, <code>dgettext</code>, <code>ngettext</code>, <code>textdomain</code> and
-  <code>bindtextdomain</code> are GNU words of <code>&lt;libintl.h&gt;</code>, and
-  Darwin's library has no symbols for them.</li>
-<li><code>dcgettext</code>, <code>dngettext</code>, <code>dcngettext</code> and
-  <code>bind_textdomain_codeset</code> are GNU words of <code>&lt;libintl.h&gt;</code>,
-  and Darwin's library has no symbols for them.</li>
 <li><code>explicit_bzero</code> is the word <code>bzero</code> says, said again where the saying will not
   be taken back: the room is said to nothing, and the saying stands even when
   nothing reads the room again.</li>
@@ -1616,14 +1706,11 @@ other platform's C library has no such call.</p>
 <li><code>fts_open</code> and <code>fts_close</code> start a walk of a directory and end it.
   The stream is opaque: the caller owns it, and says when the walk
   is over.</li>
-<li><code>setutent</code> and <code>endutent</code> open and close the walk of the older
+<li>
+<p><code>setutent</code> and <code>endutent</code> open and close the walk of the older
   login records, in <code>&lt;utmp.h&gt;</code>. Darwin has no such call: its login
   walk begins and ends with <code>setutxent</code> and <code>endutxent</code>, which
-  are the words of <code>&lt;utmpx.h&gt;</code>.</li>
-<li>
-<p><code>strerror_l</code> says an <code>errno</code> in the language of a locale object.
-  Darwin's library has no such symbol, so where it is the library
-  the asking is answered with nothing.</p>
+  are the words of <code>&lt;utmpx.h&gt;</code>.</p>
 </li>
 <li>
 <p><code>sigabbrev_np</code> and <code>sigdescr_np</code> say what a signal is called
@@ -1727,26 +1814,6 @@ other platform's C library has no such call.</p>
   GNU library's answer. Darwin answers the name with the XSI word,
   which returns a number, so the asking is made only where the
   pointer is the answer.</p>
-</li>
-<li>
-<p><strong><code>libc.math</code> gains 24 C23 floating-point words</strong> (twelve doubles and
-  twelve floats), all of them glibc's own where Darwin's libSystem has
-  no such symbols:</p>
-</li>
-<li>
-<p><code>exp10</code>, <code>exp10f</code>, <code>roundeven</code>, <code>roundevenf</code>, <code>nextup</code>, <code>nextupf</code>, <code>nextdown</code>, <code>nextdownf</code> -- the C23 exponentials, even rounding and neighbour steps</p>
-</li>
-<li>
-<p><code>fmaxmag</code>, <code>fmaxmagf</code>, <code>fminmag</code>, <code>fminmagf</code> -- the C23 choice of the number with the greater or smaller magnitude</p>
-</li>
-<li>
-<p><code>canonicalize</code>, <code>canonicalizef</code>, <code>getpayload</code>, <code>getpayloadf</code> -- the C23 canonical form and the reading of a NaN's payload</p>
-</li>
-<li>
-<p><code>setpayload</code>, <code>setpayloadf</code>, <code>setpayloadsig</code>, <code>setpayloadsigf</code> -- the C23 writing of quiet and signalling NaNs with a payload</p>
-</li>
-<li>
-<p><code>totalorder</code>, <code>totalorderf</code>, <code>totalordermag</code>, <code>totalordermagf</code> -- the C23 total ordering of numbers and of their magnitudes</p>
 </li>
 <li>
 <p><code>readahead</code> tells the system to bring a file's pages in before
@@ -1907,11 +1974,9 @@ other platform's C library has no such call.</p>
   made -- close-on-exec and non-blocking set before the
   descriptors exist to be raced for, which is the kernel's own
   speedup of what a caller sets with <code>fcntl</code> afterwards, and
-  Darwin has no call that takes the word.
-  of which eventfd's counter is the other half, and Darwin answers the same
-  need with kqueue, which is a different call with different answers.</li>
+  Darwin has no call that takes the word.</li>
 </ul>
-<p>Linux asks 401 bindings that Darwin passes over, and Darwin 0 that Linux
+<p>Linux asks 404 bindings that Darwin passes over, and Darwin 0 that Linux
 passes over. Both numbers are read back out of this page too, and so is
 every call named here: the page fails the run when a binding goes
 one-platform without a reason, and when one of these starts being asked
@@ -1926,22 +1991,14 @@ without a guard, which is the list being paid.</p>
 <li><code>drand48_r</code>, <code>erand48_r</code>, <code>hcreate_r</code>, <code>hdestroy_r</code>, <code>hsearch_r</code>, <code>initstate_r</code>, <code>jrand48_r</code>, <code>lcong48_r</code>, <code>lrand48_r</code>, <code>mrand48_r</code>, <code>nrand48_r</code>, <code>random_r</code>, <code>seed48_r</code>, <code>setstate_r</code>, <code>srand48_r</code>, <code>srandom_r</code> -- the random words asked under a Linux guard only</li>
 <li><code>getutent</code>, <code>getutent_r</code>, <code>getutid</code>, <code>getutid_r</code>, <code>getutline</code>, <code>getutline_r</code>, <code>getutmp</code>, <code>getutmpx</code>, <code>utmpname</code> -- the utmp words asked under a Linux guard only</li>
 <li><code>fgetgrent</code>, <code>fgetgrent_r</code>, <code>fgetpwent</code>, <code>fgetpwent_r</code>, <code>getgrent_r</code>, <code>gethostbyname2_r</code>, <code>gethostbyname_r</code>, <code>gethostent_r</code>, <code>getnetbyaddr_r</code>, <code>getnetbyname_r</code>, <code>getnetent_r</code>, <code>getnetgrent_r</code>, <code>getprotobyname_r</code>, <code>getprotobynumber_r</code>, <code>getprotoent_r</code>, <code>getrpcbyname_r</code>, <code>getrpcbynumber_r</code>, <code>getrpcent_r</code>, <code>getservbyname_r</code>, <code>getservbyport_r</code>, <code>getservent_r</code>, <code>putgrent</code>, <code>putpwent</code> -- the db words asked under a Linux guard only</li>
+<li><code>re_compile_fastmap</code>, <code>re_compile_pattern</code>, <code>re_match</code>, <code>re_match_2</code>, <code>re_search</code>, <code>re_search_2</code>, <code>re_set_registers</code>, <code>re_set_syntax</code> -- the regex words asked under a Linux guard only</li>
+<li><code>exp10</code>, <code>exp10f</code>, <code>roundeven</code>, <code>roundevenf</code>, <code>nextup</code>, <code>nextupf</code>, <code>nextdown</code>, <code>nextdownf</code>, <code>fmaxmag</code>, <code>fmaxmagf</code>, <code>fminmag</code>, <code>fminmagf</code>, <code>canonicalize</code>, <code>canonicalizef</code>, <code>getpayload</code>, <code>getpayloadf</code>, <code>setpayload</code>, <code>setpayloadf</code>, <code>setpayloadsig</code>, <code>setpayloadsigf</code>, <code>totalorder</code>, <code>totalorderf</code>, <code>totalordermag</code>, <code>totalordermagf</code> -- the C23 floating-point words asked under a Linux guard only</li>
 <li>
-<p><code>re_compile_fastmap</code>, <code>re_compile_pattern</code>, <code>re_match</code>, <code>re_match_2</code>, <code>re_search</code>, <code>re_search_2</code>, <code>re_set_registers</code>, <code>re_set_syntax</code> -- the regex words asked under a Linux guard only</p>
+<p><code>dlmopen</code> -- loading a shared object into a namespace of its own, a GNU word of <code>&lt;dlfcn.h&gt;</code> that Darwin's library has no symbol for</p>
 </li>
 <li>
-<p><code>getpass</code> reads a password from the controlling terminal or standard input,
-  which would steal the input the suite's own child-process tests expect.</p>
+<p><code>_exit</code>, <code>drem</code>, <code>dremf</code>, <code>fadd</code>, <code>fast_tolower</code>, <code>fast_toupper</code>, <code>fdiv</code>, <code>ffma</code>, <code>fmul</code>, <code>fsqrt</code>, <code>fsub</code>, <code>futimesat</code>, <code>getfsent</code>, <code>getfsfile</code>, <code>getfsspec</code>, <code>gethostbyaddr_r</code>, <code>getpw</code>, <code>gnu_basename</code>, <code>isctype</code>, <code>isinf</code>, <code>isinff</code>, <code>isnan</code>, <code>isnanf</code>, <code>lchmod</code>, <code>llogb</code>, <code>llogbf</code>, <code>posix_spawn_file_actions_addchdir_np</code>, <code>posix_spawn_file_actions_addclosefrom_np</code>, <code>posix_spawn_file_actions_addfchdir_np</code>, <code>posix_spawn_file_actions_addtcsetpgrp_np</code>, <code>profil</code>, <code>pvalloc</code>, <code>readdir64_r</code>, <code>revoke</code>, <code>scalb</code>, <code>scalbf</code>, <code>significand</code>, <code>significandf</code>, <code>sigstack</code>, <code>ssignal</code>, <code>strfromd</code>, <code>strfromf</code>, <code>tgkill</code>, <code>timespec_getres</code> -- the remnant words asked under a Linux guard only</p>
 </li>
-<li><code>inet6_option_init</code>, <code>inet6_option_append</code>, <code>inet6_option_next</code>,
-  <code>inet6_option_find</code> and <code>inet6_option_alloc</code> are glibc's obsolete option
-  words: they never fill in the control-message pointer, so asking them
-  anything ends in a fault.</li>
-<li><code>pkey_get</code> and <code>pkey_set</code> use protection-key instructions that are absent
-  on some processors, where asking ends the process with an illegal instruction.</li>
-<li><code>login</code>, <code>logout</code>, <code>logwtmp</code>, <code>pututline</code>, <code>updwtmp</code> and <code>updwtmpx</code> write
-  to the system login-record database, which a test must not touch.</li>
-<li><code>_exit</code>, <code>drem</code>, <code>dremf</code>, <code>fadd</code>, <code>fast_tolower</code>, <code>fast_toupper</code>, <code>fdiv</code>, <code>ffma</code>, <code>fmul</code>, <code>fsqrt</code>, <code>fsub</code>, <code>futimesat</code>, <code>getfsent</code>, <code>getfsfile</code>, <code>getfsspec</code>, <code>gethostbyaddr_r</code>, <code>getpw</code>, <code>gnu_basename</code>, <code>isctype</code>, <code>isinf</code>, <code>isinff</code>, <code>isnan</code>, <code>isnanf</code>, <code>lchmod</code>, <code>llogb</code>, <code>llogbf</code>, <code>posix_spawn_file_actions_addchdir_np</code>, <code>posix_spawn_file_actions_addclosefrom_np</code>, <code>posix_spawn_file_actions_addfchdir_np</code>, <code>posix_spawn_file_actions_addtcsetpgrp_np</code>, <code>profil</code>, <code>pvalloc</code>, <code>readdir64_r</code>, <code>revoke</code>, <code>scalb</code>, <code>scalbf</code>, <code>significand</code>, <code>significandf</code>, <code>sigstack</code>, <code>ssignal</code>, <code>strfromd</code>, <code>strfromf</code>, <code>tgkill</code>, <code>timespec_getres</code>, <code>ufromfpxf</code> -- the remnant words asked under a Linux guard only</li>
 </ul>
 
 
