@@ -13,9 +13,18 @@ libc.pthread   libc.network    libc.sys.*      ...
 
 ## Status
 
-The package is developed against **Mojo 1.1.0** and is published to the
-`mojo-force` channel on [prefix.dev](https://prefix.dev). It is exercised on
-Linux (x86-64) and macOS (Apple silicon).
+The package targets **Mojo `>=1.2.0,<2`** (`libc.__version__` is `0.14.6`) and
+is published to the `mojo-force` channel on [prefix.dev](https://prefix.dev).
+CI exercises the full test suite on Linux x86-64, Linux aarch64, and macOS
+Apple silicon, alongside prototype, test, layout, mutation and release checks.
+
+The binding surface is complete for what can be called safely and portably:
+**1,601 distinct C symbols** in **1,614 calls** across **90 header-backed
+sub-packages**. Every call is checked against the C prototype it comes from,
+and every binding is either exercised by a test or carries a written reason why
+a test cannot ask it. See [Modules](modules.md) for the per-header inventory,
+the 51 unasked calls and their reasons, and the calls each platform asks alone;
+see [Beyond C](beyond-c.md) for what is here that C does not have.
 
 ## Quick start
 

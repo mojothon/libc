@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+- **README, site and repository metadata refreshed for the finished binding
+  surface.** The README and docs front page now state the exact count (1601
+  distinct C symbols, 1614 calls over 90 header-backed sub-packages, 1554
+  asked and 51 explained), the supported Mojo range and platforms, and how
+  the checks and CI verify them; the GitHub description and topics say the
+  same thing.
 - **The rest of the C library that can be asked something.** `libc.math`
   gains the legacy aliases (`drem`, `scalb`, `significand`, `llogb`, `isinf`,
   `isnan`) and the C23 rounding words (`fadd`..`fsub`, `ffma`, `fsqrt`); `libc.wchar` the unlocked wide stream words,

@@ -165,37 +165,37 @@ rather than about the suite:
   anonymous arguments on the stack instead: what the callee reads is a slot
   nobody wrote. `FIONREAD` through this binding answers 0 on Apple silicon and
   leaves the integer it was asked about untouched. It is the same wall that
-  makes the call that opens a file here be openat rather than open.
+  makes the call that opens a file here be openat rather than open. It is
+  not known to be broken; it is simply not asked.
+- `atexit` and `at_quick_exit` are the sayings of the going, and a just-in-time
+  run looks their names up in vain: this machine's C library keeps them in
+  what stands beside it and links them from there, which a built form asks and
+  this run cannot. The going they say -- quick exit, whose name the library
+  does hand over -- is asked, and the sayings are in the package on purpose.
+- `pthread_kill_other_threads_np` is the old GNU word for ending every other
+  thread in the process before an exec. The GNU C library declares no header
+  prototype for it and keeps the symbol at a non-default version only, so
+  neither a just-in-time lookup nor an ordinary compiled link finds it without
+  naming that version outright; asking it would also end the suite's own
+  worker threads. Its three robust-mutex neighbours in `<pthread.h>` had the
+  same non-default version, but there the default-version POSIX names reach
+  the same functions and are bound under the GNU spellings instead.
 
-It is not known to be broken; it is simply not asked.
-- `atexit` and `at_quick_exit` are the sayings of the going, and a just-in-time run
-  looks their names up in vain: this machine's C library keeps them in what stands
-  beside it and links them from there, which a built form asks and this run cannot.
-  The going they say -- quick exit, whose name the library does hand over -- is
-  asked, and the sayings are in the package on purpose.
-  - `pthread_kill_other_threads_np` is the old GNU word for ending every other
-    thread in the process before an exec. The GNU C library declares no header
-    prototype for it and keeps the symbol at a non-default version only, so
-    neither a just-in-time lookup nor an ordinary compiled link finds it without
-    naming that version outright; asking it would also end the suite's own
-    worker threads. Its three robust-mutex neighbours in `<pthread.h>` had the
-    same non-default version, but there the default-version POSIX names reach
-    the same functions and are bound under the GNU spellings instead.
+The wide putwchar call used to be on this list, on the reading that a fork
+only hands a child the stream the suite has already oriented. That was wrong
+twice over: the C library exports its standard output as a variable that the
+dynamic loader reaches, and reopening that stream starts it over -- unoriented,
+and pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
+a pipe, reopens, turns the stream wide, and only then makes the wide write gets
+a real wide standard output to write to, and the pipe receives what the call
+wrote. The reasons on this page are claims, and claims get tested.
 
-  The wide putwchar call used to be on this list, on the reading that a fork only hands a
-child the stream the suite has already oriented. That was wrong twice over:
-the C library exports its standard output as a variable that the dynamic
-loader reaches, and reopening that stream starts it over -- unoriented, and
-pointed at whatever descriptor 1 holds. A child that points descriptor 1 at
-a pipe, reopens, turns the stream wide, and only then makes the wide write
-gets a real wide standard output to write to, and the pipe receives what
-the call wrote. The reasons on this page are claims, and claims get tested.
+- `clock_adjtime`, `execl`, `execle`, `execlp`, `gai_cancel`, `gai_error`, `gai_suspend`, `getaddrinfo_a`, `getdate_r`, `gsignal`, `iruserok`, `iruserok_af`, `mount`, `obstack_printf`, `pthread_kill_other_threads_np`, `rcmd`, `rcmd_af`, `rexec`, `rexec_af`, `rresvport`, `rresvport_af`, `ruserok`, `ruserok_af`, `setgroups`, `setlogin`, `setsourcefilter`, `settimeofday`, `strfmon`, `strfmon_l`, `umount`, `umount2`, `wprintf`, `wscanf`, `getsourcefilter` -- not asked, for the reasons named in the script
 
 1554 bindings are asked something, and the 51 that are not have a reason.
 Both numbers are read back out of this page by
 `scripts/check-tests.py`, and so is every call named above: the page fails
 the run as soon as it says a call is not asked and a test starts asking it.
-- `clock_adjtime`, `execl`, `execle`, `execlp`, `gai_cancel`, `gai_error`, `gai_suspend`, `getaddrinfo_a`, `getdate_r`, `gsignal`, `iruserok`, `iruserok_af`, `mount`, `obstack_printf`, `pthread_kill_other_threads_np`, `rcmd`, `rcmd_af`, `rexec`, `rexec_af`, `rresvport`, `rresvport_af`, `ruserok`, `ruserok_af`, `setgroups`, `setlogin`, `setsourcefilter`, `settimeofday`, `strfmon`, `strfmon_l`, `umount`, `umount2`, `wprintf`, `wscanf`, `getsourcefilter` -- not asked, for the reasons named in the script
 
 ## What the built form asks
 

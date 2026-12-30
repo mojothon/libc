@@ -1,6 +1,6 @@
 site_name: libc
 site_author: llango
-site_description: A standard C library binding for the Mojo programming language.
+site_description: Mojo bindings for the C standard library, POSIX and Linux system calls - 1600+ C symbols, one sub-package per header, verified against C prototypes on Linux and macOS.
 site_url: https://mojothon.github.io/libc/
 repo_url: https://github.com/mojothon/libc
 repo_name: mojothon/libc

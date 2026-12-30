@@ -1,17 +1,23 @@
 # libc
 
 A standard C library binding for the [Mojo](https://mojolang.org) programming
-language.
+language: C standard library, POSIX, and Linux system calls exposed through
+`external_call`, one sub-package per C header.
 
-Every C header is exposed as a Mojo sub-package — `libc.math`, `libc.string`,
-`libc.unistd`, `libc.sys.socket`, ... — so `external_call` boilerplate lives in
-one place and your code reads like the C it replaces.
+The binding surface is complete for what can be called safely and portably:
+**1,601 distinct C symbols** in **1,614 calls** across **90 header-backed
+sub-packages**, every call checked against the C prototype it comes from, and
+every binding either exercised by a test or carrying a written reason why a
+test cannot ask it (51 such reasons, 0 unexplained gaps).
 
 - **Mojo:** `>=1.2.0,<2`
 - **Platforms:** `linux-64`, `linux-aarch64`, `osx-arm64`
 - **License:** MIT
 
 ## Install
+
+Distributed as a conda package containing a precompiled `libc.mojoc`, installed
+into `lib/mojo` so `import libc` works without extra flags:
 
 ```bash
 pixi init -c https://conda.modular.com/max -c conda-forge -c https://prefix.dev/mojo-force .
@@ -26,6 +32,68 @@ from libc.unistd import getpid
 def main():
     print(sqrt(2.0), getpid())
 ```
+
+`mojo-force` is a URL channel on [prefix.dev](https://prefix.dev), not a bare
+channel name; see [Install](https://mojothon.github.io/libc/install/) for
+conda/mamba, `pixi.toml` manifests, and building from source.
+
+## What you get
+
+```text
+libc.math      libc.string     libc.stdio      libc.stdlib
+libc.unistd    libc.dirent     libc.time       libc.signal
+libc.pthread   libc.threads    libc.network    libc.locale
+libc.sys.*     libc.constant   libc.utils      ...
+```
+
+- **C names and C answers.** Functions keep their C names and raw return
+  values (`-1`/`NULL` on failure); read `errno` with
+  `libc.errno.get_errno()`.
+- **C layout.** Pointers are `c_ptr[T]` (`Pointer[T, MutUntrackedOrigin]`),
+  defined once in `libc.constant`; structs mirror C field layout, and trivial
+  ones conform to `TrivialRegisterPassable`.
+- **Honest boundaries.** Calls that cannot be asked safely from a test (variadic
+  arguments on arm64, privileged machine changes, writes to the process's
+  standard streams or login database, non-default glibc symbol versions) stay
+  bound with their reason recorded in
+  [Modules](https://mojothon.github.io/libc/modules/). Calls that Mojo's type
+  system cannot express, such as `long double` variants or C23 `fromfp` across
+  conflicting glibc declarations, are documented as out of scope.
+
+```mojo
+from libc.string import strlen
+from libc.utils import string_to_char_ptr
+
+
+def main() raises:
+    var text = string_to_char_ptr("hello, libc")
+    print(strlen(text))
+    text.unsafe_free()
+```
+
+## Verification
+
+- CI runs the test suite on Linux x86-64, Linux aarch64, and macOS Apple
+  silicon, plus lint, docs, conda packaging, and `check-checks`.
+- `check-prototypes` verifies all 1,614 calls against the C headers.
+- `check-tests` verifies that every binding is asked by a test or has a reason
+  it cannot be; `mutation-probe` points bindings at sibling symbols to confirm
+  the tests notice a wrong call.
+- `check-checks` breaks the tree in 38 known ways and confirms that the check
+  owning each one goes red.
+- A weekly patrol installs the released package in a clean directory using the
+  documented commands and calls into it.
+
+## Documentation
+
+The full site is at [mojothon.github.io/libc](https://mojothon.github.io/libc/):
+
+- [Install](https://mojothon.github.io/libc/install/)
+- [Usage](https://mojothon.github.io/libc/usage/)
+- [Recipes](https://mojothon.github.io/libc/recipes/)
+- [Modules and coverage](https://mojothon.github.io/libc/modules/)
+- [What is here that C does not have](https://mojothon.github.io/libc/beyond-c/)
+- [Version](https://mojothon.github.io/libc/version/)
 
 ## Development
 
@@ -62,6 +130,7 @@ src/libc/           the package: one sub-package per C header
 src/main.mojo       small smoke program
 tests/              test suite, entry point tests/test_main.mojo
 recipe/             rattler-build recipe (installs libc.mojoc)
+scripts/            prototype, test, layout, mutation and release checks
 scripts/publish.sh  prefix.dev upload helper
 docs/               mkdocs site sources
 ```
