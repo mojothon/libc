@@ -3,6 +3,10 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+- **Development scratch removed from the repository root.** One-off binding
+  helper scripts, compiled test binaries, empty placeholder files and logs
+  that had been committed by accident are gone, and `.gitignore` now allows
+  only the project's own files at the top level so they cannot come back.
 - **README, site and repository metadata refreshed for the finished binding
   surface.** The README and docs front page now state the exact count (1601
   distinct C symbols, 1614 calls over 90 header-backed sub-packages, 1554

@@ -180,3 +180,28 @@ output
 
 # Scratch space for the C programs the checks compile
 .build-check/
+
+# Nothing loose belongs at the repository root: scripts, empty files and
+# binaries dropped there during development must not be committed. Directories
+# stay visible so their own rules below apply; only the files listed here are
+# allowed at the top level.
+/*
+!*/
+!/.gitattributes
+!/.gitignore
+!/CHANGELOG.md
+!/LICENSE
+!/Makefile
+!/README.md
+!/mkdocs.yml
+!/pixi.lock
+!/pixi.toml
+
+# Re-assert the directory rules after `!*/` above, so generated directories
+# stay ignored while their contents can still be inspected explicitly.
+.build-check/
+.codebuddy/
+.pixi/
+dist/
+output/
+/site
